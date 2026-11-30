@@ -250,7 +250,18 @@ def fetch_title(url):
         with urllib.request.urlopen(req, timeout=20) as r:
             raw = r.read(60000).decode("utf-8", "replace")
         m = re.search(r'<title[^>]*>(.*?)</title>', raw, re.S | re.I)
-        return {"ok": True, "title": html.unescape(m.group(1).strip())[:80] if m else ""}
+        # 一併抓頁面裡的 worksheetId（子頁網址含中文時，網址推不出合法 ID）
+        raw_all = raw
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 beikeCockpit"}), timeout=20) as r2:
+                raw_all = r2.read(400000).decode("utf-8", "replace")
+        except Exception:
+            pass
+        mid = (re.search(r'"ws"\s*:\s*"([0-9A-Za-z_.-]+)"', raw_all)
+               or re.search(r"""(?<![A-Za-z0-9_])WS\s*=\s*['"]([0-9A-Za-z_.-]+)['"]""", raw_all)
+               or re.search(r"""worksheetId['"]?\s*[:=]\s*['"]([0-9A-Za-z_.-]+)['"]""", raw_all))
+        return {"ok": True, "title": html.unescape(m.group(1).strip())[:80] if m else "",
+                "id": mid.group(1) if mid else ""}
     except Exception as e:
         return {"ok": False, "error": str(e)}
 

@@ -1086,12 +1086,15 @@ def lesson2_steps():
                   + '<p class="tip">交通方式選「<b>機車</b>」。搭公車的人也選機車，只是用來畫線。</p>'
                   + op_media('截圖貼上') + '<p class="tip">地圖下面打一行「<b>圖片：Google 地圖</b>」。</p>'
                   + terms(('截圖', '把螢幕上看到的畫面拍成一張圖'), ('圖片來源', '這張圖是從哪裡來的，寫出來是尊重原作者'))), nonum=True)
-    s6 = acts(act('連結和第 1 課一樣，<b>再貼一次</b>就好',
-                  '<details style="margin:6px 0 10px"><summary class="sub" style="cursor:pointer">忘記怎麼分享？看步驟圖</summary>%s</details>' % op_media('分享連結')
-                  + '<label class="block text-xl font-extrabold mb-1" for="canvaLink">Canva 連結</label>'
-                  '<input id="canvaLink" type="text" autocomplete="off" class="w-full border-4 border-slate-300 rounded-2xl px-4 py-3 text-xl font-bold focus:border-rose-400 outline-none">'
-                  '<p id="linkMsg" class="text-lg font-bold mt-1 min-h-[28px]"></p>'
-                  + terms(('分享連結', '一串網址，老師貼到瀏覽器就能打開你的作品'), ('可供檢視', '拿到連結的人只能看，不能改你的作品'))), nonum=True)
+    share_extra = '' if has_ss('分享連結') else (
+        '<p class="sub">分享 → 點「只有你可存取」→ 選「<b>任何具有此連結者</b>」→ 改「<b>可供檢視</b>」→ 複製連結</p>')
+    s6 = acts(
+        act('<b>分享</b>，複製「可供檢視」的連結', op_media('分享連結') + share_extra),
+        act('回這裡，<kbd>Ctrl</kbd> + <kbd>V</kbd> <b>貼上</b>',
+            '<label class="block text-xl font-extrabold mb-1" for="canvaLink">Canva 連結</label>'
+            '<input id="canvaLink" type="text" autocomplete="off" class="w-full border-4 border-slate-300 rounded-2xl px-4 py-3 text-xl font-bold focus:border-rose-400 outline-none">'
+            '<p id="linkMsg" class="text-lg font-bold mt-1 min-h-[28px]"></p>'))
+    s6 += terms(('分享連結', '一串網址，老師貼到瀏覽器就能打開你的作品'), ('可供檢視', '拿到連結的人只能看，不能改你的作品'))
     return [
         dict(name='加兩頁', color='sky', title='加兩張新的紙', wiki='new-page', body=s1,
              checks=['多了<b>兩頁</b>', '兩頁都有<b>標題</b>（目錄、路線圖）']),
