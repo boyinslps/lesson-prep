@@ -98,9 +98,9 @@ LESSONS = [
     dict(n=1, title='開工：B5 文件、認識畫面、範本封面', goal='開好 B5 文件，封面有書名和三個景點',
          status='open', file='第1課_開工與封面.html', ws='g4-L08', path='g4/L08',
          wstitle='台南小導遊：Canva 導覽手冊 第 1 課（開 B5、認識畫面、範本封面）'),
-    dict(n=2, title='路線圖與行程時間表', goal='用 Google 地圖畫路線，再排出行程時間表',
+    dict(n=2, title='目錄與路線圖', goal='做目錄頁（章節架構），貼上 Google 地圖路線圖',
          status='open', file='第2課_路線圖與行程.html', ws='g4-L08-2', path='g4/L08',
-         wstitle='台南小導遊：Canva 導覽手冊 第 2 課（路線圖、行程時間表）'),
+         wstitle='台南小導遊：Canva 導覽手冊 第 2 課（目錄、路線圖）'),
     dict(n=3, title='第 1 站景點頁', goal='照片 1～2 張、介紹、資訊；學會複製頁面',
          status='soon', file='第3課_第1站景點頁.html', ws='g4-L08-3', path='g4/L08'),
     dict(n=4, title='其他景點與美食頁', goal='複製第 1 站的頁來改，美食也算一站',
@@ -1055,42 +1055,37 @@ def terms(*pairs):
 
 
 def lesson2_steps():
-    """第 2 課：路線圖與行程時間表。每步一句話＋步驟圖＋勾選。"""
-    pmap = [('2', '目錄', '下一步做'), ('3', '行程規劃', '時間表'), ('4', '路線圖', 'Google 地圖截圖')]
+    """第 2 課（精簡版）：只做目錄頁＋貼路線圖。"""
+    pmap = [('2', '目錄', '先打章節名'), ('3', '路線圖', '貼 Google 地圖截圖')]
     pmap_html = ''.join('<div><span class="n">%s</span><span>第 %s 頁：%s<br><span class="d">%s</span></span></div>' % (n, n, a, b) for n, a, b in pmap)
-    s1 = acts(act('按 <b>＋</b> 多三張紙，每張<b>打上標題</b>',
+    s1 = acts(act('按 <b>＋</b> 多兩張紙，每張<b>打上標題</b>',
                   '<div class="legend">%s</div>' % pmap_html + op_media('新增頁面') + op_media('加文字')
                   + terms(('新增頁面', '頁面下方這顆按鈕，按一下多一張新的頁面', 'addpage'), ('刪除頁面', '多按了？點頁面上方的垃圾桶刪掉', 'trash'), ('頁面', 'Canva 裡的一張紙，手冊的一頁就是一個頁面'), ('標題', '一頁最上面最大的字，說明這頁是什麼'))), nonum=True)
-    s2 = acts(act('開 <b>Google 地圖</b>，畫出整條路線',
-                  '<div class="joinbtns"><a href="%s" target="_blank" rel="noopener" style="background:#0f766e">開 Google 地圖 ↗</a></div>' % GMAP_DIR
-                  + op_media('Google地圖路線')
-                  + '<p class="tip">交通方式選「<b>機車</b>」。搭公車的人也選機車，只是用來畫線。</p>'), nonum=True)
-    s3 = acts(act('把地圖<b>截圖</b>，貼到第 4 頁',
-                  op_media('截圖貼上') + '<p class="tip">地圖下面打一行「<b>圖片：Google 地圖</b>」。</p>'
-                  + terms(('截圖', '把螢幕上看到的畫面拍成一張圖'), ('圖片來源', '這張圖是從哪裡來的，寫出來是尊重原作者'))), nonum=True)
-    must = [('景點', '每一站的名字'), ('時間', '幾點到、停多久'), ('交通方式', '走路、機車、開車…'), ('看得出順序', '第 1 站、第 2 站…照順序排')]
-    must_html = ''.join('<div><span class="n">%d</span><span>%s<br><span class="d">%s</span></span></div>' % (k + 1, x, y) for k, (x, y) in enumerate(must))
-    s4 = acts(act('第 3 頁做<b>時間表</b>，下面 4 樣一定要有',
-                  '<div class="legend">%s</div>' % must_html
-                  + '<div class="ttwrap" style="margin-top:14px"><img src="../assets/手冊_p3.jpg" alt="行程規劃範例頁：每一站有時間、站名、停留時間，站與站之間寫交通方式和分鐘" class="shot zoomable">'
-                  '<div><p class="sub">照<b>你的 L05 文件</b>做，不用重查。排法可以不一樣，只要 4 樣都有。</p>'
-                  '<a class="btn-s" href="%s" target="_blank" rel="noopener">打開 L05 學習單 ↗</a></div></div>' % L05_URL
-                  + op_media('加文字')), nonum=True)
-    grp = [('#e0f2fe', '#0369a1', '先看全貌', ['封面', '目錄', '行程規劃', '路線圖']),
-           ('#ffedd5', '#c2410c', '景點介紹', ['第 1 站', '第 2 站', '…', '美食也算一站']),
-           ('#ffe4e6', '#be123c', '最後收尾', ['旅行小提醒', '封底'])]
+    toc_lines = ['行程規劃', '路線圖', '景點一', '景點二', '景點三', '美食', '旅行小提醒']
+    grp = [('#e0f2fe', '#0369a1', '先看全貌', ['行程規劃', '路線圖']),
+           ('#ffedd5', '#c2410c', '景點介紹', ['景點一', '景點二', '景點三', '美食']),
+           ('#ffe4e6', '#be123c', '最後收尾', ['旅行小提醒'])]
     grp_html = ''.join('<div style="flex:%d;background:%s;border:3px solid %s;border-radius:16px;padding:8px 12px"><p style="margin:0 0 4px;font-weight:900;color:%s;font-size:1.15rem">%s</p>%s</div>'
-                       % (len(c) + 1, bg, fg, fg, t, ''.join('<span style="display:inline-block;background:#fff;border-radius:10px;padding:0 10px;margin:2px 4px 2px 0;font-weight:800;font-size:1.1rem">%s</span>' % x for x in c))
+                       % (len(c) + 1, bg, fg, fg, t, ''.join('<span style="display:inline-block;background:#FFF8EC;border-radius:10px;padding:0 10px;margin:2px 4px 2px 0;font-weight:800;font-size:1.1rem">%s</span>' % x for x in c))
                        for bg, fg, t, c in grp)
-    mu = [('章節名', '手冊有哪些章節，一行一個'), ('照順序', '從行程規劃寫到旅行小提醒'), ('靠左', '每行都靠左邊'), ('項目符號', '每行前面有小圓點')]
+    copy_btn = ('<p class="sub" style="margin:12px 0 6px"><b>按下面這顆</b>，整份目錄文字就複製好了，到 Canva 第 2 頁<b>貼上</b>（Ctrl＋V）：</p>'
+                '<button type="button" class="kw" style="white-space:pre-line;text-align:left;border-radius:18px;padding:10px 22px;line-height:1.7;background:#FFF8EC">%s</button>' % '\n'.join(toc_lines))
+    mu = [('貼上文字', '複製後貼到第 2 頁的文字方塊'), ('靠左', '每行都靠左邊'), ('項目符號', '每行前面有小圓點')]
     mu_html = ''.join('<div><span class="n">%d</span><span>%s<br><span class="d">%s</span></span></div>' % (k + 1, x, y) for k, (x, y) in enumerate(mu))
-    s_toc = acts(act('第 2 頁做<b>目錄</b>：看一眼就知道手冊有什麼',
-                     '<p class="sub" style="margin:0 0 8px">手冊分三塊：先看全貌 → 景點介紹 → 最後收尾。目錄列出<b>封面、目錄以外</b>的每個章節。</p>'
+    s_toc = acts(act('第 2 頁做<b>目錄</b>：先看架構，再複製貼上',
+                     '<p class="sub" style="margin:0 0 8px">整本手冊的架構是：<b>行程規劃 → 路線圖 → 三個景點＋美食 → 旅行小提醒</b>。目錄就是把這些章節列出來。</p>'
                      '<div style="display:flex;gap:10px;align-items:stretch;flex-wrap:wrap">%s</div>' % grp_html
+                     + copy_btn
                      + '<div class="legend" style="margin-top:14px">%s</div>' % mu_html
-                     + '<p class="tip"><b>頁碼</b>先不用打，之後景點頁做好了再補。</p>'
+                     + '<p class="tip"><b>頁碼</b>先不用打，之後頁面做好了再補。景點一、二、三之後可以改成真正的景點名。</p>'
                      + terms(('目錄', '列出手冊有哪些章節的一頁，翻開就知道要去哪裡找'), ('項目符號', '每一行最前面的小圓點，用來一行一行列出東西；按工具列上這顆', 'bullet'), ('靠左對齊', '每一行的字都從左邊開始排；按工具列上這顆，按到字靠左就停', 'alignleft'))
                      + op_media('目錄靠左列點')), nonum=True)
+    s2 = acts(act('開 <b>Google 地圖</b>畫路線，<b>截圖貼到第 3 頁</b>',
+                  '<div class="joinbtns"><a href="%s" target="_blank" rel="noopener" style="background:#0f766e">開 Google 地圖 ↗</a></div>' % GMAP_DIR
+                  + op_media('Google地圖路線')
+                  + '<p class="tip">交通方式選「<b>機車</b>」。搭公車的人也選機車，只是用來畫線。</p>'
+                  + op_media('截圖貼上') + '<p class="tip">地圖下面打一行「<b>圖片：Google 地圖</b>」。</p>'
+                  + terms(('截圖', '把螢幕上看到的畫面拍成一張圖'), ('圖片來源', '這張圖是從哪裡來的，寫出來是尊重原作者'))), nonum=True)
     s6 = acts(act('連結和第 1 課一樣，<b>再貼一次</b>就好',
                   '<details style="margin:6px 0 10px"><summary class="sub" style="cursor:pointer">忘記怎麼分享？看步驟圖</summary>%s</details>' % op_media('分享連結')
                   + '<label class="block text-xl font-extrabold mb-1" for="canvaLink">Canva 連結</label>'
@@ -1098,27 +1093,22 @@ def lesson2_steps():
                   '<p id="linkMsg" class="text-lg font-bold mt-1 min-h-[28px]"></p>'
                   + terms(('分享連結', '一串網址，老師貼到瀏覽器就能打開你的作品'), ('可供檢視', '拿到連結的人只能看，不能改你的作品'))), nonum=True)
     return [
-        dict(name='加三頁', color='sky', title='加三張新的紙', wiki='new-page', body=s1,
-             checks=['多了<b>三頁</b>', '三頁都有<b>標題</b>']),
+        dict(name='加兩頁', color='sky', title='加兩張新的紙', wiki='new-page', body=s1,
+             checks=['多了<b>兩頁</b>', '兩頁都有<b>標題</b>（目錄、路線圖）']),
         dict(name='目錄', color='orange', title='做目錄', wiki='align-list', body=s_toc,
-             checks=['有每一個<b>章節名</b>，一行一個', '目錄<b>靠左</b>，每行前面有<b>項目符號</b>（小圓點）']),
-        dict(name='畫路線', color='teal', title='用 Google 地圖畫路線', wiki='gmap-route', body=s2,
-             checks=['地圖上有我<b>全部的站</b>', '看到<b>整條路線</b>']),
-        dict(name='貼地圖', color='violet', title='截圖貼到路線圖頁', wiki='snip-paste', body=s3,
-             checks=['第 4 頁有<b>地圖</b>', '地圖<b>夠大</b>', '有寫<b>圖片來源</b>']),
-        dict(name='時間表', color='orange', title='排行程時間表', wiki='add-text', body=s4,
-             checks=['每一站都有<b>景點</b>和<b>時間</b>', '站與站之間有<b>交通方式</b>', '一看就知道<b>先後順序</b>']),
+             checks=['目錄有<b>行程規劃、路線圖、景點一二三、美食、旅行小提醒</b>', '目錄<b>靠左</b>，每行前面有<b>項目符號</b>（小圓點）']),
+        dict(name='路線圖', color='teal', title='畫路線圖，貼到第 3 頁', wiki='gmap-route', body=s2,
+             checks=['地圖上有我<b>全部的站</b>，看到<b>整條路線</b>', '第 3 頁有<b>地圖</b>，而且<b>夠大</b>', '有寫<b>圖片來源</b>']),
         dict(name='交作業', color='rose', title='分享連結，交作業', wiki='share', body=s6, submit=True,
              checks=['連結<b>貼好</b>了（顯示 ✓）', '權限是<b>可供檢視</b>', '開<b>新分頁</b>貼上連結，打得開'], checks_title='交之前檢查'),
     ]
 
 
 LESSON2_QDEFS = [
-    dict(id='q1', kind='link', text='學生貼上的 Canva 分享連結（老師開連結看目錄、行程規劃與路線圖）。'),
-    dict(id='q2', steps=[1], label='加三頁', text='手冊多了三頁（目錄、行程規劃、路線圖），三頁都有標題（勾選）。'),
-    dict(id='q3', steps=[2], label='目錄', text='第 2 頁目錄有每個章節名（一行一個）、靠左、每行有項目符號（小圓點），頁碼先不填（全部勾選）。'),
-    dict(id='q4', steps=[3, 4], label='路線圖', text='Google 地圖上有全部的站、看到整條路線；第 4 頁貼了夠大的地圖並寫了圖片來源（全部勾選）。'),
-    dict(id='q5', steps=[5], label='時間表', text='第 3 頁的時間表有景點、時間、交通方式，而且看得出順序（全部勾選）。'),
+    dict(id='q1', kind='link', text='學生貼上的 Canva 分享連結（老師開連結看目錄與路線圖）。'),
+    dict(id='q2', steps=[1], label='加兩頁', text='手冊多了兩頁（目錄、路線圖），兩頁都有標題（勾選）。'),
+    dict(id='q3', steps=[2], label='目錄', text='第 2 頁目錄有行程規劃、路線圖、景點一二三、美食、旅行小提醒，靠左、每行有項目符號（全部勾選）。'),
+    dict(id='q4', steps=[3], label='路線圖', text='Google 地圖有全部的站與整條路線；第 3 頁貼了夠大的地圖並寫了圖片來源（全部勾選）。'),
 ]
 
 LESSON_BY_N[2].update(steps=lesson2_steps, qdefs=LESSON2_QDEFS)
