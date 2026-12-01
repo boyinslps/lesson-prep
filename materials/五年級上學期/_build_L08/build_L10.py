@@ -83,8 +83,13 @@ STEP_BACK = '''
         <input id="vtitle" data-k="vtitle" type="text" autocomplete="off" maxlength="30" class="fld ans mt-1 text-lg">
       </div>
       <div id="scriptRows" class="space-y-4 mt-5"></div>
+      <div class="flex flex-wrap gap-2 mt-5">
+        <button type="button" data-addseg="q" class="cute bg-rose-100 hover:bg-rose-200 border-2 border-rose-300 text-rose-800 text-lg font-extrabold rounded-2xl px-5 py-2">＋ 新增開頭</button>
+        <button type="button" data-addseg="e" class="cute bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-800 text-lg font-extrabold rounded-2xl px-5 py-2">＋ 新增主體</button>
+        <button type="button" data-addseg="c" class="cute bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-300 text-emerald-800 text-lg font-extrabold rounded-2xl px-5 py-2">＋ 新增行動呼籲（CTA）</button>
+      </div>
       <p id="scriptCount" class="text-lg font-bold text-slate-700 mt-4"></p>
-      <p class="text-base text-slate-500 mt-1">拿回來的內容都可以直接改字。沒拿到就是空白表格，自己打上去也可以。</p>
+      <p class="text-base text-slate-500 mt-1">拿回來的內容都可以直接改字，也能新增或刪掉一句。沒拿到就是空白表格，自己打上去也可以。</p>
     </div>
     <div class="bg-white border-4 border-emerald-300 rounded-3xl p-5 mb-5 shadow-sm">
       <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-emerald-700 m-0">我確認了</p><span class="qtypeSlot" data-qid="back"></span></div>
@@ -93,6 +98,7 @@ STEP_BACK = '''
     <div class="stepnav"></div>
   </section>
 '''.replace('@@CK@@', M.ckpt.CARD)
+GEM_URL = 'https://gemini.google.com/gem/12cBGlj2sHhJqrxkA1daqemMUBT6mYEvv?usp=sharing'   # 老師 2026-12-01 提供（貼上時中間有換行空格，已去掉）
 
 # ---------- 步驟 2：完整台詞表（可複製） ----------
 STEP_FULL = '''
@@ -108,9 +114,14 @@ STEP_FULL = '''
       <button type="button" id="tplCopy" class="mt-3 w-full bg-sky-600 hover:bg-sky-700 text-white text-2xl font-extrabold rounded-2xl px-4 py-4">複製完整台詞表</button>
       <p class="text-base text-slate-500 mt-2">看到有錯，回上一步改，這裡就會跟著變。</p>
     </div>
+    <div class="bg-rose-50 border-4 border-rose-400 rounded-3xl p-6 mb-5 shadow-sm">
+      <p class="cute text-3xl font-extrabold text-rose-700 m-0 leading-snug">還沒完成台詞的同學：請把上面的台詞表複製給 Gemini，照著它的步驟把台詞完成，再寫回學習單。</p>
+      <a href="@@GEMURL@@" target="_blank" rel="noopener" class="cute mt-4 inline-block bg-rose-600 hover:bg-rose-700 text-white text-2xl font-extrabold rounded-2xl px-8 py-4">打開 Gemini 台詞小幫手 ↗</a>
+      <p class="text-lg text-slate-700 mt-3">做法：<b>複製完整台詞表</b> → 貼給 Gemini → 照它問的一步一步做 → 做好以後，<b>回到上一步「拿回台詞表」</b>，把台詞<b>自己打進欄位</b>。</p>
+    </div>
     <div class="stepnav"></div>
   </section>
-'''
+'''.replace('@@GEMURL@@', GEM_URL)
 
 # ---------- 步驟 3：開文件，貼上 ----------
 STEP_DOC = '''
@@ -487,19 +498,39 @@ HOOKS = r'''
       var g=SEGI[state['g'+i]],row=document.createElement('div');
       row.className='flex items-start gap-2 flex-wrap';
       row.innerHTML='<span class="shrink-0 inline-block bg-'+g[2]+'-100 border-2 border-'+g[2]+'-300 text-'+g[2]+'-800 rounded-full px-2.5 py-0.5 text-sm font-bold">'+g[0]+g[1]+'　第 '+(n+1)+' 句</span>'
-        +'<div class="flex-1 min-w-[14rem]"><input id="s'+i+'" data-k="s'+i+'" type="text" autocomplete="off" maxlength="40" class="fld ans text-lg"></div>';
+        +'<div class="flex-1 min-w-[14rem]"><input id="s'+i+'" data-k="s'+i+'" type="text" autocomplete="off" maxlength="40" class="fld ans text-lg"></div>'
+        +'<button type="button" data-delrow="'+i+'" class="ans shrink-0 text-slate-500 hover:text-rose-600 font-bold px-2 py-1" title="刪掉這一句">刪除</button>';
       var inp=row.querySelector('input');inp.value=state['s'+i]||'';
       inp.addEventListener('input',function(){state['s'+i]=inp.value;save();renderFeedback();if(H.changed)H.changed('s'+i);});
       host.appendChild(row);
     });
   }
+  var fullMsg=false;
+  function addRow(sg){
+    var free=0,i,m=MAXR;
+    for(i=1;i<=MAXR;i++){if(state['g'+i])m=Math.max(m,+state['o'+i]||i);else if(!free)free=i;}
+    if(!free){fullMsg=true;H.render();return;}
+    fullMsg=false;state['g'+free]=sg;state['s'+free]='';state['o'+free]=m+1;
+    save();buildRows();H.render();
+    var inp=$('s'+free);if(inp)inp.focus();
+  }
+  function delRow(i){
+    if(textOf(i)&&!confirm('這一句已經寫了字，確定要刪掉嗎？'))return;
+    fullMsg=false;state['g'+i]='';state['s'+i]='';delete state['o'+i];
+    save();buildRows();H.render();
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('[data-addseg]');if(a){addRow(a.dataset.addseg);return;}
+    var d=e.target.closest&&e.target.closest('[data-delrow]');if(d)delRow(+d.dataset.delrow);
+  });
+  document.querySelectorAll('[data-addseg]').forEach(function(b){b.classList.add('ans');});
   H.hasContent=function(){return workHas()||filled(state.hook)||filled(state.core);};
   H.render=function(){
     ensureSegs();agg();buildRows();kwPromptRender();
     var t=$('tplText');if(t)t.textContent=tplText();
     var pn=$('projName');if(pn)pn.textContent=projName()||'先在最上面填好年級、班級、座號';
     var sc=$('scriptCount');
-    if(sc){var n=nS();sc.textContent=n?('目前有 '+n+' 句（開頭 '+segCount('q')+'、主體 '+segCount('e')+'、行動呼籲 '+segCount('c')+'）'+(filled(state.vtitle)?'。':'，影片標題還沒寫。')):'';}
+    if(sc){var n=nS();sc.textContent=n?('目前有 '+n+' 句（開頭 '+segCount('q')+'、主體 '+segCount('e')+'、行動呼籲 '+segCount('c')+'）'+(filled(state.vtitle)?'。':'，影片標題還沒寫。')+(fullMsg?'　最多 '+MAXR+' 句，不能再新增了。':'')):'';}
   };
   // 步驟 4：選一句台詞，組出「找畫面的關鍵字」提示詞，可複製
   var kwSig=null;
