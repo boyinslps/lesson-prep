@@ -139,6 +139,33 @@ STEP_DOC = '''
   </section>
 '''
 
+# ---------- 步驟 4 的練習：五句台詞，想關鍵字（不存檔，只練習） ----------
+PRACTICE = [
+    ('卡皮巴拉是一種喜歡泡溫泉的動物',
+     '<b>卡皮巴拉　泡溫泉</b>',
+     '畫面是「卡皮巴拉在溫泉裡」。<b>指定的動物一定要加上去</b>，只打「泡溫泉」會找到泡湯的人。'),
+    ('你知道嗎',
+     '<b>你的主題</b>，例如「卡皮巴拉」',
+     '這句<b>看不到畫面</b>，打「你知道嗎」只會找到文字圖。真的想不到，就選一張<b>和主題相關</b>的照片，開頭先讓大家看到主角。'),
+    ('讓我們來破解這個謠言',
+     '<b>放大鏡</b>，或<b>你的主題</b>',
+     '「破解」「謠言」看不到畫面。換成<b>看得到的東西</b>：放大鏡有「調查」的感覺；或是用跟主題相關的照片，例如「仙人掌」。'),
+    ('雖然仙人掌不能吸收輻射，但放在桌上綠綠的很可愛',
+     '<b>仙人掌　盆栽　桌上</b>',
+     '這句有兩件事：「不能吸收輻射」和「桌上很可愛」。「輻射」看不到，選<b>畫面最清楚的那一件</b>：桌上的小盆栽仙人掌。'),
+    ('按讚訂閱，了解更多關於有趣的冷知識',
+     '<b>按讚　訂閱</b>，或<b>燈泡</b>',
+     '結尾的「按讚訂閱」，可以直接搜尋「按讚 訂閱」找到按鈕圖案；「冷知識」看不到，可以用燈泡這種大家都懂的圖。'),
+]
+PRAC_HTML = ''.join(
+    '        <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-4">'
+    '<p class="text-lg font-bold text-slate-800 m-0">%d．%s</p>'
+    '<input type="text" autocomplete="off" aria-label="第 %d 句的關鍵字（練習）" class="fld mt-2 text-lg w-full">'
+    '<button type="button" class="cute mt-2 bg-teal-600 hover:bg-teal-700 text-white text-base font-extrabold rounded-xl px-4 py-1.5" '
+    'onclick="this.nextElementSibling.classList.toggle(\'hidden\')">看老師的想法</button>'
+    '<div class="hidden mt-2 text-lg text-slate-700"><b class="text-emerald-700">關鍵字：</b>%s<br>%s</div></div>\n'
+    % (n + 1, s, n + 1, k, why) for n, (s, k, why) in enumerate(PRACTICE))
+
 # ---------- 步驟 4：填關鍵字（取自 L09 的 STEP_KW，改掉「下週」） ----------
 STEP_KW = '''
   <!-- ===== 步驟 4：在文件裡自己挑每一句的關鍵字 ===== -->
@@ -170,7 +197,13 @@ STEP_KW = '''
         <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3"><b class="text-rose-700">不好：</b>銅、藍色<br><b class="text-emerald-700">比較好：</b>章魚血　藍色<br><span class="text-slate-600">因為我們要的是「章魚的血」是藍色的畫面，只打「銅」「藍色」會找到別的東西。</span></div>
         <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3"><b class="text-rose-700">不好：</b>鰓、心臟<br><b class="text-emerald-700">比較好：</b>章魚　鰓、章魚　心臟<br><span class="text-slate-600">只打「鰓」「心臟」，不一定找得到章魚的。<b>如果有指定的動物、作品、運動，建議每一個關鍵字都加上去。</b></span></div>
       </div>
-      <p class="text-lg text-slate-700 mt-4"><b>不確定的話</b>，可以直接去搜尋看看，結果是不是你想要的圖片。</p>
+      <p class="text-lg text-slate-700 mt-4"><b>不確定的話</b>，可以直接去搜尋看看，結果是不是你想要的圖片。<b>真的找不到</b>，就選一張<b>和你的主題相關</b>的照片。</p>
+    </div>
+    <div class="bg-white border-4 border-teal-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-teal-700 m-0">練習：這一句，你會打什麼關鍵字？</p>
+      <p class="text-lg text-slate-700 mt-2">先自己想，想好再按「看老師的想法」。想三件事：<b>畫面裡有什麼？指定的動物、東西要不要加上去？這句看不看得到畫面？</b></p>
+      <div class="space-y-4 mt-4">
+@@PRAC@@      </div>
     </div>
     <div class="bg-white border-4 border-indigo-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-indigo-700 m-0">想不出來？問 AI 當參考</p>
@@ -197,7 +230,7 @@ STEP_KW = '''
     </div>
     <div class="stepnav"></div>
   </section>
-'''.replace('@@EXK@@', M.EX_KW_HTML).replace('@@VIDS@@', '      <div class="bg-white border-4 border-sky-300 rounded-3xl p-4 shadow-sm flex flex-col"><p class="cute text-xl font-extrabold text-sky-700 m-0">冷知識<span class="text-sm font-bold text-slate-500 ml-2">48 秒</span></p><div class="aspect-[9/16] max-h-[460px] mx-auto w-full mt-2 rounded-2xl overflow-hidden bg-slate-900"><iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/1CTlLdkNNPw?rel=0" title="動物也有慣用手？" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="font-bold text-slate-800 mt-3 text-base leading-snug">動物也有慣用手？</p><p class="text-sm text-slate-500 mt-1">維思維 WeisWay</p><p class="text-lg text-slate-700 mt-2"><b>看看：</b>黑底，最上面一條標題問問題，重點字用黃色；中間是簡單插畫，下面一句一句字幕。</p><a href="https://www.youtube.com/watch?v=1CTlLdkNNPw" target="_blank" rel="noopener" class="text-sm font-bold text-indigo-600 underline mt-2">影片播不出來？在 YouTube 開啟 ↗</a></div>\n      <div class="bg-white border-4 border-amber-300 rounded-3xl p-4 shadow-sm flex flex-col"><p class="cute text-xl font-extrabold text-amber-700 m-0">冷知識<span class="text-sm font-bold text-slate-500 ml-2">34 秒</span></p><div class="aspect-[9/16] max-h-[460px] mx-auto w-full mt-2 rounded-2xl overflow-hidden bg-slate-900"><iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/iUkynDTlRn0?rel=0" title="新發現恐龍「地獄雞」！特別愛吃水果？" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="font-bold text-slate-800 mt-3 text-base leading-snug">新發現恐龍「地獄雞」！特別愛吃水果？</p><p class="text-sm text-slate-500 mt-1">志祺七七 Shorts</p><p class="text-lg text-slate-700 mt-2"><b>看看：</b>上面放真實的復原圖和論文裡的化石照片，角落寫出圖片出處，黃色字幕一句一句出現；下面有人講解。</p><a href="https://www.youtube.com/watch?v=iUkynDTlRn0" target="_blank" rel="noopener" class="text-sm font-bold text-indigo-600 underline mt-2">影片播不出來？在 YouTube 開啟 ↗</a></div>\n')
+'''.replace('@@EXK@@', M.EX_KW_HTML).replace('@@PRAC@@', PRAC_HTML).replace('@@VIDS@@', '      <div class="bg-white border-4 border-sky-300 rounded-3xl p-4 shadow-sm flex flex-col"><p class="cute text-xl font-extrabold text-sky-700 m-0">冷知識<span class="text-sm font-bold text-slate-500 ml-2">48 秒</span></p><div class="aspect-[9/16] max-h-[460px] mx-auto w-full mt-2 rounded-2xl overflow-hidden bg-slate-900"><iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/1CTlLdkNNPw?rel=0" title="動物也有慣用手？" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="font-bold text-slate-800 mt-3 text-base leading-snug">動物也有慣用手？</p><p class="text-sm text-slate-500 mt-1">維思維 WeisWay</p><p class="text-lg text-slate-700 mt-2"><b>看看：</b>黑底，最上面一條標題問問題，重點字用黃色；中間是簡單插畫，下面一句一句字幕。</p><a href="https://www.youtube.com/watch?v=1CTlLdkNNPw" target="_blank" rel="noopener" class="text-sm font-bold text-indigo-600 underline mt-2">影片播不出來？在 YouTube 開啟 ↗</a></div>\n      <div class="bg-white border-4 border-amber-300 rounded-3xl p-4 shadow-sm flex flex-col"><p class="cute text-xl font-extrabold text-amber-700 m-0">冷知識<span class="text-sm font-bold text-slate-500 ml-2">34 秒</span></p><div class="aspect-[9/16] max-h-[460px] mx-auto w-full mt-2 rounded-2xl overflow-hidden bg-slate-900"><iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/iUkynDTlRn0?rel=0" title="新發現恐龍「地獄雞」！特別愛吃水果？" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="font-bold text-slate-800 mt-3 text-base leading-snug">新發現恐龍「地獄雞」！特別愛吃水果？</p><p class="text-sm text-slate-500 mt-1">志祺七七 Shorts</p><p class="text-lg text-slate-700 mt-2"><b>看看：</b>上面放真實的復原圖和論文裡的化石照片，角落寫出圖片出處，黃色字幕一句一句出現；下面有人講解。</p><a href="https://www.youtube.com/watch?v=iUkynDTlRn0" target="_blank" rel="noopener" class="text-sm font-bold text-indigo-600 underline mt-2">影片播不出來？在 YouTube 開啟 ↗</a></div>\n')
 
 # ---------- 步驟 5：進 Canva 前，看一份完成的台詞文件（含關鍵字） ----------
 def _doc_example():
