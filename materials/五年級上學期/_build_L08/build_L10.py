@@ -84,7 +84,7 @@ STEP_BACK = '''
       </div>
       <div id="scriptRows" class="space-y-4 mt-5"></div>
       <p id="scriptCount" class="text-lg font-bold text-slate-700 mt-4"></p>
-      <p class="text-base text-slate-500 mt-1">拿回來的台詞少了、不見了，先回上一節的學習單補好，再來這裡拿。</p>
+      <p class="text-base text-slate-500 mt-1">拿回來的內容都可以直接改字。沒拿到就是空白表格，自己打上去也可以。</p>
     </div>
     <div class="bg-white border-4 border-emerald-300 rounded-3xl p-5 mb-5 shadow-sm">
       <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-emerald-700 m-0">我確認了</p><span class="qtypeSlot" data-qid="back"></span></div>
@@ -385,7 +385,7 @@ CFG = {
 }
 
 HOOKS = r'''
-  var MAXR=@@MAXR@@,OLDSEG='qqeeeecc';
+  var MAXR=@@MAXR@@,DEFSEG='@@DEFSEG@@',OLDSEG='qqeeeecc';
   var SEGI={q:['①','開頭（Hook）','rose','開頭'],e:['②','主體（Body）','sky','主體'],c:['③','行動呼籲（CTA）','emerald','行動呼籲']},SEGO=['q','e','c'];
   // 每一句是一個「欄位」s1..s12，屬於哪一段記在 g1..g12（q 開頭／e 主體／c CTA），o 是排序用的序號
   function slots(){
@@ -400,7 +400,10 @@ HOOKS = r'''
   function textOf(i){return String(state['s'+i]||'').trim();}
   function nS(){return slots().filter(function(i){return textOf(i);}).length;}
   function segCount(sg){return slots().filter(function(i){return state['g'+i]===sg&&textOf(i);}).length;}
-  function ensureSegs(){for(var i=1;i<=MAXR;i++)if(!state['g'+i]&&String(state['s'+i]||'').trim())state['g'+i]=OLDSEG.charAt(i-1)||'e';}
+  function ensureSegs(){
+    var any=false,k;for(k=1;k<=MAXR;k++)if(state['g'+k]){any=true;break;}
+    if(!any){for(k=1;k<=DEFSEG.length;k++)state['g'+k]=DEFSEG.charAt(k-1);}   // 什麼都沒拿到：給空白表格（開頭2、主體4、行動呼籲1），自己打字
+    for(var i=1;i<=MAXR;i++)if(!state['g'+i]&&String(state['s'+i]||'').trim())state['g'+i]=OLDSEG.charAt(i-1)||'e';}
   function agg(){
     var out=[],n=0;
     slots().forEach(function(i){var v=textOf(i);if(v){n++;out.push(n+'.（'+SEGI[state['g'+i]][3]+'）'+v);}});
@@ -464,7 +467,7 @@ HOOKS = r'''
     var sl=slots(),sig=sl.map(function(i){return i+state['g'+i];}).join(',');
     if(sig===lastSig&&host.children.length===sl.length)return;
     lastSig=sig;host.innerHTML='';
-    if(!sl.length){host.innerHTML='<p class="text-lg text-slate-500">還沒有台詞。填好年級、班級、座號，按上面的「讀取拿回」。</p>';return;}
+    if(!sl.length){host.innerHTML='<p class="text-lg text-slate-500">還沒有台詞。填好年級、班級、座號，按上面的「讀取拿回」。</p>';return;}   // 實際上 ensureSegs 會先給空白表格
     sl.forEach(function(i,n){
       var g=SEGI[state['g'+i]],row=document.createElement('div');
       row.className='flex items-start gap-2 flex-wrap';
@@ -481,7 +484,7 @@ HOOKS = r'''
     var t=$('tplText');if(t)t.textContent=tplText();
     var pn=$('projName');if(pn)pn.textContent=projName()||'先在最上面填好年級、班級、座號';
     var sc=$('scriptCount');
-    if(sc){var n=nS();sc.textContent=n?('拿回了 '+n+' 句（開頭 '+segCount('q')+'、主體 '+segCount('e')+'、行動呼籲 '+segCount('c')+'）'+(filled(state.vtitle)?'。':'，影片標題還沒寫。')):'';}
+    if(sc){var n=nS();sc.textContent=n?('目前有 '+n+' 句（開頭 '+segCount('q')+'、主體 '+segCount('e')+'、行動呼籲 '+segCount('c')+'）'+(filled(state.vtitle)?'。':'，影片標題還沒寫。')):'';}
   };
   H.changed=function(){H.render();};
   ['idGrade','idClass','idStudent'].forEach(function(id){var e=$(id);if(e)e.addEventListener('input',function(){H.render();});});
@@ -551,7 +554,7 @@ HOOKS = r'''
   if($('tplCopy'))$('tplCopy').onclick=function(){copyText(tplText(),this);};
   if($('projCopy'))$('projCopy').onclick=function(){var p=projName();if(p)copyText(p,this);};
   H.render();
-'''.replace('@@MAXR@@', str(M.MAXR))
+'''.replace('@@MAXR@@', str(M.MAXR)).replace('@@DEFSEG@@', M.DEFAULT_SEGS)
 
 SPEC = {
     'summary': '拿回上一節的主題和台詞表並檢查；把主題、影片標題和每一句台詞排成完整台詞表，一次複製，貼進自己開的文件；在文件裡每一句下面寫 1～2 個關鍵字（自己挑、看得到畫面）；用 Canva 選好影片比例、建立影片、專案名稱取「班級座號 影片標題」（班級座號 5 位數，例 50712），把影片標題和每一句台詞做成字幕放進影片；自己檢查後繳交。今天不教文字特效、找素材、旁白。',
