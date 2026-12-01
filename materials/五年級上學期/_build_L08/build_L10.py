@@ -144,14 +144,80 @@ STEP_DOC = '''
 # ---------- 步驟 4：填關鍵字（取自 L09 的 STEP_KW，改掉「下週」） ----------
 STEP_KW = must(M.STEP_KW, '下週找素材要用', '後面找素材要用')
 
-# ---------- 步驟 5、6：Canva（只教到放台詞） ----------
+# ---------- 步驟 5：進 Canva 前，看一份完成的台詞文件（含關鍵字） ----------
+def _doc_example():
+    rows = M.DEMOS['fact']['rows']
+    hook = rows[0][1]
+    lines = []
+    for n, (g, text, _note, kw) in enumerate(rows, 1):
+        tone = M._TONE[g[0]]
+        seg = g[0] + g[1:3]            # ①開頭／②主體／③行動呼籲 的前兩字；下面再補全
+        seg = {'①': '①開頭', '②': '②主體', '③': '③行動呼籲'}[g[0]]
+        lines.append(
+            '<p class="mt-4 mb-0"><span class="font-bold text-%s-700">第 %d 句（%s）：</span>'
+            '<span class="bg-sky-50 border-b-2 border-sky-300 px-1">%s</span></p>'
+            '<p class="m-0"><span class="text-slate-500">關鍵字：</span>'
+            '<span class="bg-amber-100 border-b-2 border-amber-400 text-amber-900 font-bold px-1">%s</span></p>'
+            % (tone, n, seg, text, kw))
+    return ('<p class="m-0 font-bold">我的台詞表</p><p class="m-0">我的主題：</p>'
+            '<p class="m-0">類型：冷知識</p><p class="m-0">開頭句：%s</p>'
+            '<p class="m-0">來源網址：（這裡貼你自己的來源網址）</p>'
+            '<p class="m-0">核心訊息：章魚有三顆心臟，血是藍色的。</p>'
+            '<p class="m-0">影片標題：章魚的三顆心臟</p>'
+            '<p class="mt-4 mb-0 text-slate-500">台詞（關鍵字等一下在文件裡寫）：</p>' % hook) + ''.join(lines)
+
+
+DOC_HTML = ('<div class="mt-3 bg-slate-100 rounded-2xl p-3 md:p-5"><div id="docShot" class="mx-auto max-w-[680px] bg-white border border-slate-300 shadow rounded-lg">'
+            '<div class="flex items-center gap-2 border-b border-slate-200 px-4 py-2 text-slate-600 text-base"><span class="inline-block w-5 h-6 bg-blue-500 rounded-sm"></span><b>台詞表</b></div>'
+            '<div class="px-6 md:px-10 py-6 text-lg text-slate-900 leading-relaxed">' + _doc_example() + '</div></div></div>')
+DOC_IMG = ('<div class="mt-3 text-center"><img src="assets/範例_完整台詞文件.png" alt="示範文件：標題「台詞表」，主題、影片標題，第 1 到第 7 句台詞，每一句下面都有「關鍵字：」，例如第 1 句「你知道嗎？章魚有三顆心臟！」關鍵字「章魚　心臟」" '
+           'class="w-full max-w-[720px] mx-auto rounded-2xl border-2 border-slate-200 bg-slate-100"></div>')
+DOC_BOX = DOC_HTML if os.environ.get('L10_DOC_HTML') else DOC_IMG
+
+STEP_SHOW = '''
+  <!-- ===== 步驟 5：進 Canva 前，看一份完成的台詞文件 ===== -->
+  <section class="step hidden" data-step="5">
+    <div class="bg-white border-4 border-amber-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <h2 class="cute text-3xl font-extrabold text-amber-700 m-0">進 Canva 以前，先看一份完成的文件</h2>
+      <p class="text-slate-600 mt-2 text-lg">你的台詞表文件做好以後，會<b>長得像下面這樣</b>：標題、每一句台詞，<b>每一句下面都有關鍵字</b>。拿自己的文件對一對。</p>
+    </div>
+    <div class="bg-white border-4 border-amber-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-amber-700 m-0">老師的示範文件（冷知識：章魚）</p>
+      @@DOCBOX@@
+      <div data-set-show="docExampleUrl" class="hidden mt-4">
+        <a data-set-href="docExampleUrl" target="_blank" rel="noopener" class="cute inline-block bg-amber-500 hover:bg-amber-600 text-white text-xl font-extrabold rounded-2xl px-6 py-3">打開老師的示範文件 ↗</a>
+        <span class="text-base text-slate-500 ml-2">真的文件，可以點進去看、複製。</span>
+      </div>
+      <div data-set-admin="docExampleUrl" class="hidden bg-slate-100 border-2 border-dashed border-slate-300 rounded-2xl p-4 mt-4">
+        <p class="font-bold text-slate-600 text-sm">老師設定：示範台詞文件（Google 文件）的分享網址（權限要設成「知道連結的人可以檢視」；不貼就不顯示按鈕）</p>
+        <div class="flex gap-2 flex-wrap mt-2 items-center">
+          <input type="url" data-set-input="docExampleUrl" autocomplete="off" class="flex-1 min-w-[16rem] border-2 border-slate-300 rounded-xl px-3 py-2 text-base bg-white">
+          <button type="button" data-set-save class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl px-4 py-2">儲存網址</button>
+        </div>
+        <p data-set-stat class="text-sm font-bold mt-2 min-h-[20px]"></p>
+      </div>
+      <div class="grid md:grid-cols-2 gap-3 mt-4 text-lg">
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3"><b class="text-sky-700">藍色底線：台詞</b><br>等一下做 Canva，<b>一句台詞放一頁</b>，就是從這裡一句一句複製。</div>
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3"><b class="text-amber-800">黃色底線：關鍵字</b><br>之後<b>找素材</b>，就用這些字去搜尋圖片、影片。</div>
+      </div>
+    </div>
+    <div class="bg-white border-4 border-amber-300 rounded-3xl p-5 mb-5 shadow-sm">
+      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-amber-700 m-0">我對過了</p><span class="qtypeSlot" data-qid="cmp"></span></div>
+      <div id="cmpOpts" class="space-y-2 mt-3"></div>
+    </div>
+    <div class="stepnav"></div>
+  </section>
+'''\
+.replace('@@DOCBOX@@', DOC_BOX)
+
+# ---------- 步驟 6、7：Canva（只教到放台詞） ----------
 C_MAKE = NS['STEP1']
 C_MAKE = must(C_MAKE, '前面看的兩支示範就是直式。', '手機看的短影片，常常是直式。')
 C_MAKE = must(C_MAKE, '<li>把名字改成「我的解說影片」。</li>', '<li>把專案名稱改成下面的「專案名稱」（點最上面的名稱就能改）。</li>')
 _MK_ANCH = '    <div class="bg-white border-4 border-rose-300 rounded-3xl p-5 mb-5 shadow-sm">' + NL + '      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-rose-700 m-0">我做到了'
 NAME_CARD = '''    <div class="bg-white border-4 border-rose-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-rose-700 m-0">專案名稱要取好</p>
-      <p class="text-lg text-slate-700 mt-2">名字的格式是<b>班級座號　影片標題</b>，中間空一格。影片標題，就是你在台詞表寫的標題。班級和座號各用 2 位數，例如 11 班 22 號，寫成 <b>1122</b>。</p>
+      <p class="text-lg text-slate-700 mt-2">名字就用你的<b>影片標題</b>，也就是你在台詞表寫的標題。</p>
       <p class="text-lg text-slate-700 mt-4">你的專案名稱：</p>
       <div class="flex gap-2 flex-wrap items-center mt-1">
         <b id="projName" class="text-2xl text-rose-700 bg-rose-50 border-2 border-rose-200 rounded-2xl px-4 py-2"></b>
@@ -207,8 +273,8 @@ def renum(s, n):
     return re.sub(r'<section class="step( hidden)?"', '<section class="step' + (' hidden' if n > 1 else '') + '"', s, count=1)
 
 
-ORDER = [STEP_BACK, STEP_FULL, STEP_DOC, STEP_KW, C_MAKE, C_TEXT, STEP_SUBMIT]
-NAMES = ['拿回台詞表', '完整台詞表', '開文件貼上', '填關鍵字', '建立影片', '放進台詞', '檢查繳交']
+ORDER = [STEP_BACK, STEP_FULL, STEP_DOC, STEP_KW, STEP_SHOW, C_MAKE, C_TEXT, STEP_SUBMIT]
+NAMES = ['拿回台詞表', '完整台詞表', '開文件貼上', '填關鍵字', '看完成文件', '建立影片', '放進台詞', '檢查繳交']
 BODY = NL + ''.join(renum(s, i + 1) for i, s in enumerate(ORDER)) + NL
 
 _TEXTS = ['cat', 'hook', 'src', 'core', 'vtitle'] + ['%s%d' % (p, i) for p in 'sg' for i in range(1, M.MAXR + 1)]
@@ -216,16 +282,17 @@ CHOICES = {
     'back': {'opts': ['主題、影片標題和每一句台詞，都拿回來了', '我順著看過一遍，有錯的地方改好了'], 'multi': True, 'block': True},
     'doc': {'opts': ['我開好文件，名稱是「台詞表」', '我按了「複製完整台詞表」，貼進文件了', '文件裡影片標題和每一句台詞都在'], 'multi': True, 'block': True},
     'kw': M.CHOICES['kw'],
-    'make': {'opts': ['我建立了影片設計，比例是我選的那一種', '專案名稱改成「班級座號　影片標題」了'], 'multi': True, 'block': True},
+    'cmp': {'opts': ['我的文件和示範一樣：有標題、每一句台詞', '每一句台詞下面，都有關鍵字'], 'multi': True, 'block': True},
+    'make': {'opts': ['我建立了影片設計，比例是我選的那一種', '專案名稱改成我的影片標題了'], 'multi': True, 'block': True},
     'text': {'opts': ['頁數和台詞句數一樣，每頁一句', '每頁都貼了台詞，看得清楚', '每頁台詞的字型、大小、位置一樣'], 'multi': True, 'block': True},
     'ratio': {'opts': ['橫式（16：9）', '直式（9：16）']},
-    'chk': {'opts': ['台詞表文件裡，影片標題和每一句台詞都貼進去了', '文件裡每一句台詞，下面都寫了關鍵字', 'Canva 影片的專案名稱是「班級座號　影片標題」', 'Canva 影片每一頁放一句台詞，頁數和句數一樣'], 'multi': True, 'block': True},
+    'chk': {'opts': ['台詞表文件裡，影片標題和每一句台詞都貼進去了', '文件裡每一句台詞，下面都寫了關鍵字', 'Canva 影片的專案名稱是我的影片標題', 'Canva 影片每一頁放一句台詞，頁數和句數一樣'], 'multi': True, 'block': True},
 }
 CFG = {
     'ws': 'g5-L10', 'lessonPath': 'g5/L10', 'title': '台詞進文件、Canva 放台詞', 'stateKey': 'g5L10flow',
     'steps': NAMES,
-    'reveals': [], 'revealOf': {}, 'autoFb': [], 'textSettings': ['canvaDemo1', 'canvaDemo2'],
-    'qtypes': {'back': 'experience', 'doc': 'experience', 'kw': 'experience', 'make': 'experience', 'text': 'experience',
+    'reveals': [], 'revealOf': {}, 'autoFb': [], 'textSettings': ['canvaDemo1', 'canvaDemo2', 'docExampleUrl'],
+    'qtypes': {'back': 'experience', 'doc': 'experience', 'kw': 'experience', 'cmp': 'experience', 'make': 'experience', 'text': 'experience',
                'ratio': 'experience', 'chk': 'experience', 'scriptAll': 'open'},
     'choices': CHOICES,
     'texts': _TEXTS,
@@ -261,6 +328,7 @@ HOOKS = r'''
     if(nm==='拿回台詞表')return nS()>=1&&a('back')&&n!==curStep;
     if(nm==='開文件貼上')return a('doc')&&n!==curStep;
     if(nm==='填關鍵字')return a('kw')&&n!==curStep;
+    if(nm==='看完成文件')return a('cmp')&&n!==curStep;
     if(nm==='建立影片')return a('ratio')&&a('make')&&n!==curStep;
     if(nm==='放進台詞')return a('text')&&n!==curStep;
     return null;   // 只閱讀的步驟、最後的繳交：看過就算完成
@@ -273,7 +341,7 @@ HOOKS = r'''
   };
   H.showAnswers=function(){};
   H.clear=function(){
-    ['back','doc','kw','make','text','chk'].forEach(function(k){state[k]=[];});
+    ['back','doc','kw','cmp','make','text','chk'].forEach(function(k){state[k]=[];});
     state.ratio=null;
     C.texts.forEach(function(k){state[k]='';});
     for(var i=1;i<=MAXR;i++)delete state['o'+i];
@@ -287,10 +355,7 @@ HOOKS = r'''
     return t;
   }
   function projName(){
-    var i;try{i=getIdentity();}catch(e){return '';}
-    if(!identityValid(i))return '';
-    var p2=function(x){x=String(x).trim();return x.length<2?('0'+x):x;};
-    return p2(i.className)+p2(i.studentId)+' '+(String(state.vtitle||'').trim()||'影片標題');
+    return String(state.vtitle||'').trim();
   }
   function workHas(){return nS()>0||filled(state.vtitle);}
   function say(el,msg,tone){if(!el)return;el.className=el.className.replace(/ ?text-(rose|amber|emerald|indigo)-600/g,'')+' text-'+tone+'-600';el.textContent=msg;}
@@ -328,7 +393,7 @@ HOOKS = r'''
   H.render=function(){
     ensureSegs();agg();buildRows();
     var t=$('tplText');if(t)t.textContent=tplText();
-    var pn=$('projName');if(pn)pn.textContent=projName()||'先在最上面填好班級、座號';
+    var pn=$('projName');if(pn)pn.textContent=projName()||'先回第 1 步，寫好影片標題';
     var sc=$('scriptCount');
     if(sc){var n=nS();sc.textContent=n?('拿回了 '+n+' 句（開頭 '+segCount('q')+'、主體 '+segCount('e')+'、行動呼籲 '+segCount('c')+'）'+(filled(state.vtitle)?'。':'，影片標題還沒寫。')):'';}
   };
@@ -403,7 +468,7 @@ HOOKS = r'''
 '''.replace('@@MAXR@@', str(M.MAXR))
 
 SPEC = {
-    'summary': '拿回上一節的主題和台詞表並檢查；把主題、影片標題和每一句台詞排成完整台詞表，一次複製，貼進自己開的文件；在文件裡每一句下面寫 1～2 個關鍵字（自己挑、看得到畫面）；用 Canva 選好影片比例、建立影片、專案名稱取「班級座號 影片標題」，把台詞一句一頁放進影片；自己檢查後繳交。今天不教文字特效、找素材、旁白。',
+    'summary': '拿回上一節的主題和台詞表並檢查；把主題、影片標題和每一句台詞排成完整台詞表，一次複製，貼進自己開的文件；在文件裡每一句下面寫 1～2 個關鍵字（自己挑、看得到畫面）；用 Canva 選好影片比例、建立影片、專案名稱用影片標題，把台詞一句一頁放進影片；自己檢查後繳交。今天不教文字特效、找素材、旁白。',
     'questions': [
         {'qid': 'scriptAll', 'prompt': '我的完整台詞表（貼進文件的內容，每句下面有關鍵字）。', 'mode': 'checklist',
          'checks': [{'desc': '文件裡有影片標題、主題和每一句台詞（和上一節的台詞表一樣，沒有少句）', 'pts': 4},
