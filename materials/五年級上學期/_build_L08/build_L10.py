@@ -220,10 +220,10 @@ DOC_IMG = ('<div class="mt-3 text-center"><img src="assets/範例_完整台詞�
 DOC_BOX = DOC_HTML if os.environ.get('L10_DOC_HTML') else DOC_IMG
 
 STEP_SHOW = '''
-  <!-- ===== 步驟 5：進 Canva 前，看一份完成的台詞文件 ===== -->
+  <!-- ===== 步驟 5：看一份完成的台詞文件 ===== -->
   <section class="step hidden" data-step="5">
     <div class="bg-white border-4 border-amber-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <h2 class="cute text-3xl font-extrabold text-amber-700 m-0">進 Canva 以前，先看一份完成的文件</h2>
+      <h2 class="cute text-3xl font-extrabold text-amber-700 m-0">先看一份完成的文件</h2>
       <p class="text-slate-600 mt-2 text-lg">你的台詞表文件做好以後，會<b>長得像下面這樣</b>：標題、每一句台詞，<b>每一句下面都有關鍵字</b>。</p>
     </div>
     <div class="bg-white border-4 border-amber-300 rounded-3xl p-6 mb-5 shadow-sm">
@@ -242,7 +242,7 @@ STEP_SHOW = '''
         <p data-set-stat class="text-sm font-bold mt-2 min-h-[20px]"></p>
       </div>
       <div class="grid md:grid-cols-2 gap-3 mt-4 text-lg">
-        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3"><b class="text-sky-700">藍色底線：台詞</b><br>等一下做 Canva，<b>每一句台詞做成一個字幕</b>，就是從這裡一句一句複製。</div>
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3"><b class="text-sky-700">藍色底線：台詞</b><br>每一句台詞<b>都要完整、沒有少</b>，之後做影片的字幕，就是從這裡一句一句複製。</div>
         <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3"><b class="text-amber-800">黃色底線：關鍵字</b><br>之後<b>找素材</b>，就用這些字去搜尋圖片、影片。</div>
       </div>
     </div>
@@ -251,75 +251,40 @@ STEP_SHOW = '''
 '''\
 .replace('@@DOCBOX@@', DOC_BOX)
 
-# ---------- 步驟 6、7：Canva（只教到放台詞） ----------
-C_MAKE = NS['STEP1']
-C_MAKE = must(C_MAKE, 'Canva 的影片像<b>會動的簡報</b>：<b>一頁就是一個畫面</b>。', 'Canva 的影片有一條<b>時間軸</b>：文字和圖片，會<b>照時間先後</b>出現。')
-C_MAKE = must(C_MAKE, '前面看的兩支示範就是直式。', '手機看的短影片，常常是直式。')
-C_MAKE = must(C_MAKE, '<li>把名字改成「我的解說影片」。</li>', '<li>把專案名稱改成下面的「專案名稱」（點最上面的名稱就能改）。</li>')
-_MK_ANCH = '    <div class="bg-white border-4 border-rose-300 rounded-3xl p-5 mb-5 shadow-sm">' + NL + '      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-rose-700 m-0">我做到了'
-NAME_CARD = '''    <div class="bg-white border-4 border-rose-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-rose-700 m-0">專案名稱要取好</p>
-      <p class="text-lg text-slate-700 mt-2">名字的格式是<b>班級座號　影片標題</b>，中間空一格。影片標題，就是你在台詞表寫的標題。班級座號有 5 位數：年級 1 位，班級和座號各 2 位。例如 1 年 1 班 1 號，寫成 <b>10101</b>；5 年 7 班 12 號，寫成 <b>50712</b>。</p>
-      <p class="text-lg text-slate-700 mt-4">你的專案名稱：</p>
-      <div class="flex gap-2 flex-wrap items-center mt-1">
-        <b id="projName" class="text-2xl text-rose-700 bg-rose-50 border-2 border-rose-200 rounded-2xl px-4 py-2"></b>
-        <button type="button" id="projCopy" class="bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl px-4 py-2">複製名稱</button>
-      </div>
+# ---------- 步驟 6：進階（選做）把找到的圖片存進雲端硬碟 ----------
+STEP_ADV = '''
+  <!-- ===== 步驟 6：進階（選做）圖片存進 Google 雲端硬碟 ===== -->
+  <section class="step hidden" data-step="6">
+    <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <p class="cute inline-block bg-emerald-100 text-emerald-800 text-base font-extrabold rounded-full px-3 py-0.5 m-0">進階・選做</p>
+      <h2 class="cute text-3xl font-extrabold text-emerald-700 m-0 mt-2">把找到的圖片，存進自己的雲端硬碟</h2>
+      <p class="text-slate-600 mt-2 text-lg">文件做好、時間還有剩的人再做。用你寫的<b>關鍵字</b>找圖，把圖<b>存好放在雲端硬碟</b>，之後做影片就不用再找一次。</p>
     </div>
-'''
-C_MAKE = must(C_MAKE, _MK_ANCH, video_slot('canvaDemo1', 'rose', 'L10_建立影片') + NAME_CARD + _MK_ANCH)
-
-C_TEXT = '''
-  <!-- ===== 步驟 7：把台詞放進影片（字幕排在時間軸上） ===== -->
-  <section class="step hidden" data-step="7">
-    <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <h2 class="cute text-3xl font-extrabold text-sky-700 m-0">把台詞放進影片</h2>
-      <p class="text-slate-600 mt-2 text-lg">今天先把<b>影片標題</b>和<b>每一句台詞</b>放進影片。影片是一條<b>時間軸</b>：字幕<b>一句接著一句出現</b>。動畫特效和素材，之後再教。</p>
+    <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-emerald-700 m-0">照著做</p>
+      <ol class="mt-2 space-y-2 text-lg text-slate-700 list-decimal pl-6">
+        <li>打開 <b>Google 雲端硬碟</b>，按左上角「<b>新增</b>」→「<b>資料夾</b>」，名稱寫<b>班級座號加素材</b>，例如 <b>50712 素材</b>。</li>
+        <li>回到你的台詞表文件，挑<b>一句</b>的關鍵字，到 <b>Google 圖片</b>搜尋，找到想要的圖，<b>點開看大圖</b>。</li>
+        <li>在大圖上按<b>右鍵</b> →「<b>另存圖片</b>」，存到「<b>下載</b>」資料夾。檔名改成<b>句子號碼加關鍵字</b>，例如 <b>3 章魚血</b>。</li>
+        <li>回到雲端硬碟，打開你的素材資料夾，把剛剛存的圖<b>拖進去</b>；或按「新增」→「<b>上傳檔案</b>」，選那張圖。</li>
+        <li>其他句子照做，<b>每一句至少存一張</b>。</li>
+      </ol>
     </div>
-@@VIDEO@@    <div class="grid md:grid-cols-3 gap-4 mb-5">
-      <div class="bg-white border-4 border-sky-300 rounded-3xl p-5 shadow-sm">
-        <p class="cute text-xl font-extrabold text-sky-700 m-0">① 先做標題（要做）</p>
-        <ol class="mt-2 space-y-1 text-lg text-slate-700 list-decimal pl-6">
-          <li>左邊選「文字」，按「新增文字方塊」。</li>
-          <li>打上你的<b>影片標題</b>，字要大，放在畫面上面。</li>
-        </ol>
-      </div>
-      <div class="bg-white border-4 border-sky-300 rounded-3xl p-5 shadow-sm">
-        <p class="cute text-xl font-extrabold text-sky-700 m-0">② 做一個字幕方塊</p>
-        <ol class="mt-2 space-y-1 text-lg text-slate-700 list-decimal pl-6">
-          <li>另開一個分頁，打開你剛剛做好的<b>台詞表文件</b>。</li>
-          <li>回文件，<b>只複製第一句台詞</b>（不要「第幾句」，也不要「關鍵字」）。</li>
-          <li>回 Canva，<b>新增一次</b>文字方塊，貼上。</li>
-          <li>調好字的大小，放在<b>中間偏下</b>。</li>
-        </ol>
-      </div>
-      <div class="bg-white border-4 border-sky-300 rounded-3xl p-5 shadow-sm">
-        <p class="cute text-xl font-extrabold text-sky-700 m-0">③ 複製字幕方塊，一句一句做</p>
-        <ol class="mt-2 space-y-1 text-lg text-slate-700 list-decimal pl-6">
-          <li><b>不要每一句都再按「新增文字方塊」</b>。</li>
-          <li>選中做好的字幕方塊，按 Ctrl＋C，再按 Ctrl＋V，<b>複製</b>一個。</li>
-          <li>把裡面的字換成下一句台詞。</li>
-          <li>到下面的時間軸，把它排在上一句的<b>後面</b>。</li>
-          <li>照這樣，把每一句台詞做完。</li>
-        </ol>
-        <p class="text-base text-slate-600 mt-2 mb-0">複製出來的方塊，位置、字型、大小都一樣，字幕才不會跑來跑去。</p>
-      </div>
-    </div>
-    <div class="bg-white border-4 border-sky-300 rounded-3xl p-5 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-sky-700 m-0">字幕要好讀</p>
+    <div class="bg-amber-50 border-4 border-amber-300 rounded-3xl p-5 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-amber-800 m-0">存圖前先看一下</p>
       <ul class="mt-2 space-y-1 text-lg text-slate-700 list-disc pl-6">
-        <li>字要夠大，顏色和背景分得開。</li>
-        <li>橫式：放在畫面下面。直式：放在中間偏下，不要太靠邊。</li>
-        <li>按「預覽」播一次，看字幕是不是<b>一句一句照順序出現</b>，位置都一樣。</li>
+        <li>選<b>清楚、看得懂</b>的圖，圖要跟那一句台詞有關。</li>
+        <li>不要存有<b>同學、老師</b>臉孔的照片。</li>
+        <li>圖放在<b>自己的</b>雲端硬碟，不要公開分享。</li>
       </ul>
     </div>
-    <div class="bg-white border-4 border-sky-300 rounded-3xl p-5 mb-5 shadow-sm">
-      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-sky-700 m-0">我做到了</p><span class="qtypeSlot" data-qid="text"></span></div>
-      <div id="textOpts" class="space-y-2 mt-3"></div>
+    <div class="bg-white border-4 border-emerald-300 rounded-3xl p-5 mb-5 shadow-sm">
+      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-emerald-700 m-0">我做到了（選做）</p><span class="qtypeSlot" data-qid="adv"></span></div>
+      <div id="advOpts" class="space-y-2 mt-3"></div>
     </div>
     <div class="stepnav"></div>
   </section>
-'''.replace('@@VIDEO@@', video_slot('canvaDemo2', 'sky', 'L10_放進台詞'))
+'''
 
 # ---------- 步驟 7：檢查、繳交 ----------
 STEP_SUBMIT = '''
@@ -327,7 +292,7 @@ STEP_SUBMIT = '''
   <section class="step hidden" data-step="7">
     <div class="bg-white border-4 border-indigo-300 rounded-3xl p-6 mb-5 shadow-sm">
       <h2 class="cute text-3xl font-extrabold text-indigo-700 m-0">自己檢查，再繳交</h2>
-      <p class="text-slate-600 mt-2 text-lg">到你的台詞表文件和 Canva 影片，自己看一遍，再按繳交。下次接著做文字特效和找素材。</p>
+      <p class="text-slate-600 mt-2 text-lg">回到你的台詞表文件，自己看一遍，再按繳交。</p>
     </div>
     <div class="bg-white border-4 border-indigo-300 rounded-3xl p-6 mb-5 shadow-sm">
       <h3 class="cute text-xl font-extrabold text-indigo-700 m-0">繳交前自己檢查</h3>
@@ -358,8 +323,8 @@ def renum(s, n):
     return re.sub(r'<section class="step( hidden)?"', '<section class="step' + (' hidden' if n > 1 else '') + '"', s, count=1)
 
 
-ORDER = [STEP_BACK, STEP_FULL, STEP_DOC, STEP_KW, STEP_SHOW, C_MAKE, C_TEXT, STEP_SUBMIT]
-NAMES = ['拿回台詞表', '完整台詞表', '開文件貼上', '填關鍵字', '看完成文件', '建立影片', '放進台詞', '檢查繳交']
+ORDER = [STEP_BACK, STEP_FULL, STEP_DOC, STEP_KW, STEP_SHOW, STEP_ADV, STEP_SUBMIT]
+NAMES = ['拿回台詞表', '完整台詞表', '開文件貼上', '填關鍵字', '看完成文件', '進階存圖片', '檢查繳交']
 BODY = NL + ''.join(renum(s, i + 1) for i, s in enumerate(ORDER)) + NL
 
 _TEXTS = ['cat', 'hook', 'src', 'core', 'vtitle'] + ['%s%d' % (p, i) for p in 'sg' for i in range(1, M.MAXR + 1)]
@@ -367,17 +332,15 @@ CHOICES = {
     'back': {'opts': ['主題、影片標題和每一句台詞，都拿回來了', '我順著看過一遍，有錯的地方改好了'], 'multi': True, 'block': True},
     'doc': {'opts': ['我從 Classroom 打開了「我的作業」裡自己的文件', '文件名稱已經加上班級座號', '我按了「複製完整台詞表」，貼進文件了，影片標題和每一句台詞都在'], 'multi': True, 'block': True},
     'kw': {'opts': ['我每一句都打上了 1～2 個關鍵字', '我確認過關鍵字可以找到想要的圖片'], 'multi': True, 'block': True},
-    'make': {'opts': ['我建立了影片設計，比例是我選的那一種', '專案名稱改成「班級座號　影片標題」了'], 'multi': True, 'block': True},
-    'text': {'opts': ['我做了影片標題', '每一句台詞都有做成字幕，照順序一句接一句出現', '每個字幕的字型、大小、位置一樣，看得清楚'], 'multi': True, 'block': True},
-    'ratio': {'opts': ['橫式（16：9）', '直式（9：16）']},
-    'chk': {'opts': ['台詞表文件裡，影片標題和每一句台詞都貼進去了', '文件裡每一句台詞，下面都寫了關鍵字', 'Canva 影片的專案名稱是「班級座號　影片標題」，例如 50712 章魚的三顆心臟', 'Canva 影片有影片標題，每一句台詞都做成字幕，照順序出現'], 'multi': True, 'block': True},
+    'adv': {'opts': ['我在雲端硬碟建了素材資料夾，名稱有班級座號', '每一句至少存了一張圖進去，檔名有句子號碼和關鍵字'], 'multi': True},
+    'chk': {'opts': ['台詞表文件裡，影片標題和每一句台詞都貼進去了', '文件裡每一句台詞，下面都寫了關鍵字'], 'multi': True, 'block': True},
 }
 CFG = {
-    'ws': 'g5-L10', 'lessonPath': 'g5/L10', 'title': '台詞進文件、Canva 放台詞', 'stateKey': 'g5L10flow',
+    'ws': 'g5-L10', 'lessonPath': 'g5/L10', 'title': '台詞進文件、填關鍵字', 'stateKey': 'g5L10flow',
     'steps': NAMES,
-    'reveals': [], 'revealOf': {}, 'autoFb': [], 'textSettings': ['canvaDemo1', 'canvaDemo2', 'docExampleUrl'],
-    'qtypes': {'back': 'experience', 'doc': 'experience', 'kw': 'experience', 'make': 'experience', 'text': 'experience',
-               'ratio': 'experience', 'chk': 'experience', 'scriptAll': 'open'},
+    'reveals': [], 'revealOf': {}, 'autoFb': [], 'textSettings': ['docExampleUrl'],
+    'qtypes': {'back': 'experience', 'doc': 'experience', 'kw': 'experience', 'adv': 'experience',
+               'chk': 'experience', 'scriptAll': 'open'},
     'choices': CHOICES,
     'texts': _TEXTS,
     'patterns': {},
@@ -415,20 +378,16 @@ HOOKS = r'''
     if(nm==='拿回台詞表')return nS()>=1&&a('back')&&n!==curStep;
     if(nm==='開文件貼上')return a('doc')&&n!==curStep;
     if(nm==='填關鍵字')return a('kw')&&n!==curStep;
-    if(nm==='建立影片')return a('ratio')&&a('make')&&n!==curStep;
-    if(nm==='放進台詞')return a('text')&&n!==curStep;
     return null;   // 只閱讀的步驟、最後的繳交：看過就算完成
   };
   H.report=function(){
     return ['台詞：拿回 '+nS()+' 句（開頭 '+segCount('q')+'、主體 '+segCount('e')+'、CTA '+segCount('c')+'）',
       '影片標題：'+(String(state.vtitle||'').trim()||'還沒寫'),
-      '影片比例：'+(state.ratio||'還沒選'),
-      '自查表：已勾 '+((state.chk||[]).length)+' 項（共 4 項）'];
+      '自查表：已勾 '+((state.chk||[]).length)+' 項（共 2 項）'];
   };
   H.showAnswers=function(){};
   H.clear=function(){
-    ['back','doc','kw','make','text','chk'].forEach(function(k){state[k]=[];});
-    state.ratio=null;
+    ['back','doc','kw','adv','chk'].forEach(function(k){state[k]=[];});
     C.texts.forEach(function(k){state[k]='';});
     for(var i=1;i<=MAXR;i++)delete state['o'+i];
     ensureSegs();agg();
@@ -557,7 +516,7 @@ HOOKS = r'''
 '''.replace('@@MAXR@@', str(M.MAXR)).replace('@@DEFSEG@@', M.DEFAULT_SEGS)
 
 SPEC = {
-    'summary': '拿回上一節的主題和台詞表並檢查；把主題、影片標題和每一句台詞排成完整台詞表，一次複製，貼進自己開的文件；在文件裡每一句下面寫 1～2 個關鍵字（自己挑、看得到畫面）；用 Canva 選好影片比例、建立影片、專案名稱取「班級座號 影片標題」（班級座號 5 位數，例 50712），把影片標題和每一句台詞做成字幕放進影片；自己檢查後繳交。今天不教文字特效、找素材、旁白。',
+    'summary': '拿回上一節的主題和台詞表並檢查；把主題、影片標題和每一句台詞排成完整台詞表，一次複製，貼進自己開的文件；在文件裡每一句下面寫 1～2 個關鍵字（自己挑、看得到畫面）；看一份完成的文件；進階（選做）：用關鍵字找圖，另存圖片後放進自己雲端硬碟的素材資料夾；自己檢查後繳交。今天不做 Canva。',
     'questions': [
         {'qid': 'scriptAll', 'prompt': '我的完整台詞表（貼進文件的內容，每句下面有關鍵字）。', 'mode': 'checklist',
          'checks': [{'desc': '文件裡有影片標題、主題和每一句台詞（和上一節的台詞表一樣，沒有少句）', 'pts': 4},
@@ -585,11 +544,11 @@ def sub1(pat, repl, s, flags=re.S):
     return new
 
 
-t = sub1(r'<title>.*?</title>', '<title>台詞進文件、Canva 放台詞｜L10 教學活動</title>', t)
+t = sub1(r'<title>.*?</title>', '<title>台詞進文件、填關鍵字｜L10 教學活動</title>', t)
 t = sub1(r'<h1 class="cute text-3xl md:text-5xl font-extrabold text-indigo-600">.*?</h1>',
-         '<h1 class="cute text-3xl md:text-5xl font-extrabold text-indigo-600">台詞放進文件，再放進 Canva</h1>', t)
+         '<h1 class="cute text-3xl md:text-5xl font-extrabold text-indigo-600">台詞放進文件，挑好關鍵字</h1>', t)
 t = sub1(r'<p class="text-sm text-slate-500 mt-2">L06 Docs[^<]*</p>',
-         '<p class="text-sm text-slate-500 mt-2">L10 台詞表・關鍵字・Canva 放台詞 · 教學活動流程</p>', t)
+         '<p class="text-sm text-slate-500 mt-2">L10 台詞表・關鍵字・完成文件 · 教學活動流程</p>', t)
 i = t.index('  </header>\n') + len('  </header>\n')
 j = t.index('  <footer')
 t = t[:i] + strip_emoji(BODY) + '\n' + t[j:]
