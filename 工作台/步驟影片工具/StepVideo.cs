@@ -73,6 +73,8 @@ public static class StepVideo
         foreach (var sc in scenes)
         {
             double dur = G(sc, "dur", 4);
+            // 開頭的藍色說明卡（type=title）只停一下：預設最長 1 秒（老師 2026-12-01）；spec 頂層可用 "titleMax" 改
+            if (S(sc, "type") == "title") dur = Math.Min(dur, G(spec, "titleMax", 1.0));
             int n = (int)Math.Round(dur * FPS);
             for (int i = 0; i < n; i++)
             {
@@ -135,7 +137,7 @@ public static class StepVideo
     {
         using (var br = new LinearGradientBrush(new Rectangle(0, 0, W, H + BAND), Color.FromArgb(79, 70, 229), Color.FromArgb(14, 116, 144), 45f))
             g.FillRectangle(br, 0, 0, W, H + BAND);
-        float a = (float)Clamp01(t / 0.5);
+        float a = (float)Clamp01(t / 0.25);   // 卡片只停 1 秒，文字 0.25 秒內淡入
         var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
         using (var f1 = new Font(FONT, 54, FontStyle.Bold, GraphicsUnit.Pixel))
         using (var f2 = new Font(FONT, 30, FontStyle.Regular, GraphicsUnit.Pixel))
