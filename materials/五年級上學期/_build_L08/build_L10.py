@@ -158,13 +158,8 @@ PRACTICE = [
      '結尾的「按讚訂閱」，可以直接搜尋「按讚 訂閱」找到按鈕圖案；「冷知識」看不到，可以用燈泡這種大家都懂的圖。'),
 ]
 PRAC_HTML = ''.join(
-    '        <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-4">'
-    '<p class="text-lg font-bold text-slate-800 m-0">%d．%s</p>'
-    '<input type="text" autocomplete="off" aria-label="第 %d 句的關鍵字（練習）" class="fld mt-2 text-lg w-full">'
-    '<button type="button" class="cute mt-2 bg-teal-600 hover:bg-teal-700 text-white text-base font-extrabold rounded-xl px-4 py-1.5" '
-    'onclick="this.nextElementSibling.classList.toggle(\'hidden\')">看老師的想法</button>'
-    '<div class="hidden mt-2 text-lg text-slate-700"><b class="text-emerald-700">關鍵字：</b>%s<br>%s</div></div>\n'
-    % (n + 1, s, n + 1, k, why) for n, (s, k, why) in enumerate(PRACTICE))
+    '        <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-4"><p class="text-xl font-bold text-slate-800 m-0">%d．%s</p></div>\n'
+    % (n + 1, q[0]) for n, q in enumerate(PRACTICE))   # 只放句子，答案老師口頭問，不放在頁面上
 
 # ---------- 步驟 4：填關鍵字（取自 L09 的 STEP_KW，改掉「下週」） ----------
 STEP_KW = '''
@@ -201,7 +196,7 @@ STEP_KW = '''
     </div>
     <div class="bg-white border-4 border-teal-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-teal-700 m-0">練習：這一句，你會打什麼關鍵字？</p>
-      <p class="text-lg text-slate-700 mt-2">先自己想，想好再按「看老師的想法」。想三件事：<b>畫面裡有什麼？指定的動物、東西要不要加上去？這句看不看得到畫面？</b></p>
+      <p class="text-lg text-slate-700 mt-2">老師會一句一句問你。想三件事：<b>畫面裡有什麼？指定的動物、東西要不要加上去？這句看不看得到畫面？</b></p>
       <div class="space-y-4 mt-4">
 @@PRAC@@      </div>
     </div>
