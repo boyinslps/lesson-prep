@@ -1,0 +1,457 @@
+# -*- coding: utf-8 -*-
+# 產生五上 L10「台詞表放進文件、填關鍵字、Canva 放台詞」學習單（2026-12-01 老師指定）。
+#   前面：拿回主題和台詞表（從 L09 存的台詞拿）→ 一份可複製的完整台詞表 → 開文件貼上 → 在文件填關鍵字
+#   後面：Canva 影片教學，今天只教到「把台詞放進影片」（建立影片＋放台詞），文字特效、找素材、旁白之後再教
+#   示範影片：老師用 Canva 桌面版「檔案 → 新增螢幕錄製」直接錄，錄好把分享連結貼在 #admin，學生就會看到「看示範影片」按鈕
+# 骨架取自 L06 學習單（識別列、教師列、進度列、Firebase、靠椅子關卡、步驟卡），步驟內容：
+#   merged_steps.py   : 挑關鍵字（STEP_KW）、台詞的段落常數（MAXR、DEFAULT_SEGS）、先繳交／讀取拿回（ckpt）
+#   canva_steps_src.py: Canva 建立影片（STEP1）、放進文字（STEP2）
+# ⚠ 不要用 _build_L05_L06/build.py（行號已過時，會把 L05、L06 弄壞）。
+# 生成後（build 寫出 CRLF，repo 存 LF，記得 sed -i 's/\r$//'）：
+#   python 引導規範/chair-gate/inject.py <本節 html>
+#   python 引導規範/stepcards/inject.py <本節 html>
+#   python 引導規範/game-portal/check.py <本節 html>
+import io, json, os, re, sys
+sys.stdout.reconfigure(encoding='utf8')
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import merged_steps as M
+ROOT = os.path.dirname(HERE)                       # materials/五年級上學期
+SKEL = os.path.join(ROOT, 'L06_Docs查證文件二', '五上_L06_Docs查證文件二.html')
+OUTDIR = os.path.join(ROOT, 'L10_台詞進文件與Canva放台詞')
+OUT = os.path.join(OUTDIR, '五上_L10_台詞進文件與Canva放台詞.html')
+
+_src = io.open(os.path.join(HERE, 'canva_steps_src.py'), encoding='utf8').read().split('\nBODY = ')[0]
+NS = {'__file__': os.path.join(HERE, 'canva_steps_src.py')}
+exec(compile(_src, 'canva_steps_src', 'exec'), NS)
+PORTAL = NS['PORTAL']
+NL = chr(10)
+
+
+def must(s, a, b):
+    assert s.count(a) == 1, a
+    return s.replace(a, b)
+
+
+def video_slot(key, tone):
+    """老師在 #admin 貼示範影片（Canva 螢幕錄製）的分享連結；沒貼，學生看不到這個按鈕。"""
+    return ('''    <div data-set-show="@@K@@" class="hidden bg-white border-4 border-@@T@@-300 rounded-3xl p-5 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-@@T@@-700 m-0">不知道怎麼做？看老師的示範影片</p>
+      <p class="text-lg text-slate-700 mt-1">影片裡老師把這一步做一遍，可以暫停、倒退重看。</p>
+      <a data-set-href="@@K@@" target="_blank" rel="noopener" class="cute inline-block mt-3 bg-@@T@@-600 hover:bg-@@T@@-700 text-white text-xl font-extrabold rounded-2xl px-6 py-3">看示範影片 ↗</a>
+    </div>
+    <div data-set-admin="@@K@@" class="hidden bg-slate-100 border-2 border-dashed border-slate-300 rounded-2xl p-4 mb-5">
+      <p class="font-bold text-slate-600 text-sm">老師設定：這一步的示範影片網址（用 Canva 桌面版「檔案 → 新增螢幕錄製」錄好，開啟影片按「分享」複製連結，貼在這裡；不貼就不顯示）</p>
+      <div class="flex gap-2 flex-wrap mt-2 items-center">
+        <input type="url" data-set-input="@@K@@" autocomplete="off" class="flex-1 min-w-[16rem] border-2 border-slate-300 rounded-xl px-3 py-2 text-base bg-white">
+        <button type="button" data-set-save class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl px-4 py-2">儲存網址</button>
+      </div>
+      <p data-set-stat class="text-sm font-bold mt-2 min-h-[20px]"></p>
+    </div>
+''').replace('@@K@@', key).replace('@@T@@', tone)
+
+
+# ---------- 步驟 1：拿回主題和台詞表 ----------
+STEP_BACK = '''
+  <!-- ===== 步驟 1：拿回主題和台詞表 ===== -->
+  <section class="step" data-step="1">
+    <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <h2 class="cute text-3xl font-extrabold text-emerald-700 m-0">拿回你的主題和台詞表</h2>
+      <p class="text-slate-600 mt-2 text-lg">上一節你寫好了台詞。先填好最上面的年級、班級、座號，按下面的「讀取拿回」。拿回來以後，<b>順著看一遍</b>，有錯字或想改的，現在直接改。</p>
+    </div>
+    @@CK@@
+    <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm space-y-5">
+      <p class="cute text-xl font-extrabold text-emerald-700 m-0">我的主題</p>
+      <div><label for="cat" class="cute text-lg font-extrabold text-emerald-700 block">類型</label>
+        <select id="cat" data-k="cat" class="fld ans mt-1 text-lg"><option value="">選一個</option><option>冷知識</option><option>謠言</option><option>事實澄清</option></select></div>
+      <div><label for="hook" class="cute text-lg font-extrabold text-emerald-700 block">開頭句</label>
+        <textarea id="hook" data-k="hook" rows="2" class="fld ans mt-1 text-lg"></textarea></div>
+      <div><label for="src" class="cute text-lg font-extrabold text-emerald-700 block">來源網址</label>
+        <input id="src" data-k="src" type="url" autocomplete="off" class="fld ans mt-1 text-lg"></div>
+      <div><label for="core" class="cute text-lg font-extrabold text-emerald-700 block">核心訊息</label>
+        <textarea id="core" data-k="core" rows="2" class="fld ans mt-1 text-lg"></textarea></div>
+    </div>
+    <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-emerald-700 m-0">我的台詞表</p>
+      <div class="mt-3">
+        <label for="vtitle" class="cute text-lg font-extrabold text-emerald-700 block">我的影片標題</label>
+        <input id="vtitle" data-k="vtitle" type="text" autocomplete="off" maxlength="30" class="fld ans mt-1 text-lg">
+      </div>
+      <div id="scriptRows" class="space-y-4 mt-5"></div>
+      <p id="scriptCount" class="text-lg font-bold text-slate-700 mt-4"></p>
+      <p class="text-base text-slate-500 mt-1">拿回來的台詞少了、不見了，先回上一節的學習單補好，再來這裡拿。</p>
+    </div>
+    <div class="bg-white border-4 border-emerald-300 rounded-3xl p-5 mb-5 shadow-sm">
+      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-emerald-700 m-0">我確認了</p><span class="qtypeSlot" data-qid="back"></span></div>
+      <div id="backOpts" class="space-y-2 mt-3"></div>
+    </div>
+    <div class="stepnav"></div>
+  </section>
+'''.replace('@@CK@@', M.ckpt.CARD)
+
+# ---------- 步驟 2：完整台詞表（可複製） ----------
+STEP_FULL = '''
+  <!-- ===== 步驟 2：完整台詞表，一次複製 ===== -->
+  <section class="step hidden" data-step="2">
+    <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <h2 class="cute text-3xl font-extrabold text-sky-700 m-0">完整台詞表，一次複製</h2>
+      <p class="text-slate-600 mt-2 text-lg">主題、影片標題和每一句台詞，已經排好了。每一句下面留了「關鍵字：」，<b>等一下在文件裡自己寫</b>。</p>
+    </div>
+    <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-sky-700 m-0">我的完整台詞表</p>
+      <pre id="tplText" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 mt-3 text-base whitespace-pre-wrap max-h-96 overflow-y-auto"></pre>
+      <button type="button" id="tplCopy" class="mt-3 w-full bg-sky-600 hover:bg-sky-700 text-white text-2xl font-extrabold rounded-2xl px-4 py-4">複製完整台詞表</button>
+      <p class="text-base text-slate-500 mt-2">看到有錯，回上一步改，這裡就會跟著變。</p>
+    </div>
+    <div class="stepnav"></div>
+  </section>
+'''
+
+# ---------- 步驟 3：開文件，貼上 ----------
+STEP_DOC = '''
+  <!-- ===== 步驟 3：開一份文件，貼上完整台詞表 ===== -->
+  <section class="step hidden" data-step="3">
+    <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <h2 class="cute text-3xl font-extrabold text-sky-700 m-0">開一份文件，貼上完整台詞表</h2>
+      <p class="text-slate-600 mt-2 text-lg">台詞表要放在文件裡，後面做影片、找素材，都從這份文件複製。</p>
+    </div>
+    <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-sky-700 m-0">先看一遍怎麼做</p>
+      <div class="mt-3 text-center">
+        <img src="assets/教學_自己開文件.gif" alt="示意畫面：在雲端硬碟按「新增」，選「Google 文件」「空白文件」，把名稱改成「台詞表」，再按 Ctrl+V 貼上" class="w-full max-w-[720px] mx-auto rounded-2xl border-2 border-slate-200 bg-slate-100">
+        <p class="text-sm text-slate-500 mt-1">示意畫面，不是真的畫面；按鈕的位置跟你看到的一樣。</p>
+      </div>
+    </div>
+    <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-sky-700 m-0">照著做</p>
+      <ol class="mt-2 space-y-1 text-lg text-slate-700 list-decimal pl-6">
+        <li>打開 Google 雲端硬碟，按左上角的「<b>新增</b>」。</li>
+        <li>選「<b>Google 文件</b>」，再選「<b>空白文件</b>」。</li>
+        <li>點最上面的名稱，改成「<b>台詞表</b>」。</li>
+        <li>回上一步按「複製完整台詞表」，到文件裡按 <b>Ctrl+V</b> 貼上。</li>
+        <li>往下看一遍，影片標題和每一句台詞都有貼進去。</li>
+      </ol>
+      <p class="text-lg text-slate-700 mt-3">如果老師已經在 Classroom 給了你一份「台詞表」文件，就用老師給的，不用自己開。</p>
+    </div>
+    <div class="bg-white border-4 border-sky-300 rounded-3xl p-5 mb-5 shadow-sm">
+      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-sky-700 m-0">我做到了</p><span class="qtypeSlot" data-qid="doc"></span></div>
+      <div id="docOpts" class="space-y-2 mt-3"></div>
+    </div>
+    <div class="stepnav"></div>
+  </section>
+'''
+
+# ---------- 步驟 4：填關鍵字（取自 L09 的 STEP_KW，改掉「下週」） ----------
+STEP_KW = must(M.STEP_KW, '下週找素材要用', '後面找素材要用')
+
+# ---------- 步驟 5、6：Canva（只教到放台詞） ----------
+C_MAKE = NS['STEP1']
+C_MAKE = must(C_MAKE, '前面看的兩支示範就是直式。', '手機看的短影片，常常是直式。')
+C_MAKE = must(C_MAKE, '<li>把名字改成「我的解說影片」。</li>', '<li>把專案名稱改成下面的「專案名稱」（點最上面的名稱就能改）。</li>')
+_MK_ANCH = '    <div class="bg-white border-4 border-rose-300 rounded-3xl p-5 mb-5 shadow-sm">' + NL + '      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-rose-700 m-0">我做到了'
+NAME_CARD = '''    <div class="bg-white border-4 border-rose-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-rose-700 m-0">專案名稱要取好</p>
+      <p class="text-lg text-slate-700 mt-2">名字的格式是<b>班級座號　影片標題</b>，中間空一格。影片標題，就是你在台詞表寫的標題。班級和座號各用 2 位數，例如 11 班 22 號，寫成 <b>1122</b>。</p>
+      <p class="text-lg text-slate-700 mt-4">你的專案名稱：</p>
+      <div class="flex gap-2 flex-wrap items-center mt-1">
+        <b id="projName" class="text-2xl text-rose-700 bg-rose-50 border-2 border-rose-200 rounded-2xl px-4 py-2"></b>
+        <button type="button" id="projCopy" class="bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl px-4 py-2">複製名稱</button>
+      </div>
+    </div>
+'''
+C_MAKE = must(C_MAKE, _MK_ANCH, NAME_CARD + video_slot('canvaDemo1', 'rose') + _MK_ANCH)
+
+C_TEXT = NS['STEP2']
+# 文件已經在步驟 3 開好了：不再說「上一節的台詞表文件」；字幕要貼的，是文件裡每一句台詞（不含「第幾句」和「關鍵字」那兩行）
+C_TEXT = must(C_TEXT, '<li>另開一個分頁，打開上一節的<b>台詞表文件</b>。</li>', '<li>另開一個分頁，打開你剛剛做好的<b>台詞表文件</b>。</li>')
+C_TEXT = must(C_TEXT, '<li>回文件複製這一句，貼進文字方塊。</li>', '<li>回文件，<b>只複製台詞那一句</b>（不要「第幾句」，也不要「關鍵字」），貼進文字方塊。</li>')
+C_TEXT = must(C_TEXT, '<p class="text-slate-600 mt-2 text-lg">先把字幕放好，再照著字幕找素材。<b>一句台詞一頁</b>。</p>',
+              '<p class="text-slate-600 mt-2 text-lg">今天先把<b>台詞</b>放進影片，<b>一句台詞一頁</b>。動畫特效和素材，之後再教。</p>')
+_TX_ANCH = '    <div class="bg-white border-4 border-sky-300 rounded-3xl p-5 mb-5 shadow-sm">' + NL + '      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-sky-700 m-0">我做到了'
+C_TEXT = must(C_TEXT, _TX_ANCH, video_slot('canvaDemo2', 'sky') + _TX_ANCH)
+
+# ---------- 步驟 7：檢查、繳交 ----------
+STEP_SUBMIT = '''
+  <!-- ===== 步驟 7：自己檢查，再繳交 ===== -->
+  <section class="step hidden" data-step="7">
+    <div class="bg-white border-4 border-indigo-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <h2 class="cute text-3xl font-extrabold text-indigo-700 m-0">自己檢查，再繳交</h2>
+      <p class="text-slate-600 mt-2 text-lg">到你的台詞表文件和 Canva 影片，自己看一遍，再按繳交。下次接著做文字特效和找素材。</p>
+    </div>
+    <div class="bg-white border-4 border-indigo-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <h3 class="cute text-xl font-extrabold text-indigo-700 m-0">繳交前自己檢查</h3>
+      <div class="flex items-center gap-2 flex-wrap mt-1"><span class="qtypeSlot" data-qid="chk"></span></div>
+      <div id="chkOpts" class="space-y-2 mt-3"></div>
+    </div>
+    <div class="bg-white border-4 border-indigo-300 rounded-3xl p-5 shadow-sm text-center mt-6">
+      <h2 class="cute text-xl font-extrabold text-indigo-700 mb-1">繳交學習單</h2>
+      <p class="text-sm text-slate-500 mb-3">確定都填好了嗎？按下面按鈕交給老師（可以重交，會覆蓋前一次）。</p>
+      <button id="submitBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white cute text-xl font-extrabold rounded-2xl py-3">繳交學習單</button>
+      <p id="submitStat" class="text-sm font-bold mt-3 min-h-[20px]"></p>
+    </div>
+
+    <div id="rewardBox" class="hidden text-center bg-gradient-to-b from-indigo-100 to-sky-100 border-4 border-indigo-300 rounded-3xl p-7 mt-6">
+      <div class="text-6xl mb-2 pop"></div>
+      <h2 class="cute text-3xl font-extrabold text-indigo-700">恭喜你已經做完今日的作業，可以遊玩！</h2>
+      <div class="flex flex-wrap gap-3 justify-center mt-4">
+        <a href="@@PORTAL@@" target="_blank" rel="noopener" class="cute inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-2xl font-extrabold rounded-2xl px-10 py-4">電腦教室遊戲網站</a>
+      </div>
+    </div>
+    <div class="stepnav"></div>
+  </section>
+'''.replace('@@PORTAL@@', PORTAL)
+
+
+def renum(s, n):
+    s = re.sub(r'data-step="\d+"', 'data-step="%d"' % n, s, count=1)
+    return re.sub(r'<section class="step( hidden)?"', '<section class="step' + (' hidden' if n > 1 else '') + '"', s, count=1)
+
+
+ORDER = [STEP_BACK, STEP_FULL, STEP_DOC, STEP_KW, C_MAKE, C_TEXT, STEP_SUBMIT]
+NAMES = ['拿回台詞表', '完整台詞表', '開文件貼上', '填關鍵字', '建立影片', '放進台詞', '檢查繳交']
+BODY = NL + ''.join(renum(s, i + 1) for i, s in enumerate(ORDER)) + NL
+
+_TEXTS = ['cat', 'hook', 'src', 'core', 'vtitle'] + ['%s%d' % (p, i) for p in 'sg' for i in range(1, M.MAXR + 1)]
+CHOICES = {
+    'back': {'opts': ['主題、影片標題和每一句台詞，都拿回來了', '我順著看過一遍，有錯的地方改好了'], 'multi': True, 'block': True},
+    'doc': {'opts': ['我開好文件，名稱是「台詞表」', '我按了「複製完整台詞表」，貼進文件了', '文件裡影片標題和每一句台詞都在'], 'multi': True, 'block': True},
+    'kw': M.CHOICES['kw'],
+    'make': {'opts': ['我建立了影片設計，比例是我選的那一種', '專案名稱改成「班級座號　影片標題」了'], 'multi': True, 'block': True},
+    'text': {'opts': ['頁數和台詞句數一樣，每頁一句', '每頁都貼了台詞，看得清楚', '每頁台詞的字型、大小、位置一樣'], 'multi': True, 'block': True},
+    'ratio': {'opts': ['橫式（16：9）', '直式（9：16）']},
+    'chk': {'opts': ['台詞表文件裡，影片標題和每一句台詞都貼進去了', '文件裡每一句台詞，下面都寫了關鍵字', 'Canva 影片的專案名稱是「班級座號　影片標題」', 'Canva 影片每一頁放一句台詞，頁數和句數一樣'], 'multi': True, 'block': True},
+}
+CFG = {
+    'ws': 'g5-L10', 'lessonPath': 'g5/L10', 'title': '台詞進文件、Canva 放台詞', 'stateKey': 'g5L10flow',
+    'steps': NAMES,
+    'reveals': [], 'revealOf': {}, 'autoFb': [], 'textSettings': ['canvaDemo1', 'canvaDemo2'],
+    'qtypes': {'back': 'experience', 'doc': 'experience', 'kw': 'experience', 'make': 'experience', 'text': 'experience',
+               'ratio': 'experience', 'chk': 'experience', 'scriptAll': 'open'},
+    'choices': CHOICES,
+    'texts': _TEXTS,
+    'patterns': {},
+    'openQtexts': {'scriptAll': '我的完整台詞表（貼進文件的內容，每句下面有關鍵字）。'},
+}
+
+HOOKS = r'''
+  var MAXR=@@MAXR@@,OLDSEG='qqeeeecc';
+  var SEGI={q:['①','開頭（Hook）','rose','開頭'],e:['②','主體（Body）','sky','主體'],c:['③','行動呼籲（CTA）','emerald','行動呼籲']},SEGO=['q','e','c'];
+  // 每一句是一個「欄位」s1..s12，屬於哪一段記在 g1..g12（q 開頭／e 主體／c CTA），o 是排序用的序號
+  function slots(){
+    var out=[];
+    SEGO.forEach(function(sg){
+      var a=[];for(var i=1;i<=MAXR;i++)if(state['g'+i]===sg)a.push(i);
+      a.sort(function(x,y){return ((+state['o'+x]||x)-(+state['o'+y]||y))||(x-y);});
+      out=out.concat(a);
+    });
+    return out;
+  }
+  function textOf(i){return String(state['s'+i]||'').trim();}
+  function nS(){return slots().filter(function(i){return textOf(i);}).length;}
+  function segCount(sg){return slots().filter(function(i){return state['g'+i]===sg&&textOf(i);}).length;}
+  function ensureSegs(){for(var i=1;i<=MAXR;i++)if(!state['g'+i]&&String(state['s'+i]||'').trim())state['g'+i]=OLDSEG.charAt(i-1)||'e';}
+  function agg(){
+    var out=[],n=0;
+    slots().forEach(function(i){var v=textOf(i);if(v){n++;out.push(n+'.（'+SEGI[state['g'+i]][3]+'）'+v);}});
+    state.scriptAll=out.join(String.fromCharCode(10));
+  }
+  H.stepDone=function(n){
+    var a=function(k){return state[k]!=null&&(Array.isArray(state[k])?state[k].length>0:filled(state[k]));};
+    var nm=STEP_NAMES[n-1];
+    if(nm==='拿回台詞表')return nS()>=1&&a('back')&&n!==curStep;
+    if(nm==='開文件貼上')return a('doc')&&n!==curStep;
+    if(nm==='填關鍵字')return a('kw')&&n!==curStep;
+    if(nm==='建立影片')return a('ratio')&&a('make')&&n!==curStep;
+    if(nm==='放進台詞')return a('text')&&n!==curStep;
+    return null;   // 只閱讀的步驟、最後的繳交：看過就算完成
+  };
+  H.report=function(){
+    return ['台詞：拿回 '+nS()+' 句（開頭 '+segCount('q')+'、主體 '+segCount('e')+'、CTA '+segCount('c')+'）',
+      '影片標題：'+(String(state.vtitle||'').trim()||'還沒寫'),
+      '影片比例：'+(state.ratio||'還沒選'),
+      '自查表：已勾 '+((state.chk||[]).length)+' 項（共 4 項）'];
+  };
+  H.showAnswers=function(){};
+  H.clear=function(){
+    ['back','doc','kw','make','text','chk'].forEach(function(k){state[k]=[];});
+    state.ratio=null;
+    C.texts.forEach(function(k){state[k]='';});
+    for(var i=1;i<=MAXR;i++)delete state['o'+i];
+    ensureSegs();agg();
+  };
+
+  function topicLines(){return '類型：'+(state.cat||'')+'\n開頭句：'+(state.hook||'')+'\n來源網址：'+(state.src||'')+'\n核心訊息：'+(state.core||'');}
+  function tplText(){
+    var t='我的台詞表\n我的主題：\n'+topicLines()+'\n影片標題：'+(state.vtitle||'')+'\n\n台詞（關鍵字等一下在文件裡寫）：',n=0;
+    slots().forEach(function(i){n++;var g=SEGI[state['g'+i]];t+='\n\n第 '+n+' 句（'+g[0]+g[3]+'）：'+(state['s'+i]||'')+'\n關鍵字：';});
+    return t;
+  }
+  function projName(){
+    var i;try{i=getIdentity();}catch(e){return '';}
+    if(!identityValid(i))return '';
+    var p2=function(x){x=String(x).trim();return x.length<2?('0'+x):x;};
+    return p2(i.className)+p2(i.studentId)+' '+(String(state.vtitle||'').trim()||'影片標題');
+  }
+  function workHas(){return nS()>0||filled(state.vtitle);}
+  function say(el,msg,tone){if(!el)return;el.className=el.className.replace(/ ?text-(rose|amber|emerald|indigo)-600/g,'')+' text-'+tone+'-600';el.textContent=msg;}
+  function copyText(text,btn){
+    var old=btn.textContent;
+    function done(){btn.textContent='已複製';setTimeout(function(){btn.textContent=old;},2000);}
+    function fallback(){
+      var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');done();}catch(e){btn.textContent='請按 Ctrl+C 複製';}
+      document.body.removeChild(ta);
+    }
+    try{navigator.clipboard.writeText(text).then(done,fallback);}catch(e){fallback();}
+  }
+
+  // ===== 台詞表（拿回來後可以改字；不能新增、刪除，段落結構照上一節）=====
+  var lastSig=null;
+  function buildRows(){
+    var host=$('scriptRows');if(!host)return;
+    var sl=slots(),sig=sl.map(function(i){return i+state['g'+i];}).join(',');
+    if(sig===lastSig&&host.children.length===sl.length)return;
+    lastSig=sig;host.innerHTML='';
+    if(!sl.length){host.innerHTML='<p class="text-lg text-slate-500">還沒有台詞。填好年級、班級、座號，按上面的「讀取拿回」。</p>';return;}
+    sl.forEach(function(i,n){
+      var g=SEGI[state['g'+i]],row=document.createElement('div');
+      row.className='flex items-start gap-2 flex-wrap';
+      row.innerHTML='<span class="shrink-0 inline-block bg-'+g[2]+'-100 border-2 border-'+g[2]+'-300 text-'+g[2]+'-800 rounded-full px-2.5 py-0.5 text-sm font-bold">'+g[0]+g[1]+'　第 '+(n+1)+' 句</span>'
+        +'<div class="flex-1 min-w-[14rem]"><input id="s'+i+'" data-k="s'+i+'" type="text" autocomplete="off" maxlength="40" class="fld ans text-lg"></div>';
+      var inp=row.querySelector('input');inp.value=state['s'+i]||'';
+      inp.addEventListener('input',function(){state['s'+i]=inp.value;save();renderFeedback();if(H.changed)H.changed('s'+i);});
+      host.appendChild(row);
+    });
+  }
+  H.hasContent=function(){return workHas()||filled(state.hook)||filled(state.core);};
+  H.render=function(){
+    ensureSegs();agg();buildRows();
+    var t=$('tplText');if(t)t.textContent=tplText();
+    var pn=$('projName');if(pn)pn.textContent=projName()||'先在最上面填好班級、座號';
+    var sc=$('scriptCount');
+    if(sc){var n=nS();sc.textContent=n?('拿回了 '+n+' 句（開頭 '+segCount('q')+'、主體 '+segCount('e')+'、行動呼籲 '+segCount('c')+'）'+(filled(state.vtitle)?'。':'，影片標題還沒寫。')):'';}
+  };
+  H.changed=function(){H.render();};
+  ['idGrade','idClass','idStudent'].forEach(function(id){var e=$(id);if(e)e.addEventListener('input',function(){H.render();});});
+
+  // ===== 拿回上一節的內容：L09 存的台詞（studentWork g5-L09__年-班-號__script）→ L09 進度 → L08 進度 → L07 主題；這節自己存的優先 =====
+  function wid(i,ws,kind){return ws+'__'+i.grade+'-'+i.className+'-'+i.studentId+'__'+kind;}
+  function getDoc(i,ws,kind){return db.collection('studentWork').doc(wid(i,ws,kind)).get();}
+  function fetchPrev(i){
+    return authResolved.then(function(){return ensureAuth();}).then(function(){return getDoc(i,'g5-L10','script');}).then(function(d0){
+      if(d0.exists)return {sc:(d0.data()||{}).data||{}};
+      return getDoc(i,'g5-L09','script').then(function(d1){
+        if(d1.exists)return {sc:(d1.data()||{}).data||{}};
+        return getDoc(i,'g5-L09','progress').then(function(d2){
+          var st=d2.exists?(((d2.data()||{}).data||{}).state):null;
+          if(st&&(st.s1||st.s2||st.cat))return {st:st};
+          return getDoc(i,'g5-L08','progress').then(function(d3){
+            var s3=d3.exists?(((d3.data()||{}).data||{}).state):null;
+            if(s3)return {st:s3};
+            return getDoc(i,'g5-L07','topic').then(function(d4){return d4.exists?{d:(d4.data()||{}).data||{}}:null;});
+          });
+        });
+      });
+    });
+  }
+  function applyPrev(r){
+    var x;
+    function clearRows(){for(x=1;x<=MAXR;x++){state['g'+x]='';state['s'+x]='';delete state['o'+x];}}
+    if(r.sc){
+      var d=r.sc;
+      ['cat','hook','src','core','vtitle'].forEach(function(k){if(d[k]!=null)state[k]=d[k];});
+      clearRows();
+      if(d.slots){d.slots.forEach(function(q,n){x=n+1;if(x>MAXR)return;state['g'+x]=q.g||'';state['s'+x]=q.s||'';if(q.o)state['o'+x]=q.o;});}
+      else{(d.rows||[]).forEach(function(q,n){x=n+1;if(x>MAXR)return;state['g'+x]=OLDSEG.charAt(n)||'e';state['s'+x]=q.s||'';});}
+    }else if(r.st){
+      ['cat','hook','src','core','vtitle'].forEach(function(k){state[k]=r.st[k]==null?'':r.st[k];});
+      clearRows();
+      for(x=1;x<=MAXR;x++){state['g'+x]=r.st['g'+x]||'';state['s'+x]=r.st['s'+x]||'';if(r.st['o'+x])state['o'+x]=r.st['o'+x];}
+    }else{state.cat=r.d.cat||'';state.hook=r.d.hook||'';state.src=r.d.src||'';state.core=r.d.core||'';}
+  }
+  function scriptData(){
+    var d={cat:state.cat||'',hook:state.hook||'',src:state.src||'',core:state.core||'',vtitle:state.vtitle||'',slots:[]};
+    for(var i=1;i<=MAXR;i++){var r={g:state['g'+i]||'',s:state['s'+i]||''};if(state['o'+i])r.o=+state['o'+i];d.slots.push(r);}
+    return d;
+  }
+  function saveWork(i){
+    return authResolved.then(function(){return ensureAuth();}).then(function(){
+      return db.collection('studentWork').doc(wid(i,WS,'script')).set({worksheetId:WS,kind:'script',grade:i.grade,className:i.className,studentId:i.studentId,data:scriptData(),text:String(state.scriptAll||'').slice(0,1500),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    });
+  }
+  H.afterSubmit=function(i){if(workHas())saveWork(i).catch(function(e){console.warn('存台詞失敗',e);});};
+  // 「讀取拿回」找不到這節的進度時，改讀上一節（L09 的台詞，再往前 L09 進度、L08 進度、L07 主題）
+  H.fallbackLoad=function(i){
+    return fetchPrev(i).then(function(r){
+      if(!r){ckSay('還沒有找到你上一節存的台詞。請老師幫忙，或回上一節的學習單補好再來。','amber');return;}
+      if(workHas()&&!confirm('找到了你上一節存的內容。要用它換掉現在的內容嗎？'))return;
+      applyPrev(r);save();renderAll();ckSay('✓ 已拿回你上一節存的主題和台詞表。','emerald');
+    });
+  };
+  // 身分填好、而且這節的內容還是空的，就自動拿一次（不會蓋掉學生已經有的）
+  function autoLoad(){
+    var i=getIdentity();if(!identityValid(i)||!db||workHas())return;
+    fetchPrev(i).then(function(r){if(!r||workHas())return;applyPrev(r);save();renderAll();ckSay('✓ 已自動拿回你上一節存的主題和台詞表。','emerald');}).catch(function(e){console.warn('自動拿回失敗',e);});
+  }
+  document.addEventListener('change',function(e){if(e.target&&/^id(Grade|Class|Student)$/.test(e.target.id))autoLoad();});
+  fbReady.then(function(){return authResolved;}).then(autoLoad).catch(function(){});
+
+  if($('tplCopy'))$('tplCopy').onclick=function(){copyText(tplText(),this);};
+  if($('projCopy'))$('projCopy').onclick=function(){var p=projName();if(p)copyText(p,this);};
+  H.render();
+'''.replace('@@MAXR@@', str(M.MAXR))
+
+SPEC = {
+    'summary': '拿回上一節的主題和台詞表並檢查；把主題、影片標題和每一句台詞排成完整台詞表，一次複製，貼進自己開的文件；在文件裡每一句下面寫 1～2 個關鍵字（自己挑、看得到畫面）；用 Canva 選好影片比例、建立影片、專案名稱取「班級座號 影片標題」，把台詞一句一頁放進影片；自己檢查後繳交。今天不教文字特效、找素材、旁白。',
+    'questions': [
+        {'qid': 'scriptAll', 'prompt': '我的完整台詞表（貼進文件的內容，每句下面有關鍵字）。', 'mode': 'checklist',
+         'checks': [{'desc': '文件裡有影片標題、主題和每一句台詞（和上一節的台詞表一樣，沒有少句）', 'pts': 4},
+                    {'desc': '每一句下面都有 1～2 個關鍵字', 'pts': 5},
+                    {'desc': '關鍵字是自己挑的、看得到畫面、拿去搜尋圖片或影片找得到（不是「真正」「關鍵」這類看不到畫面的詞）', 'pts': 4}]},
+    ],
+    'scoring': {'base': 100, 'floor': 80, 'deduction': 1, 'itemPoints': {}},
+}
+
+_EMOJI = re.compile('[\U0001F000-\U0001FAFF☀-⛿✀-➿⬀-⯿️‍]')
+_KEEP = '✓✔☐☑★☆'
+
+
+def strip_emoji(html):
+    return ''.join(ch for ch in html if not (_EMOJI.match(ch) and ch not in _KEEP))
+
+
+raw = io.open(SKEL, encoding='utf8', newline='').read()
+t = raw.replace('\r\n', '\n')
+
+
+def sub1(pat, repl, s, flags=re.S):
+    new, n = re.subn(pat, lambda m: repl, s, count=1, flags=flags)
+    assert n == 1, pat
+    return new
+
+
+t = sub1(r'<title>.*?</title>', '<title>台詞進文件、Canva 放台詞｜L10 教學活動</title>', t)
+t = sub1(r'<h1 class="cute text-3xl md:text-5xl font-extrabold text-indigo-600">.*?</h1>',
+         '<h1 class="cute text-3xl md:text-5xl font-extrabold text-indigo-600">台詞放進文件，再放進 Canva</h1>', t)
+t = sub1(r'<p class="text-sm text-slate-500 mt-2">L06 Docs[^<]*</p>',
+         '<p class="text-sm text-slate-500 mt-2">L10 台詞表・關鍵字・Canva 放台詞 · 教學活動流程</p>', t)
+i = t.index('  </header>\n') + len('  </header>\n')
+j = t.index('  <footer')
+t = t[:i] + strip_emoji(BODY) + '\n' + t[j:]
+t = sub1(r'<footer class="text-center text-xs text-slate-400 mt-8 pb-2">.*?</footer>',
+         '<footer class="text-center text-xs text-slate-400 mt-8 pb-2">老師設定與檢視：在網址列加上 <code class="bg-slate-200 rounded px-1">#admin</code> 後重新整理。</footer>', t)
+t = sub1(r'  var C=\{.*?\};\n', '  var C=' + json.dumps(CFG, ensure_ascii=False) + ';\n', t)
+a = t.index('// ===== 複製七個欄位')
+a = t.rfind('\n', 0, a) + 1
+b = t.index('// ===== 作答狀態（localStorage 暫存）')
+b = t.rfind('\n', 0, b) + 1
+t = t[:a] + HOOKS + '\n' + t[b:]
+t = t.replace("已儲存，學生繳交後就會看到按鈕", "已儲存，學生馬上就會看到按鈕")
+t = M.ckpt.patch_submit(t)   # 繳交區塊換成支援「先繳交（存檔）」的版本
+t = sub1(r'<script type="application/json" id="grading-spec">\n.*?\n</script>',
+         '<script type="application/json" id="grading-spec">\n' + json.dumps(SPEC, ensure_ascii=False, indent=2) + '\n</script>', t)
+
+os.makedirs(OUTDIR, exist_ok=True)
+io.open(OUT, 'w', encoding='utf8', newline='\r\n').write(t)
+print('wrote', OUT, len(t) // 1024, 'KB')
