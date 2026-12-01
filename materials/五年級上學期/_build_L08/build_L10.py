@@ -172,6 +172,16 @@ STEP_KW = '''
       </div>
       <p class="text-lg text-slate-700 mt-4"><b>不確定的話</b>，可以直接去搜尋看看，結果是不是你想要的圖片。</p>
     </div>
+    <div class="bg-white border-4 border-indigo-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-indigo-700 m-0">想不出來？問 AI 當參考</p>
+      <p class="text-lg text-slate-700 mt-2">選一句台詞，按「複製提示詞」，貼給 AI（Gemini）。它給的只是<b>參考</b>：<b>你自己挑</b>看得到畫面的詞，再<b>拿去搜尋看看</b>，找得到想要的圖才寫進文件。</p>
+      <div class="mt-3 flex items-center gap-2 flex-wrap">
+        <label for="kwPick" class="cute text-lg font-extrabold text-indigo-700">要問哪一句</label>
+        <select id="kwPick" class="fld text-lg"></select>
+      </div>
+      <pre id="kwPrompt" class="mt-3 whitespace-pre-wrap bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 text-lg text-slate-800 font-sans"></pre>
+      <button type="button" id="kwPromptCopy" class="cute mt-3 bg-indigo-600 hover:bg-indigo-700 text-white text-lg font-extrabold rounded-2xl px-6 py-2">複製提示詞</button>
+    </div>
     <div class="bg-white border-4 border-amber-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-amber-700 m-0">老師的關鍵字</p>
       <div class="overflow-x-auto mt-3">
@@ -439,12 +449,27 @@ HOOKS = r'''
   }
   H.hasContent=function(){return workHas()||filled(state.hook)||filled(state.core);};
   H.render=function(){
-    ensureSegs();agg();buildRows();
+    ensureSegs();agg();buildRows();kwPromptRender();
     var t=$('tplText');if(t)t.textContent=tplText();
     var pn=$('projName');if(pn)pn.textContent=projName()||'先在最上面填好年級、班級、座號';
     var sc=$('scriptCount');
     if(sc){var n=nS();sc.textContent=n?('目前有 '+n+' 句（開頭 '+segCount('q')+'、主體 '+segCount('e')+'、行動呼籲 '+segCount('c')+'）'+(filled(state.vtitle)?'。':'，影片標題還沒寫。')):'';}
   };
+  // 步驟 4：選一句台詞，組出「找畫面的關鍵字」提示詞，可複製
+  var kwSig=null;
+  function kwPromptRender(){
+    var sel=$('kwPick'),box=$('kwPrompt');if(!sel||!box)return;
+    var sl=slots(),sig=sl.join(',');
+    if(sig!==kwSig){
+      kwSig=sig;var cur=sel.value;sel.innerHTML='';
+      sl.forEach(function(i,n){var o=document.createElement('option');o.value=i;o.textContent='第 '+(n+1)+' 句';sel.appendChild(o);});
+      if(cur&&sl.indexOf(+cur)>=0)sel.value=cur;
+    }
+    var line=textOf(sel.value||sl[0]),vt=String(state.vtitle||'').trim();
+    box.textContent='我在做一支短影片'+(vt?'，影片標題是「'+vt+'」':'')+'。\n我要找這句台詞的畫面，有沒有適合的關鍵字來表達？\n台詞：「'+(line||'（先在上面把這一句台詞填好）')+'」\n請給我 3 組關鍵字，每組 1～2 個詞，要能拿去 Google 圖片搜尋，找到看得見的畫面。台詞裡如果有指定的動物、作品或運動，每一組都要加上去。';
+  }
+  if($('kwPick'))$('kwPick').addEventListener('change',kwPromptRender);
+  if($('kwPromptCopy'))$('kwPromptCopy').onclick=function(){copyText($('kwPrompt').textContent,this);};
   H.changed=function(){H.render();};
   ['idGrade','idClass','idStudent'].forEach(function(id){var e=$(id);if(e)e.addEventListener('input',function(){H.render();});});
 
