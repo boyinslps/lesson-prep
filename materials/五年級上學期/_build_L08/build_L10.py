@@ -242,7 +242,7 @@ STEP_SHOW = '''
         <p data-set-stat class="text-sm font-bold mt-2 min-h-[20px]"></p>
       </div>
       <div class="grid md:grid-cols-2 gap-3 mt-4 text-lg">
-        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3"><b class="text-sky-700">藍色底線：台詞</b><br>等一下做 Canva，<b>一句台詞放一頁</b>，就是從這裡一句一句複製。</div>
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3"><b class="text-sky-700">藍色底線：台詞</b><br>等一下做 Canva，<b>每一句台詞做成一個字幕</b>，就是從這裡一句一句複製。</div>
         <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3"><b class="text-amber-800">黃色底線：關鍵字</b><br>之後<b>找素材</b>，就用這些字去搜尋圖片、影片。</div>
       </div>
     </div>
@@ -253,6 +253,7 @@ STEP_SHOW = '''
 
 # ---------- 步驟 6、7：Canva（只教到放台詞） ----------
 C_MAKE = NS['STEP1']
+C_MAKE = must(C_MAKE, 'Canva 的影片像<b>會動的簡報</b>：<b>一頁就是一個畫面</b>。', 'Canva 的影片有一條<b>時間軸</b>：文字和圖片，會<b>照時間先後</b>出現。')
 C_MAKE = must(C_MAKE, '前面看的兩支示範就是直式。', '手機看的短影片，常常是直式。')
 C_MAKE = must(C_MAKE, '<li>把名字改成「我的解說影片」。</li>', '<li>把專案名稱改成下面的「專案名稱」（點最上面的名稱就能改）。</li>')
 _MK_ANCH = '    <div class="bg-white border-4 border-rose-300 rounded-3xl p-5 mb-5 shadow-sm">' + NL + '      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-rose-700 m-0">我做到了'
@@ -268,19 +269,57 @@ NAME_CARD = '''    <div class="bg-white border-4 border-rose-300 rounded-3xl p-6
 '''
 C_MAKE = must(C_MAKE, _MK_ANCH, video_slot('canvaDemo1', 'rose', 'L10_建立影片') + NAME_CARD + _MK_ANCH)
 
-C_TEXT = NS['STEP2']
-# 文件已經在步驟 3 開好了：不再說「上一節的台詞表文件」；字幕要貼的，是文件裡每一句台詞（不含「第幾句」和「關鍵字」那兩行）
-C_TEXT = must(C_TEXT, '<li>另開一個分頁，打開上一節的<b>台詞表文件</b>。</li>', '<li>另開一個分頁，打開你剛剛做好的<b>台詞表文件</b>。</li>')
-C_TEXT = must(C_TEXT, '<li>回文件複製這一句，貼進文字方塊。</li>', '<li>回文件，<b>只複製台詞那一句</b>（不要「第幾句」，也不要「關鍵字」），貼進文字方塊。</li>')
-C_TEXT = must(C_TEXT, '<p class="text-slate-600 mt-2 text-lg">先把字幕放好，再照著字幕找素材。<b>一句台詞一頁</b>。</p>',
-              '<p class="text-slate-600 mt-2 text-lg">今天先把<b>台詞</b>放進影片，<b>一句台詞一頁</b>。動畫特效和素材，之後再教。</p>')
-_TX_ANCH = '    <div class="bg-white border-4 border-sky-300 rounded-3xl p-5 mb-5 shadow-sm">' + NL + '      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-sky-700 m-0">我做到了'
-C_TEXT = must(C_TEXT, '<li><b>頁數和台詞句數一樣</b>，7～8 頁。</li>', '<li>最前面<b>多加一頁，放影片標題</b>（大字，一定要做）。</li><li>後面<b>每一句台詞一頁，頁數和台詞句數一樣</b>。</li>')
-C_TEXT = must(C_TEXT, '<li>想要開頭大字，就在最前面多加一頁放題目（選做）。</li>', '')
-_GRID = '    <div class="grid md:grid-cols-3 gap-4 mb-5">'
-C_TEXT = must(C_TEXT, _GRID, video_slot('canvaDemo2', 'sky', 'L10_放進台詞') + _GRID)
-C_TEXT = must(C_TEXT, '<li>左邊選「文字」，新增一個文字方塊。</li>', '<li>左邊選「文字」，只<b>新增一次</b>文字方塊，貼上第一句，調好字的大小和位置，做成「字幕方塊」。</li>')
-C_TEXT = must(C_TEXT, '<li>第 2 頁貼第 2 句，一頁一頁做。</li>', '<li><b>不要每一頁都再按「新增文字方塊」</b>，要<b>複製做好的字幕方塊</b>（選中方塊，Ctrl＋C，再 Ctrl＋V），貼到下一頁，字幕的位置就不會跑掉。</li><li>只把方塊裡的字，換成下一句台詞，一頁一頁做。</li>')
+C_TEXT = '''
+  <!-- ===== 步驟 7：把台詞放進影片（字幕排在時間軸上） ===== -->
+  <section class="step hidden" data-step="7">
+    <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <h2 class="cute text-3xl font-extrabold text-sky-700 m-0">把台詞放進影片</h2>
+      <p class="text-slate-600 mt-2 text-lg">今天先把<b>影片標題</b>和<b>每一句台詞</b>放進影片。影片是一條<b>時間軸</b>：字幕<b>一句接著一句出現</b>。動畫特效和素材，之後再教。</p>
+    </div>
+@@VIDEO@@    <div class="grid md:grid-cols-3 gap-4 mb-5">
+      <div class="bg-white border-4 border-sky-300 rounded-3xl p-5 shadow-sm">
+        <p class="cute text-xl font-extrabold text-sky-700 m-0">① 先做標題（要做）</p>
+        <ol class="mt-2 space-y-1 text-lg text-slate-700 list-decimal pl-6">
+          <li>左邊選「文字」，按「新增文字方塊」。</li>
+          <li>打上你的<b>影片標題</b>，字要大，放在畫面上面。</li>
+        </ol>
+      </div>
+      <div class="bg-white border-4 border-sky-300 rounded-3xl p-5 shadow-sm">
+        <p class="cute text-xl font-extrabold text-sky-700 m-0">② 做一個字幕方塊</p>
+        <ol class="mt-2 space-y-1 text-lg text-slate-700 list-decimal pl-6">
+          <li>另開一個分頁，打開你剛剛做好的<b>台詞表文件</b>。</li>
+          <li>回文件，<b>只複製第一句台詞</b>（不要「第幾句」，也不要「關鍵字」）。</li>
+          <li>回 Canva，<b>新增一次</b>文字方塊，貼上。</li>
+          <li>調好字的大小，放在<b>中間偏下</b>。</li>
+        </ol>
+      </div>
+      <div class="bg-white border-4 border-sky-300 rounded-3xl p-5 shadow-sm">
+        <p class="cute text-xl font-extrabold text-sky-700 m-0">③ 複製字幕方塊，一句一句做</p>
+        <ol class="mt-2 space-y-1 text-lg text-slate-700 list-decimal pl-6">
+          <li><b>不要每一句都再按「新增文字方塊」</b>。</li>
+          <li>選中做好的字幕方塊，按 Ctrl＋C，再按 Ctrl＋V，<b>複製</b>一個。</li>
+          <li>把裡面的字換成下一句台詞。</li>
+          <li>到下面的時間軸，把它排在上一句的<b>後面</b>。</li>
+          <li>照這樣，把每一句台詞做完。</li>
+        </ol>
+        <p class="text-base text-slate-600 mt-2 mb-0">複製出來的方塊，位置、字型、大小都一樣，字幕才不會跑來跑去。</p>
+      </div>
+    </div>
+    <div class="bg-white border-4 border-sky-300 rounded-3xl p-5 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-sky-700 m-0">字幕要好讀</p>
+      <ul class="mt-2 space-y-1 text-lg text-slate-700 list-disc pl-6">
+        <li>字要夠大，顏色和背景分得開。</li>
+        <li>橫式：放在畫面下面。直式：放在中間偏下，不要太靠邊。</li>
+        <li>按「預覽」播一次，看字幕是不是<b>一句一句照順序出現</b>，位置都一樣。</li>
+      </ul>
+    </div>
+    <div class="bg-white border-4 border-sky-300 rounded-3xl p-5 mb-5 shadow-sm">
+      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-sky-700 m-0">我做到了</p><span class="qtypeSlot" data-qid="text"></span></div>
+      <div id="textOpts" class="space-y-2 mt-3"></div>
+    </div>
+    <div class="stepnav"></div>
+  </section>
+'''.replace('@@VIDEO@@', video_slot('canvaDemo2', 'sky', 'L10_放進台詞'))
 
 # ---------- 步驟 7：檢查、繳交 ----------
 STEP_SUBMIT = '''
@@ -329,9 +368,9 @@ CHOICES = {
     'doc': {'opts': ['我從 Classroom 打開了「我的作業」裡自己的文件', '文件名稱已經加上班級座號', '我按了「複製完整台詞表」，貼進文件了，影片標題和每一句台詞都在'], 'multi': True, 'block': True},
     'kw': {'opts': ['我每一句都打上了 1～2 個關鍵字', '我確認過關鍵字可以找到想要的圖片'], 'multi': True, 'block': True},
     'make': {'opts': ['我建立了影片設計，比例是我選的那一種', '專案名稱改成「班級座號　影片標題」了'], 'multi': True, 'block': True},
-    'text': {'opts': ['第 1 頁放影片標題，後面頁數和台詞句數一樣，每頁一句', '每頁都貼了台詞，看得清楚', '每頁台詞的字型、大小、位置一樣'], 'multi': True, 'block': True},
+    'text': {'opts': ['我做了影片標題', '每一句台詞都有做成字幕，照順序一句接一句出現', '每個字幕的字型、大小、位置一樣，看得清楚'], 'multi': True, 'block': True},
     'ratio': {'opts': ['橫式（16：9）', '直式（9：16）']},
-    'chk': {'opts': ['台詞表文件裡，影片標題和每一句台詞都貼進去了', '文件裡每一句台詞，下面都寫了關鍵字', 'Canva 影片的專案名稱是「班級座號　影片標題」，例如 50712 章魚的三顆心臟', 'Canva 影片第 1 頁是影片標題，後面每一頁放一句台詞，頁數和句數一樣'], 'multi': True, 'block': True},
+    'chk': {'opts': ['台詞表文件裡，影片標題和每一句台詞都貼進去了', '文件裡每一句台詞，下面都寫了關鍵字', 'Canva 影片的專案名稱是「班級座號　影片標題」，例如 50712 章魚的三顆心臟', 'Canva 影片有影片標題，每一句台詞都做成字幕，照順序出現'], 'multi': True, 'block': True},
 }
 CFG = {
     'ws': 'g5-L10', 'lessonPath': 'g5/L10', 'title': '台詞進文件、Canva 放台詞', 'stateKey': 'g5L10flow',
@@ -515,7 +554,7 @@ HOOKS = r'''
 '''.replace('@@MAXR@@', str(M.MAXR))
 
 SPEC = {
-    'summary': '拿回上一節的主題和台詞表並檢查；把主題、影片標題和每一句台詞排成完整台詞表，一次複製，貼進自己開的文件；在文件裡每一句下面寫 1～2 個關鍵字（自己挑、看得到畫面）；用 Canva 選好影片比例、建立影片、專案名稱取「班級座號 影片標題」（班級座號 5 位數，例 50712），把台詞一句一頁放進影片；自己檢查後繳交。今天不教文字特效、找素材、旁白。',
+    'summary': '拿回上一節的主題和台詞表並檢查；把主題、影片標題和每一句台詞排成完整台詞表，一次複製，貼進自己開的文件；在文件裡每一句下面寫 1～2 個關鍵字（自己挑、看得到畫面）；用 Canva 選好影片比例、建立影片、專案名稱取「班級座號 影片標題」（班級座號 5 位數，例 50712），把影片標題和每一句台詞做成字幕放進影片；自己檢查後繳交。今天不教文字特效、找素材、旁白。',
     'questions': [
         {'qid': 'scriptAll', 'prompt': '我的完整台詞表（貼進文件的內容，每句下面有關鍵字）。', 'mode': 'checklist',
          'checks': [{'desc': '文件裡有影片標題、主題和每一句台詞（和上一節的台詞表一樣，沒有少句）', 'pts': 4},
