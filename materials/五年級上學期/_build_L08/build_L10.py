@@ -33,10 +33,15 @@ def must(s, a, b):
     return s.replace(a, b)
 
 
-def video_slot(key, tone):
-    """老師在 #admin 貼示範影片（Canva 螢幕錄製）的分享連結；沒貼，學生看不到這個按鈕。"""
-    return ('''    <div data-set-show="@@K@@" class="hidden bg-white border-4 border-@@T@@-300 rounded-3xl p-5 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-@@T@@-700 m-0">不知道怎麼做？看老師的示範影片</p>
+def video_slot(key, tone, vid=None):
+    """直接內嵌示範影片（assets/<vid>.mp4＋封面）；老師在 #admin 貼了分享連結，才另外多一個「看示範影片」按鈕。"""
+    emb = ('''    <div class="bg-white border-4 border-@@T@@-300 rounded-3xl p-5 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-@@T@@-700 m-0">看老師示範</p>
+      <video class="w-full max-w-[560px] mx-auto rounded-2xl bg-slate-900 mt-3" src="assets/@@V@@.mp4" poster="assets/@@V@@_封面.jpg" controls playsinline preload="none"></video>
+    </div>
+''' if vid else '').replace('@@V@@', vid or '').replace('@@T@@', tone)
+    return emb + ('''    <div data-set-show="@@K@@" class="hidden bg-white border-4 border-@@T@@-300 rounded-3xl p-5 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-@@T@@-700 m-0">想放大看？開老師的示範影片</p>
       <p class="text-lg text-slate-700 mt-1">影片裡老師把這一步做一遍，可以暫停、倒退重看。</p>
       <a data-set-href="@@K@@" target="_blank" rel="noopener" class="cute inline-block mt-3 bg-@@T@@-600 hover:bg-@@T@@-700 text-white text-xl font-extrabold rounded-2xl px-6 py-3">看示範影片 ↗</a>
     </div>
@@ -221,7 +226,7 @@ NAME_CARD = '''    <div class="bg-white border-4 border-rose-300 rounded-3xl p-6
       </div>
     </div>
 '''
-C_MAKE = must(C_MAKE, _MK_ANCH, NAME_CARD + video_slot('canvaDemo1', 'rose') + _MK_ANCH)
+C_MAKE = must(C_MAKE, _MK_ANCH, video_slot('canvaDemo1', 'rose', 'L10_建立影片') + NAME_CARD + _MK_ANCH)
 
 C_TEXT = NS['STEP2']
 # 文件已經在步驟 3 開好了：不再說「上一節的台詞表文件」；字幕要貼的，是文件裡每一句台詞（不含「第幾句」和「關鍵字」那兩行）
@@ -230,7 +235,10 @@ C_TEXT = must(C_TEXT, '<li>回文件複製這一句，貼進文字方塊。</li>
 C_TEXT = must(C_TEXT, '<p class="text-slate-600 mt-2 text-lg">先把字幕放好，再照著字幕找素材。<b>一句台詞一頁</b>。</p>',
               '<p class="text-slate-600 mt-2 text-lg">今天先把<b>台詞</b>放進影片，<b>一句台詞一頁</b>。動畫特效和素材，之後再教。</p>')
 _TX_ANCH = '    <div class="bg-white border-4 border-sky-300 rounded-3xl p-5 mb-5 shadow-sm">' + NL + '      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-sky-700 m-0">我做到了'
-C_TEXT = must(C_TEXT, _TX_ANCH, video_slot('canvaDemo2', 'sky') + _TX_ANCH)
+_GRID = '    <div class="grid md:grid-cols-3 gap-4 mb-5">'
+C_TEXT = must(C_TEXT, _GRID, video_slot('canvaDemo2', 'sky', 'L10_放進台詞') + _GRID)
+C_TEXT = must(C_TEXT, '<li>左邊選「文字」，新增一個文字方塊。</li>', '<li>左邊選「文字」，只<b>新增一次</b>文字方塊，貼上第一句，調好字的大小和位置，做成「字幕方塊」。</li>')
+C_TEXT = must(C_TEXT, '<li>第 2 頁貼第 2 句，一頁一頁做。</li>', '<li><b>不要每一頁都再按「新增文字方塊」</b>，要<b>複製做好的字幕方塊</b>（選中方塊，Ctrl＋C，再 Ctrl＋V），貼到下一頁，字幕的位置就不會跑掉。</li><li>只把方塊裡的字，換成下一句台詞，一頁一頁做。</li>')
 
 # ---------- 步驟 7：檢查、繳交 ----------
 STEP_SUBMIT = '''
