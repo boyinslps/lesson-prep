@@ -221,7 +221,7 @@ STEP_KW = '''
         <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3"><b class="text-rose-700">不好：</b>銅、藍色<br><b class="text-emerald-700">比較好：</b>章魚血　藍色<br><span class="text-slate-600">因為我們要的是「章魚的血」是藍色的畫面，只打「銅」「藍色」會找到別的東西。</span></div>
         <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3"><b class="text-rose-700">不好：</b>鰓、心臟<br><b class="text-emerald-700">比較好：</b>章魚　鰓、章魚　心臟<br><span class="text-slate-600">只打「鰓」「心臟」，不一定找得到章魚的。<b>如果有指定的動物、作品、運動，建議每一個關鍵字都加上去。</b></span></div>
       </div>
-      <p class="text-lg text-slate-700 mt-4"><b>不確定的話</b>，可以直接去搜尋看看，結果是不是你想要的圖片。<b>真的找不到</b>，就選一張<b>和你的主題相關</b>的照片。</p>
+      <p class="text-lg text-slate-700 mt-4"><b>填好關鍵字，一定要去搜尋看看</b>有沒有想要的圖片。<b>不確定的話</b>，也可以直接去搜尋看看，結果是不是你想要的圖片。<b>真的找不到</b>，就選一張<b>和你的主題相關</b>的照片。</p>
     </div>
     <div class="bg-white border-4 border-teal-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-teal-700 m-0">練習：這一句，你會打什麼關鍵字？</p>
@@ -239,22 +239,13 @@ STEP_KW = '''
       <pre id="kwPrompt" class="mt-3 whitespace-pre-wrap bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 text-lg text-slate-800 font-sans"></pre>
       <button type="button" id="kwPromptCopy" class="cute mt-3 bg-indigo-600 hover:bg-indigo-700 text-white text-lg font-extrabold rounded-2xl px-6 py-2">複製提示詞</button>
     </div>
-    <div class="bg-white border-4 border-amber-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-amber-700 m-0">老師的關鍵字</p>
-      <div class="overflow-x-auto mt-3">
-        <table class="w-full text-left text-lg">
-          <thead><tr class="text-slate-500 text-base"><th class="pb-1 pr-2">段</th><th class="pb-1 pr-3">台詞（字幕）</th><th class="pb-1">關鍵字</th></tr></thead>
-          <tbody>@@EXK@@</tbody>
-        </table>
-      </div>
-    </div>
     <div class="bg-white border-4 border-amber-300 rounded-3xl p-5 mb-5 shadow-sm">
       <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-amber-700 m-0">我做到了</p><span class="qtypeSlot" data-qid="kw"></span></div>
       <div id="kwOpts" class="space-y-2 mt-3"></div>
     </div>
     <div class="stepnav"></div>
   </section>
-'''.replace('@@EXK@@', M.EX_KW_HTML).replace('@@PRAC@@', PRAC_HTML).replace('@@BULBQ@@', BULBQ_SVG).replace('@@VIDS@@', '      <div class="bg-white border-4 border-sky-300 rounded-3xl p-4 shadow-sm flex flex-col"><p class="cute text-xl font-extrabold text-sky-700 m-0">冷知識<span class="text-sm font-bold text-slate-500 ml-2">48 秒</span></p><div class="aspect-[9/16] max-h-[460px] mx-auto w-full mt-2 rounded-2xl overflow-hidden bg-slate-900"><iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/1CTlLdkNNPw?rel=0" title="動物也有慣用手？" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="font-bold text-slate-800 mt-3 text-base leading-snug">動物也有慣用手？</p><p class="text-sm text-slate-500 mt-1">維思維 WeisWay</p><p class="text-lg text-slate-700 mt-2"><b>看看：</b>黑底，最上面一條標題問問題，重點字用黃色；中間是簡單插畫，下面一句一句字幕。</p><a href="https://www.youtube.com/watch?v=1CTlLdkNNPw" target="_blank" rel="noopener" class="text-sm font-bold text-indigo-600 underline mt-2">影片播不出來？在 YouTube 開啟 ↗</a></div>\n      <div class="bg-white border-4 border-amber-300 rounded-3xl p-4 shadow-sm flex flex-col"><p class="cute text-xl font-extrabold text-amber-700 m-0">冷知識<span class="text-sm font-bold text-slate-500 ml-2">34 秒</span></p><div class="aspect-[9/16] max-h-[460px] mx-auto w-full mt-2 rounded-2xl overflow-hidden bg-slate-900"><iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/iUkynDTlRn0?rel=0" title="新發現恐龍「地獄雞」！特別愛吃水果？" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="font-bold text-slate-800 mt-3 text-base leading-snug">新發現恐龍「地獄雞」！特別愛吃水果？</p><p class="text-sm text-slate-500 mt-1">志祺七七 Shorts</p><p class="text-lg text-slate-700 mt-2"><b>看看：</b>上面放真實的復原圖和論文裡的化石照片，角落寫出圖片出處，黃色字幕一句一句出現；下面有人講解。</p><a href="https://www.youtube.com/watch?v=iUkynDTlRn0" target="_blank" rel="noopener" class="text-sm font-bold text-indigo-600 underline mt-2">影片播不出來？在 YouTube 開啟 ↗</a></div>\n')
+'''.replace('@@PRAC@@', PRAC_HTML).replace('@@BULBQ@@', BULBQ_SVG).replace('@@VIDS@@', '      <div class="bg-white border-4 border-sky-300 rounded-3xl p-4 shadow-sm flex flex-col"><p class="cute text-xl font-extrabold text-sky-700 m-0">冷知識<span class="text-sm font-bold text-slate-500 ml-2">48 秒</span></p><div class="aspect-[9/16] max-h-[460px] mx-auto w-full mt-2 rounded-2xl overflow-hidden bg-slate-900"><iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/1CTlLdkNNPw?rel=0" title="動物也有慣用手？" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="font-bold text-slate-800 mt-3 text-base leading-snug">動物也有慣用手？</p><p class="text-sm text-slate-500 mt-1">維思維 WeisWay</p><p class="text-lg text-slate-700 mt-2"><b>看看：</b>黑底，最上面一條標題問問題，重點字用黃色；中間是簡單插畫，下面一句一句字幕。</p><a href="https://www.youtube.com/watch?v=1CTlLdkNNPw" target="_blank" rel="noopener" class="text-sm font-bold text-indigo-600 underline mt-2">影片播不出來？在 YouTube 開啟 ↗</a></div>\n      <div class="bg-white border-4 border-amber-300 rounded-3xl p-4 shadow-sm flex flex-col"><p class="cute text-xl font-extrabold text-amber-700 m-0">冷知識<span class="text-sm font-bold text-slate-500 ml-2">34 秒</span></p><div class="aspect-[9/16] max-h-[460px] mx-auto w-full mt-2 rounded-2xl overflow-hidden bg-slate-900"><iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/iUkynDTlRn0?rel=0" title="新發現恐龍「地獄雞」！特別愛吃水果？" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="font-bold text-slate-800 mt-3 text-base leading-snug">新發現恐龍「地獄雞」！特別愛吃水果？</p><p class="text-sm text-slate-500 mt-1">志祺七七 Shorts</p><p class="text-lg text-slate-700 mt-2"><b>看看：</b>上面放真實的復原圖和論文裡的化石照片，角落寫出圖片出處，黃色字幕一句一句出現；下面有人講解。</p><a href="https://www.youtube.com/watch?v=iUkynDTlRn0" target="_blank" rel="noopener" class="text-sm font-bold text-indigo-600 underline mt-2">影片播不出來？在 YouTube 開啟 ↗</a></div>\n')
 
 # ---------- 步驟 5：進 Canva 前，看一份完成的台詞文件（含關鍵字） ----------
 def _doc_example():
@@ -310,7 +301,7 @@ STEP_SHOW = '''
       </div>
       <div class="grid md:grid-cols-2 gap-3 mt-4 text-lg">
         <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3"><b class="text-sky-700">藍色底線：台詞</b><br>每一句台詞<b>都要完整、沒有少</b>，之後做影片的字幕，就是從這裡一句一句複製。</div>
-        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3"><b class="text-amber-800">黃色底線：關鍵字</b><br>之後<b>找素材</b>，就用這些字去搜尋圖片、影片。</div>
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3"><b class="text-amber-800">黃色底線：關鍵字</b><br>之後<b>找素材</b>，就用這些字去搜尋圖片、影片。<b>不需要貼圖片。</b></div>
       </div>
     </div>
     <div class="stepnav"></div>
@@ -390,8 +381,8 @@ def renum(s, n):
     return re.sub(r'<section class="step( hidden)?"', '<section class="step' + (' hidden' if n > 1 else '') + '"', s, count=1)
 
 
-ORDER = [STEP_BACK, STEP_FULL, STEP_DOC, STEP_KW, STEP_SHOW, STEP_ADV, STEP_SUBMIT]
-NAMES = ['拿回台詞表', '完整台詞表', '開文件貼上', '填關鍵字', '看完成文件', '進階存圖片', '檢查繳交']
+ORDER = [STEP_BACK, STEP_FULL, STEP_DOC, STEP_KW, STEP_SHOW, STEP_SUBMIT]
+NAMES = ['拿回台詞表', '完整台詞表', '開文件貼上', '填關鍵字', '看完成文件', '檢查繳交']
 BODY = NL + ''.join(renum(s, i + 1) for i, s in enumerate(ORDER)) + NL
 
 _TEXTS = ['cat', 'hook', 'src', 'core', 'vtitle'] + ['%s%d' % (p, i) for p in 'sg' for i in range(1, M.MAXR + 1)]
@@ -399,14 +390,13 @@ CHOICES = {
     'back': {'opts': ['主題、影片標題和每一句台詞，都拿回來了', '我順著看過一遍，有錯的地方改好了'], 'multi': True, 'block': True},
     'doc': {'opts': ['我從 Classroom 打開了「我的作業」裡自己的文件', '文件名稱已經加上班級座號', '我按了「複製完整台詞表」，貼進文件了，影片標題和每一句台詞都在'], 'multi': True, 'block': True},
     'kw': {'opts': ['我每一句都打上了 1～2 個關鍵字', '我確認過關鍵字可以找到想要的圖片'], 'multi': True, 'block': True},
-    'adv': {'opts': ['我在雲端硬碟建了素材資料夾，名稱有班級座號', '每一句至少存了一張圖進去，檔名有句子號碼和關鍵字'], 'multi': True},
     'chk': {'opts': ['台詞表文件裡，影片標題和每一句台詞都貼進去了', '文件裡每一句台詞，下面都寫了關鍵字'], 'multi': True, 'block': True},
 }
 CFG = {
     'ws': 'g5-L10', 'lessonPath': 'g5/L10', 'title': '台詞進文件、填關鍵字', 'stateKey': 'g5L10flow',
     'steps': NAMES,
     'reveals': [], 'revealOf': {}, 'autoFb': [], 'textSettings': ['docExampleUrl'],
-    'qtypes': {'back': 'experience', 'doc': 'experience', 'kw': 'experience', 'adv': 'experience',
+    'qtypes': {'back': 'experience', 'doc': 'experience', 'kw': 'experience',
                'chk': 'experience', 'scriptAll': 'open'},
     'choices': CHOICES,
     'texts': _TEXTS,
@@ -454,7 +444,7 @@ HOOKS = r'''
   };
   H.showAnswers=function(){};
   H.clear=function(){
-    ['back','doc','kw','adv','chk'].forEach(function(k){state[k]=[];});
+    ['back','doc','kw','chk'].forEach(function(k){state[k]=[];});
     C.texts.forEach(function(k){state[k]='';});
     for(var i=1;i<=MAXR;i++)delete state['o'+i];
     ensureSegs();agg();
@@ -618,7 +608,7 @@ HOOKS = r'''
 '''.replace('@@MAXR@@', str(M.MAXR)).replace('@@DEFSEG@@', M.DEFAULT_SEGS)
 
 SPEC = {
-    'summary': '拿回上一節的主題和台詞表並檢查；把主題、影片標題和每一句台詞排成完整台詞表，一次複製，貼進自己開的文件；在文件裡每一句下面寫 1～2 個關鍵字（自己挑、看得到畫面）；看一份完成的文件；進階（選做）：用關鍵字找圖，另存圖片後放進自己雲端硬碟的素材資料夾；自己檢查後繳交。今天不做 Canva。',
+    'summary': '拿回上一節的主題和台詞表並檢查；把主題、影片標題和每一句台詞排成完整台詞表，一次複製，貼進自己開的文件；在文件裡每一句下面寫 1～2 個關鍵字（自己挑、看得到畫面）；看一份完成的文件；自己檢查後繳交。今天不做 Canva。',
     'questions': [
         {'qid': 'scriptAll', 'prompt': '我的完整台詞表（貼進文件的內容，每句下面有關鍵字）。', 'mode': 'checklist',
          'checks': [{'desc': '文件裡有影片標題、主題和每一句台詞（和上一節的台詞表一樣，沒有少句）', 'pts': 4},

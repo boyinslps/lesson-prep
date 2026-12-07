@@ -244,7 +244,7 @@
         <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3"><b class="text-rose-700">不好：</b>銅、藍色<br><b class="text-emerald-700">比較好：</b>章魚血　藍色<br><span class="text-slate-600">因為我們要的是「章魚的血」是藍色的畫面，只打「銅」「藍色」會找到別的東西。</span></div>
         <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3"><b class="text-rose-700">不好：</b>鰓、心臟<br><b class="text-emerald-700">比較好：</b>章魚　鰓、章魚　心臟<br><span class="text-slate-600">只打「鰓」「心臟」，不一定找得到章魚的。<b>如果有指定的動物、作品、運動，建議每一個關鍵字都加上去。</b></span></div>
       </div>
-      <p class="text-lg text-slate-700 mt-4"><b>不確定的話</b>，可以直接去搜尋看看，結果是不是你想要的圖片。<b>真的找不到</b>，就選一張<b>和你的主題相關</b>的照片。</p>
+      <p class="text-lg text-slate-700 mt-4"><b>填好關鍵字，一定要去搜尋看看</b>有沒有想要的圖片。<b>不確定的話</b>，也可以直接去搜尋看看，結果是不是你想要的圖片。<b>真的找不到</b>，就選一張<b>和你的主題相關</b>的照片。</p>
     </div>
     <div class="bg-white border-4 border-teal-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-teal-700 m-0">練習：這一句，你會打什麼關鍵字？</p>
@@ -266,15 +266,6 @@
       </div>
       <pre id="kwPrompt" class="mt-3 whitespace-pre-wrap bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 text-lg text-slate-800 font-sans"></pre>
       <button type="button" id="kwPromptCopy" class="cute mt-3 bg-indigo-600 hover:bg-indigo-700 text-white text-lg font-extrabold rounded-2xl px-6 py-2">複製提示詞</button>
-    </div>
-    <div class="bg-white border-4 border-amber-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-amber-700 m-0">老師的關鍵字</p>
-      <div class="overflow-x-auto mt-3">
-        <table class="w-full text-left text-lg">
-          <thead><tr class="text-slate-500 text-base"><th class="pb-1 pr-2">段</th><th class="pb-1 pr-3">台詞（字幕）</th><th class="pb-1">關鍵字</th></tr></thead>
-          <tbody><tr class="border-t border-slate-200"><td class="py-1.5 pr-2 font-bold text-rose-700">①開頭（Hook）</td><td class="py-1.5 pr-3">你知道嗎？章魚有三顆心臟！</td><td class="py-1.5 text-slate-700">章魚　心臟</td></tr><tr class="border-t border-slate-200"><td class="py-1.5 pr-2 font-bold text-rose-700">①開頭（Hook）</td><td class="py-1.5 pr-3">而且牠的血是藍色的。</td><td class="py-1.5 text-slate-700">藍色　血</td></tr><tr class="border-t border-slate-200"><td class="py-1.5 pr-2 font-bold text-sky-700">②主體（Body）</td><td class="py-1.5 pr-3">章魚是一種住在海裡的軟體動物。</td><td class="py-1.5 text-slate-700">海底　章魚</td></tr><tr class="border-t border-slate-200"><td class="py-1.5 pr-2 font-bold text-sky-700">②主體（Body）</td><td class="py-1.5 pr-3">兩顆心臟，把血送去鰓。</td><td class="py-1.5 text-slate-700">鰓　心臟</td></tr><tr class="border-t border-slate-200"><td class="py-1.5 pr-2 font-bold text-sky-700">②主體（Body）</td><td class="py-1.5 pr-3">另一顆心臟，把血送到全身。</td><td class="py-1.5 text-slate-700">身體　血管</td></tr><tr class="border-t border-slate-200"><td class="py-1.5 pr-2 font-bold text-sky-700">②主體（Body）</td><td class="py-1.5 pr-3">牠的血含銅，所以看起來是藍的。</td><td class="py-1.5 text-slate-700">銅　藍色</td></tr><tr class="border-t border-slate-200"><td class="py-1.5 pr-2 font-bold text-emerald-700">③行動呼籲（CTA）</td><td class="py-1.5 pr-3">下次看到章魚，記得跟朋友分享！</td><td class="py-1.5 text-slate-700">朋友　分享</td></tr></tbody>
-        </table>
-      </div>
     </div>
     <div class="bg-white border-4 border-amber-300 rounded-3xl p-5 mb-5 shadow-sm">
       <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-amber-700 m-0">我做到了</p><span class="qtypeSlot" data-qid="kw"></span></div>
@@ -306,46 +297,14 @@
       </div>
       <div class="grid md:grid-cols-2 gap-3 mt-4 text-lg">
         <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3"><b class="text-sky-700">藍色底線：台詞</b><br>每一句台詞<b>都要完整、沒有少</b>，之後做影片的字幕，就是從這裡一句一句複製。</div>
-        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3"><b class="text-amber-800">黃色底線：關鍵字</b><br>之後<b>找素材</b>，就用這些字去搜尋圖片、影片。</div>
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3"><b class="text-amber-800">黃色底線：關鍵字</b><br>之後<b>找素材</b>，就用這些字去搜尋圖片、影片。<b>不需要貼圖片。</b></div>
       </div>
     </div>
     <div class="stepnav"></div>
   </section>
 
-  <!-- ===== 步驟 6：進階（選做）圖片存進 Google 雲端硬碟 ===== -->
-  <section class="step hidden" data-step="6">
-    <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute inline-block bg-emerald-100 text-emerald-800 text-base font-extrabold rounded-full px-3 py-0.5 m-0">進階・選做</p>
-      <h2 class="cute text-3xl font-extrabold text-emerald-700 m-0 mt-2">把找到的圖片，存進自己的雲端硬碟</h2>
-      <p class="text-slate-600 mt-2 text-lg">文件做好、時間還有剩的人再做。用你寫的<b>關鍵字</b>找圖，把圖<b>存好放在雲端硬碟</b>，之後做影片就不用再找一次。</p>
-    </div>
-    <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-emerald-700 m-0">照著做</p>
-      <ol class="mt-2 space-y-2 text-lg text-slate-700 list-decimal pl-6">
-        <li>打開 <b>Google 雲端硬碟</b>，按左上角「<b>新增</b>」→「<b>資料夾</b>」，名稱寫<b>班級座號加素材</b>，例如 <b>50712 素材</b>。</li>
-        <li>回到你的台詞表文件，挑<b>一句</b>的關鍵字，到 <b>Google 圖片</b>搜尋，找到想要的圖，<b>點開看大圖</b>。</li>
-        <li>在大圖上按<b>右鍵</b> →「<b>另存圖片</b>」，存到「<b>下載</b>」資料夾。檔名改成<b>句子號碼加關鍵字</b>，例如 <b>3 章魚血</b>。</li>
-        <li>回到雲端硬碟，打開你的素材資料夾，把剛剛存的圖<b>拖進去</b>；或按「新增」→「<b>上傳檔案</b>」，選那張圖。</li>
-        <li>其他句子照做，<b>每一句至少存一張</b>。</li>
-      </ol>
-    </div>
-    <div class="bg-amber-50 border-4 border-amber-300 rounded-3xl p-5 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-amber-800 m-0">存圖前先看一下</p>
-      <ul class="mt-2 space-y-1 text-lg text-slate-700 list-disc pl-6">
-        <li>選<b>清楚、看得懂</b>的圖，圖要跟那一句台詞有關。</li>
-        <li>不要存有<b>同學、老師</b>臉孔的照片。</li>
-        <li>圖放在<b>自己的</b>雲端硬碟，不要公開分享。</li>
-      </ul>
-    </div>
-    <div class="bg-white border-4 border-emerald-300 rounded-3xl p-5 mb-5 shadow-sm">
-      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-emerald-700 m-0">我做到了（選做）</p><span class="qtypeSlot" data-qid="adv"></span></div>
-      <div id="advOpts" class="space-y-2 mt-3"></div>
-    </div>
-    <div class="stepnav"></div>
-  </section>
-
   <!-- ===== 步驟 7：自己檢查，再繳交 ===== -->
-  <section class="step hidden" data-step="7">
+  <section class="step hidden" data-step="6">
     <div class="bg-white border-4 border-indigo-300 rounded-3xl p-6 mb-5 shadow-sm">
       <h2 class="cute text-3xl font-extrabold text-indigo-700 m-0">自己檢查，再繳交</h2>
       <p class="text-slate-600 mt-2 text-lg">回到你的台詞表文件，自己看一遍，再按繳交。</p>
@@ -404,7 +363,7 @@ var firebaseConfig = {
 
 /* ===== 共用引擎：識別列／Firebase／作答狀態／繳交／教師模式／檢視／步驟分頁（依《學習單資料與提交規範》） ===== */
 (function(){
-  var C={"ws": "g5-L10", "lessonPath": "g5/L10", "title": "台詞進文件、填關鍵字", "stateKey": "g5L10flow", "steps": ["拿回台詞表", "完整台詞表", "開文件貼上", "填關鍵字", "看完成文件", "進階存圖片", "檢查繳交"], "reveals": [], "revealOf": {}, "autoFb": [], "textSettings": ["docExampleUrl"], "qtypes": {"back": "experience", "doc": "experience", "kw": "experience", "adv": "experience", "chk": "experience", "scriptAll": "open"}, "choices": {"back": {"opts": ["主題、影片標題和每一句台詞，都拿回來了", "我順著看過一遍，有錯的地方改好了"], "multi": true, "block": true}, "doc": {"opts": ["我從 Classroom 打開了「我的作業」裡自己的文件", "文件名稱已經加上班級座號", "我按了「複製完整台詞表」，貼進文件了，影片標題和每一句台詞都在"], "multi": true, "block": true}, "kw": {"opts": ["我每一句都打上了 1～2 個關鍵字", "我確認過關鍵字可以找到想要的圖片"], "multi": true, "block": true}, "adv": {"opts": ["我在雲端硬碟建了素材資料夾，名稱有班級座號", "每一句至少存了一張圖進去，檔名有句子號碼和關鍵字"], "multi": true}, "chk": {"opts": ["台詞表文件裡，影片標題和每一句台詞都貼進去了", "文件裡每一句台詞，下面都寫了關鍵字"], "multi": true, "block": true}}, "texts": ["cat", "hook", "src", "core", "vtitle", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8", "g9", "g10", "g11", "g12"], "patterns": {}, "openQtexts": {"scriptAll": "我的完整台詞表（貼進文件的內容，每句下面有關鍵字）。"}};
+  var C={"ws": "g5-L10", "lessonPath": "g5/L10", "title": "台詞進文件、填關鍵字", "stateKey": "g5L10flow", "steps": ["拿回台詞表", "完整台詞表", "開文件貼上", "填關鍵字", "看完成文件", "檢查繳交"], "reveals": [], "revealOf": {}, "autoFb": [], "textSettings": ["docExampleUrl"], "qtypes": {"back": "experience", "doc": "experience", "kw": "experience", "chk": "experience", "scriptAll": "open"}, "choices": {"back": {"opts": ["主題、影片標題和每一句台詞，都拿回來了", "我順著看過一遍，有錯的地方改好了"], "multi": true, "block": true}, "doc": {"opts": ["我從 Classroom 打開了「我的作業」裡自己的文件", "文件名稱已經加上班級座號", "我按了「複製完整台詞表」，貼進文件了，影片標題和每一句台詞都在"], "multi": true, "block": true}, "kw": {"opts": ["我每一句都打上了 1～2 個關鍵字", "我確認過關鍵字可以找到想要的圖片"], "multi": true, "block": true}, "chk": {"opts": ["台詞表文件裡，影片標題和每一句台詞都貼進去了", "文件裡每一句台詞，下面都寫了關鍵字"], "multi": true, "block": true}}, "texts": ["cat", "hook", "src", "core", "vtitle", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8", "g9", "g10", "g11", "g12"], "patterns": {}, "openQtexts": {"scriptAll": "我的完整台詞表（貼進文件的內容，每句下面有關鍵字）。"}};
   var WS=C.ws,QUIZ_ID=C.ws,LESSON_PATH=C.lessonPath,TITLE=C.title;
   var TEACHER_EMAIL='boyin0304@slps.tn.edu.tw';
   var IS_ADMIN=location.hash==='#admin';
@@ -543,7 +502,7 @@ var firebaseConfig = {
   };
   H.showAnswers=function(){};
   H.clear=function(){
-    ['back','doc','kw','adv','chk'].forEach(function(k){state[k]=[];});
+    ['back','doc','kw','chk'].forEach(function(k){state[k]=[];});
     C.texts.forEach(function(k){state[k]='';});
     for(var i=1;i<=MAXR;i++)delete state['o'+i];
     ensureSegs();agg();
@@ -1083,7 +1042,7 @@ var firebaseConfig = {
 
 <script type="application/json" id="grading-spec">
 {
-  "summary": "拿回上一節的主題和台詞表並檢查；把主題、影片標題和每一句台詞排成完整台詞表，一次複製，貼進自己開的文件；在文件裡每一句下面寫 1～2 個關鍵字（自己挑、看得到畫面）；看一份完成的文件；進階（選做）：用關鍵字找圖，另存圖片後放進自己雲端硬碟的素材資料夾；自己檢查後繳交。今天不做 Canva。",
+  "summary": "拿回上一節的主題和台詞表並檢查；把主題、影片標題和每一句台詞排成完整台詞表，一次複製，貼進自己開的文件；在文件裡每一句下面寫 1～2 個關鍵字（自己挑、看得到畫面）；看一份完成的文件；自己檢查後繳交。今天不做 Canva。",
   "questions": [
     {
       "qid": "scriptAll",
@@ -1301,7 +1260,7 @@ var firebaseConfig = {
 .sc-t{font-size:1.45rem;font-weight:800;line-height:1.4;margin:0 0 10px;color:#334155}
 .sc-t b{color:#c2410c}
 .sc-media{position:relative;border-radius:16px;overflow:hidden;background:#0f172a;min-height:160px}
-.sc-media video{display:block;width:100%;max-height:440px;object-fit:contain;cursor:zoom-in;background:#0f172a}
+.sc-media video{display:block;width:100%;max-height:440px;object-fit:contain;cursor:pointer;background:#0f172a}
 .sc-media .sc-hint{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:1px 8px;pointer-events:none}
 .sc-media.paused:after{content:'▶';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;line-height:64px;text-align:center;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;font-size:28px;pointer-events:none}
 .sc-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
@@ -1319,13 +1278,6 @@ var firebaseConfig = {
 .sc-flat .sc-slide{display:block;background:#fff;border:4px solid #fde68a;border-radius:24px;padding:16px;margin:0 0 16px;counter-increment:scn}
 .sc-flat .sc-t:before{content:counter(scn);display:inline-flex;align-items:center;justify-content:center;width:1.7em;height:1.7em;margin-right:.5em;border-radius:9999px;background:#f59e0b;color:#fff;font-size:.8em}
 .sc-flat.sc-nonum .sc-t:before{display:none}
-
-/* 左右並列（sc-split，搭配 sc-flat；2026-11-02 四上 L05 首例）：這一小步左邊放說明文字、右邊放動圖，一眼看完；窄螢幕自動疊回上下
-   結構：<div class="sc-slide sc-split"><div class="sc-txt"><p class="sc-t">…</p>其他說明</div><div class="sc-media" …></div></div> */
-.sc-flat .sc-slide.sc-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 22px;align-items:start}
-.sc-split .sc-txt{min-width:0}
-.sc-split .sc-media{align-self:start}
-@media(max-width:760px){.sc-flat .sc-slide.sc-split{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script>
 /* ============================================================
@@ -1339,7 +1291,7 @@ var firebaseConfig = {
        </div> …
      </div>
    導覽列（上一小步／下一小步／點點）由這支程式自己補；class 加 sc-flat 則全部攤開、沒有導覽列（目前的標準做法）。
-   影片＝靜音、循環、自動播放的短片（等同 GIF，但檔案小十倍）；點一下放大（全螢幕疊層播放，再點一下或按 Esc 關閉），不是暫停（2026-11-18 教師定案）。
+   影片＝靜音、循環、自動播放的短片（等同 GIF，但檔案小十倍）；點一下可暫停。
    由 引導規範/stepcards/inject.py 用 STEPCARDS-START/END 兩個 HTML 註解標記包起來，內嵌進學習單。
    ============================================================ */
 (function () {
@@ -1350,22 +1302,6 @@ var firebaseConfig = {
   function visible(m) { return m.offsetParent !== null; }
   function sweep() { [].forEach.call(document.querySelectorAll('.sc-media'), function (m) { setMedia(m, visible(m)); }); }
 
-  // 點影片＝放大：疊層裡另開一支同來源的影片（靜音、循環），點疊層或按 Esc 關閉
-  function zoomVideo(v) {
-    var o = document.createElement('div');
-    o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out';
-    var z = document.createElement('video');
-    z.src = v.currentSrc || v.src; z.muted = true; z.loop = true; z.autoplay = true; z.playsInline = true;
-    // 放大要真的大：寬度撐到 92vw（影片原檔常只有 480p，不設寬度會停在原尺寸）
-    z.style.cssText = 'width:92vw;height:auto;max-height:92vh;object-fit:contain;border-radius:12px;background:#000';
-    try { z.currentTime = v.currentTime; } catch (e) {}
-    function close() { document.removeEventListener('keydown', key); o.remove(); }
-    function key(e) { if (e.key === 'Escape') close(); }
-    o.onclick = close; document.addEventListener('keydown', key);
-    o.appendChild(z); document.body.appendChild(o);
-    var pp = z.play(); if (pp && pp.catch) pp.catch(function () {});
-  }
-
   function setMedia(m, on) {
     var v = m.querySelector('video');
     if (on && !v) {
@@ -1374,11 +1310,10 @@ var firebaseConfig = {
       if (m.dataset.poster) v.poster = m.dataset.poster;
       v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute('playsinline', '');
       v.addEventListener('click', function () {
-        if (v.paused) { v.play(); m.classList.remove('paused'); }   // 只有瀏覽器擋住自動播放時，第一下才是播放
-        else zoomVideo(v);
+        if (v.paused) { v.play(); m.classList.remove('paused'); } else { v.pause(); m.classList.add('paused'); }
       });
       m.appendChild(v);
-      var h = document.createElement('span'); h.className = 'sc-hint'; h.textContent = '點一下放大'; m.appendChild(h);
+      var h = document.createElement('span'); h.className = 'sc-hint'; h.textContent = '點一下暫停'; m.appendChild(h);
       var p = v.play(); if (p && p.catch) p.catch(function () { m.classList.add('paused'); });
     } else if (!on && v) {
       m.innerHTML = ''; m.classList.remove('paused');
