@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 產生五上 L11「Canva 開專案、填入台詞、找素材放進 Canva」學習單（2026-12-01 老師指定）。
-#   步驟：拿回台詞表 → 開專案認識面板 → 填入台詞 → 畫面版面（直式，標題／圖片／字幕）→ 放進素材 → 檢查繳交（找素材步驟 2026-12-07 先砍掉）
+#   步驟：拿回台詞表 → 開專案認識面板 → 填入台詞 → 畫面版面（直式，標題／圖片／字幕）→ 檢查繳交（找素材、放進素材 2026-12-07 先砍掉）
 #   2026-12-04 規劃：L11＝找素材放進 Canva（Canva 素材庫＋Google 圖，一頁 1～2 個素材（2026-12-07 老師：不做記素材來源，加開專案／面板／填入台詞／畫面比例）；繳交：每頁有素材）
 # 骨架取自 L06 學習單（識別列、教師列、進度列、Firebase、靠椅子關卡、步驟卡），步驟內容：
 #   merged_steps.py   : 挑關鍵字（STEP_KW）、台詞的段落常數（MAXR、DEFAULT_SEGS）、先繳交／讀取拿回（ckpt）
@@ -253,38 +253,6 @@ STEP_LAYOUT = '''
   </section>
 '''.replace('@@LSVG@@', _layout_svg())
 
-# ---------- 步驟 5：放進素材 ----------
-STEP_PUT = '''
-  <!-- ===== 步驟 6：把素材放進 Canva，每一頁 1～2 個 ===== -->
-  <section class="step hidden" data-step="6">
-    <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <h2 class="cute text-3xl font-extrabold text-violet-700 m-0">把素材放進 Canva，一頁一句</h2>
-      <p class="text-slate-600 mt-2 text-lg">字幕已經一句一頁做好了。現在照<b>頁面順序</b>，把找到的素材放到<b>那一頁</b>。<b>每一頁在<b>中間</b>放 1 張圖片。</b></p>
-    </div>
-    <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-violet-700 m-0">照著做</p>
-      <ol class="mt-2 space-y-2 text-lg text-slate-700 list-decimal pl-6">
-        <li><b>Canva 元素</b>找到的：直接<b>點一下</b>素材，它就會放進現在選到的那一頁。</li>
-        <li><b>Google 圖片</b>存下來的：Canva 左邊按「<b>上傳</b>」→「<b>上傳檔案</b>」，選剛剛存的圖；再<b>點一下</b>上傳好的圖，放進頁面。</li>
-        <li>拖曳素材的<b>四個角</b>調整大小（不會變形），<b>拖曳素材中間</b>移動位置。</li>
-        <li>圖片放在<b>中間</b>，大小和位置照第 4 步：<b>每一頁一樣</b>，<b>不要蓋住標題和字幕</b>。</li>
-                <li>每放完一頁，按<b>預覽</b>看一下，標題、圖片、字幕都看得到才換下一頁。</li>
-      </ol>
-    </div>
-    <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 mb-5">
-      <p class="cute text-lg font-extrabold text-sky-800 m-0">名詞小卡</p>
-      <ul class="mt-1 space-y-1 text-lg text-slate-700">
-        <li><b>上傳</b>：把電腦裡存好的圖，送進 Canva 來用。</li>
-      </ul>
-    </div>
-    <div class="bg-white border-4 border-violet-300 rounded-3xl p-5 mb-5 shadow-sm">
-      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-violet-700 m-0">我做到了</p><span class="qtypeSlot" data-qid="put"></span></div>
-      <div id="putOpts" class="space-y-2 mt-3"></div>
-    </div>
-    <div class="stepnav"></div>
-  </section>
-'''
-
 # ---------- 步驟 7：檢查、繳交 ----------
 STEP_SUBMIT = '''
   <!-- ===== 步驟 7：自己檢查，再繳交 ===== -->
@@ -322,8 +290,8 @@ def renum(s, n):
     return re.sub(r'<section class="step( hidden)?"', '<section class="step' + (' hidden' if n > 1 else '') + '"', s, count=1)
 
 
-ORDER = [STEP_BACK, STEP_OPEN, STEP_TYPE, STEP_LAYOUT, STEP_PUT, STEP_SUBMIT]
-NAMES = ['拿回台詞表', '開專案認識面板', '填入台詞', '畫面版面', '放進素材', '檢查繳交']
+ORDER = [STEP_BACK, STEP_OPEN, STEP_TYPE, STEP_LAYOUT, STEP_SUBMIT]
+NAMES = ['拿回台詞表', '開專案認識面板', '填入台詞', '畫面版面', '檢查繳交']
 BODY = NL + ''.join(renum(s, i + 1) for i, s in enumerate(ORDER)) + NL
 
 _TEXTS = ['cat', 'hook', 'src', 'core', 'vtitle'] + ['%s%d' % (p, i) for p in 'sg' for i in range(1, M.MAXR + 1)]
@@ -332,14 +300,13 @@ CHOICES = {
     'open': {'opts': ['我打開了自己的影片專案', '專案名稱是「班級座號　影片標題」'], 'multi': True, 'block': True},
     'type': {'opts': ['每一句台詞各放在一頁', '每頁字幕的大小、位置都一樣', '按預覽看過，字幕看得清楚'], 'multi': True, 'block': True},
     'ratio': {'opts': ['我說得出標題、圖片、字幕各放在畫面的哪裡', '我知道要複製第一頁來做，位置和大小才不會忽大忽小'], 'multi': True, 'block': True},
-    'put': {'opts': ['每一頁中間都放了 1 張圖片', '圖片的大小、位置每一頁都一樣'], 'multi': True, 'block': True},
-    'chk': {'opts': ['每一頁都是：標題在上、圖片在中間、字幕在下面', '每一頁圖片的大小、位置都一樣，沒有忽大忽小', '圖片沒有被拉歪，也沒有蓋住標題和字幕'], 'multi': True, 'block': True},
+    'chk': {'opts': ['每一頁都是一句台詞，標題在最上面、字幕在下面', '每一頁標題和字幕的大小、位置都一樣', '按預覽看過，字幕看得清楚'], 'multi': True, 'block': True},
 }
 CFG = {
     'ws': 'g5-L11', 'lessonPath': 'g5/L11', 'title': 'Canva 做直式影片', 'stateKey': 'g5L11flow',
     'steps': NAMES,
     'reveals': [], 'revealOf': {}, 'autoFb': [], 'textSettings': [],
-    'qtypes': {'back': 'experience', 'open': 'experience', 'type': 'experience', 'ratio': 'experience', 'put': 'experience',
+    'qtypes': {'back': 'experience', 'open': 'experience', 'type': 'experience', 'ratio': 'experience',
                'chk': 'experience', 'scriptAll': 'open'},
     'choices': CHOICES,
     'texts': _TEXTS,
@@ -379,7 +346,6 @@ HOOKS = r'''
     if(nm==='開專案認識面板')return a('open')&&n!==curStep;
     if(nm==='填入台詞')return a('type')&&n!==curStep;
     if(nm==='畫面版面')return a('ratio')&&n!==curStep;
-    if(nm==='放進素材')return a('put')&&n!==curStep;
     return null;   // 只閱讀的步驟、最後的繳交：看過就算完成
   };
   H.report=function(){
@@ -389,7 +355,7 @@ HOOKS = r'''
   };
   H.showAnswers=function(){};
   H.clear=function(){
-    ['back','open','type','ratio','put','chk'].forEach(function(k){state[k]=[];});
+    ['back','open','type','ratio','chk'].forEach(function(k){state[k]=[];});
     C.texts.forEach(function(k){state[k]='';});
     for(var i=1;i<=MAXR;i++)delete state['o'+i];
     ensureSegs();agg();
@@ -556,7 +522,7 @@ HOOKS = r'''
 '''.replace('@@MAXR@@', str(M.MAXR)).replace('@@DEFSEG@@', M.DEFAULT_SEGS)
 
 SPEC = {
-    'summary': '拿回台詞表；在 Canva 開專案、認識面板；把台詞一句一頁填成字幕；認識直式畫面版面（標題、圖片、字幕，位置大小固定）；把圖片放進每一頁；自己檢查後繳交。',
+    'summary': '拿回台詞表；在 Canva 開專案、認識面板；把台詞一句一頁填成字幕；認識直式畫面版面（標題、圖片、字幕，位置大小固定）；自己檢查後繳交。',
     'questions': [
         {'qid': 'scriptAll', 'prompt': '我的完整台詞表（貼進文件的內容，每句下面有關鍵字）。', 'mode': 'checklist',
          'checks': [{'desc': '拿回的台詞表有影片標題和每一句台詞，沒有少句', 'pts': 13}]},
