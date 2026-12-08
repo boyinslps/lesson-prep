@@ -56,6 +56,14 @@ def video_slot(key, tone, vid=None):
 
 
 
+
+_SSIDX = json.load(io.open(os.path.join(OUTDIR, 'assets', '步圖', 'index.json'), encoding='utf8'))
+
+
+def ss(name):
+    """可切換的步驟圖（stepshow 元件）：上一張／下一張、縮圖、點圖放大、←→ 鍵"""
+    return '<div class="ss" data-ss data-imgs=\'%s\'></div>' % json.dumps(_SSIDX[name], ensure_ascii=False).replace("'", '&#39;')
+
 # ---------- 步驟 1：拿回台詞表 ----------
 STEP_BACK = '''
   <!-- ===== 步驟 1：拿回台詞表 ===== -->
@@ -359,7 +367,7 @@ def _px_svg():
     return s + '</svg>'
 
 
-FIND_SITES = '''<div class="space-y-3">
+FIND_SITES = '''<div class="grid sm:grid-cols-2 gap-4">
         <a href="https://www.flaticon.com/" target="_blank" rel="noopener" class="block bg-amber-50 hover:bg-amber-100 border-4 border-amber-300 rounded-2xl p-3 no-underline">
           <img src="assets/L11_site_flaticon.jpg" alt="Flaticon 網站首頁" style="width:100%;display:block;border:2px solid #94A3B8;border-radius:10px">
           <p class="cute text-lg font-extrabold text-amber-800 m-0 mt-2">Flaticon</p>
@@ -391,36 +399,31 @@ STEP_FIND = '''
         <li>圖片要放在畫面中間，盡量找<b>橫向</b>的圖（橫著比較寬），放進去寬度剛好。</li>
       </ul>
     </div>
-    <p class="cute text-xl font-extrabold text-sky-700 mb-2">三個辦法，挑你好找的</p>
-    <div class="grid md:grid-cols-3 gap-4 mb-5 items-start">
-      <div class="bg-white border-4 border-sky-300 rounded-3xl p-4 shadow-sm">
-        <p class="cute text-xl font-extrabold text-sky-700 m-0">辦法 1　Canva 元素</p>
-        <p class="text-base text-slate-600 m-0">先從這裡找</p>
-        <div class="mt-3">@@FS@@</div>
-        <ol class="mt-3 space-y-2 text-lg text-slate-700 list-decimal pl-6">
-          <li>左邊按「<b>元素</b>」（①），搜尋框（②）打<b>關鍵字</b>。</li>
-          <li>切換<b>圖像、影片、照片</b>（③），挑清楚的。</li>
-          <li>有<b>皇冠</b>的要付費，<b>不要用</b>。</li>
-          <li>找不到就<b>換關鍵字</b>或改英文。</li>
-        </ol>
-      </div>
-      <div class="bg-white border-4 border-sky-300 rounded-3xl p-4 shadow-sm">
-        <p class="cute text-xl font-extrabold text-sky-700 m-0">辦法 2　Google 圖片</p>
-        <p class="text-base text-slate-600 m-0">要自己存圖</p>
-        <div class="mt-3">@@GS@@</div>
-        <ol class="mt-3 space-y-2 text-lg text-slate-700 list-decimal pl-6">
-          <li>搜尋關鍵字，按上面的「<b>圖片</b>」。</li>
-          <li>「<b>工具</b>」（①）→「<b>大小</b>」（②）→「<b>大型</b>」（③），圖才夠大。</li>
-          <li>點開大圖，挑<b>橫向</b>、清楚的。</li>
-          <li>下一步放進 Canva 時，在圖上按<b>右鍵</b> →「<b>複製圖片</b>」。</li>
-        </ol>
-      </div>
-      <div class="bg-white border-4 border-sky-300 rounded-3xl p-4 shadow-sm">
-        <p class="cute text-xl font-extrabold text-sky-700 m-0">辦法 3　素材網站</p>
-        <p class="text-base text-slate-600 m-0 mb-3">點圖開新視窗</p>
-        @@SITES@@
-        <p class="text-base text-slate-600 mt-3 mb-0">找到喜歡的圖，也是按右鍵「複製圖片」。存圖前先看網站上的使用說明。</p>
-      </div>
+    <p class="cute text-xl font-extrabold text-sky-700 mb-2">三個辦法，挑你好找的（點一下切換）</p>
+    <div class="grid grid-cols-3 gap-3 mb-4" role="tablist">
+      <button type="button" class="mtab on" data-mt="1"><span class="cute text-xl font-extrabold">辦法 1</span><br>Canva 元素<br><small>先從這裡找</small></button>
+      <button type="button" class="mtab" data-mt="2"><span class="cute text-xl font-extrabold">辦法 2</span><br>Google 圖片<br><small>要自己複製圖</small></button>
+      <button type="button" class="mtab" data-mt="3"><span class="cute text-xl font-extrabold">辦法 3</span><br>素材網站<br><small>開新視窗</small></button>
+    </div>
+    <div class="mpane bg-white border-4 border-sky-300 rounded-3xl p-5 mb-5 shadow-sm" data-mp="1">
+      <p class="cute text-xl font-extrabold text-sky-700 m-0">辦法 1　Canva 元素</p>
+      <div class="mt-3">@@SS1@@</div>
+      <ul class="mt-4 space-y-2 text-lg text-slate-700 list-disc pl-6">
+        <li>找不到就<b>換關鍵字</b>，或把中文換成英文再搜。</li>
+      </ul>
+    </div>
+    <div class="mpane hidden bg-white border-4 border-sky-300 rounded-3xl p-5 mb-5 shadow-sm" data-mp="2">
+      <p class="cute text-xl font-extrabold text-sky-700 m-0">辦法 2　Google 圖片</p>
+      <div class="mt-3">@@SS2@@</div>
+      <ul class="mt-4 space-y-2 text-lg text-slate-700 list-disc pl-6">
+        <li>挑<b>橫向</b>、清楚的大圖。</li>
+        <li>放進 Canva 的方法在下一步：在圖上按<b>右鍵</b> →「<b>複製圖片</b>」。</li>
+      </ul>
+    </div>
+    <div class="mpane hidden bg-white border-4 border-sky-300 rounded-3xl p-5 mb-5 shadow-sm" data-mp="3">
+      <p class="cute text-xl font-extrabold text-sky-700 m-0">辦法 3　素材網站</p>
+      <p class="text-lg text-slate-700 mt-1 mb-3">點圖片卡會<b>開新視窗</b>。找到喜歡的圖，一樣按右鍵「複製圖片」。存圖前先看一下網站上的使用說明。</p>
+      @@SITES@@
     </div>
     <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 mb-5">
       <p class="cute text-lg font-extrabold text-sky-800 m-0">名詞小卡</p>
@@ -442,7 +445,7 @@ STEP_FIND = '''
     </div>
     <div class="stepnav"></div>
   </section>
-'''.replace('@@PX@@', _px_svg()).replace('@@FS@@', FIND_SHOT).replace('@@GS@@', GOOGLE_SHOT).replace('@@SITES@@', FIND_SITES)
+'''.replace('@@PX@@', _px_svg()).replace('@@SS1@@', ss('canva找')).replace('@@SS2@@', ss('google找')).replace('@@SITES@@', FIND_SITES)
 
 # ---------- 步驟 7：放進素材 ----------
 SHAPE_SHOT = shot('L11_canva_形狀.jpg', 1536, 730, [
@@ -475,35 +478,12 @@ STEP_PUT = '''
       <p class="text-slate-600 mt-2 text-lg">先做一個<b>形狀</b>當「圖片區」的記號，並<b>鎖定</b>它；每一張圖都調成<b>和形狀一樣大</b>，每一句的圖大小、位置就會一樣。<b>每一句至少 1 個素材，最多 2 個。</b></p>
     </div>
     <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-violet-700 m-0">第一步　做定位用的形狀（只做一次）</p>
-      <div class="mt-3">@@SH@@</div>
+      <p class="cute text-xl font-extrabold text-violet-700 m-0">看步驟圖（按「下一張」，或按鍵盤 ← →）</p>
+      <div class="mt-3">@@PSS@@</div>
       <ol class="mt-4 space-y-2 text-lg text-slate-700 list-decimal pl-6">
-        <li>左邊按「<b>元素</b>」（①）→「<b>形狀</b>」（②），點一個<b>方形</b>放進畫面。</li>
-        <li>調成<b>圖片區</b>：寬度和畫面一樣寬，放在<b>標題下面、字幕上面</b>。顏色改<b>淺灰</b>。</li>
-      </ol>
-      <div class="mt-4">@@LK@@</div>
-      <ol class="mt-4 space-y-2 text-lg text-slate-700 list-decimal pl-6" start="3">
-        <li>點選形狀，按上面的<b>鎖頭</b>（①）「<b>鎖定位置和外觀</b>」。鎖定後，不會不小心把它<b>拖歪、拖走</b>。</li>
-      </ol>
-      <div class="mt-4">@@ST@@</div>
-      <ol class="mt-4 space-y-2 text-lg text-slate-700 list-decimal pl-6" start="4">
-        <li>看<b>時間軸</b>：形狀是一個片段（①），把它的<b>右邊邊緣</b>拖到最後，讓它和標題一樣長。</li>
-        <li>把<b>播放頭</b>（②）拖到你要放圖的<b>那一句字幕</b>上。</li>
-      </ol>
-    </div>
-    <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-violet-700 m-0">第二步　複製圖片，貼進 Canva</p>
-      <div class="mt-3">@@GR@@</div>
-      <ol class="mt-4 space-y-2 text-lg text-slate-700 list-decimal pl-6">
-        <li>在 Google 圖片（或素材網站）點開一張<b>橫向</b>的大圖（①）。</li>
-      </ol>
-      <div class="mt-4">@@GM@@</div>
-      <ol class="mt-4 space-y-2 text-lg text-slate-700 list-decimal pl-6" start="2">
-        <li>在圖上按<b>右鍵</b>，選「<b>複製圖片</b>」（②）。</li>
-      </ol>
-      <div class="mt-4">@@PS@@</div>
-      <ol class="mt-4 space-y-2 text-lg text-slate-700 list-decimal pl-6" start="3">
-        <li>回到 Canva，按 <b>Ctrl＋V</b> 貼上，圖會出現在畫面（①），時間軸多一個片段（②）。<b>Canva 元素</b>找到的圖，直接<b>點一下</b>就會放進來。</li>
+        <li><b>做形狀（只做一次）</b>：元素 → 形狀 → 方形，調成<b>圖片區</b>、改淺灰，按<b>鎖頭</b>鎖定，時間軸把它拉到最後。</li>
+        <li><b>每一句</b>：播放頭拖到那句字幕 → Google 圖片點大圖 → 右鍵「<b>複製圖片</b>」→ 回 Canva 按 <b>Ctrl＋V</b> 貼上。</li>
+        <li><b>Canva 元素</b>找到的圖，直接<b>點一下</b>就會放進來。</li>
       </ol>
     </div>
     <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
@@ -526,7 +506,7 @@ STEP_PUT = '''
     </div>
     <div class="stepnav"></div>
   </section>
-'''.replace('@@SH@@', SHAPE_SHOT).replace('@@LK@@', LOCK_SHOT).replace('@@ST@@', SHAPETL_SHOT).replace('@@GR@@', GRESULT_SHOT).replace('@@GM@@', GMENU_SHOT).replace('@@PS@@', PASTE_SHOT)
+'''.replace('@@PSS@@', ss('放素材'))
 
 
 # ---------- 步驟 7：檢查、繳交 ----------
@@ -837,6 +817,18 @@ t = M.ckpt.patch_submit(t)   # 繳交區塊換成支援「先繳交（存檔）�
 t = sub1(r'<script type="application/json" id="grading-spec">\n.*?\n</script>',
          '<script type="application/json" id="grading-spec">\n' + json.dumps(SPEC, ensure_ascii=False, indent=2) + '\n</script>', t)
 
+_css = io.open(os.path.join(HERE, 'stepshow.css'), encoding='utf8').read()
+_css += """
+  .mtab{background:#E3F3FD;border:3px solid #7DD3FC;border-radius:18px;padding:10px 8px;text-align:center;font-size:1.05rem;color:#0c4a6e;cursor:pointer;line-height:1.5}
+  .mtab small{font-size:.85rem;color:#475569}
+  .mtab.on{background:#0284c7;border-color:#0284c7;color:#fff}.mtab.on small{color:#e0f2fe}
+"""
+_js = io.open(os.path.join(HERE, 'stepshow.js'), encoding='utf8').read()
+_js += """
+(function(){var tabs=document.querySelectorAll('.mtab');tabs.forEach(function(b){b.onclick=function(){tabs.forEach(function(x){x.classList.toggle('on',x===b);});document.querySelectorAll('.mpane').forEach(function(p){p.classList.toggle('hidden',p.getAttribute('data-mp')!==b.getAttribute('data-mt'));});};});})();
+"""
+t = t.replace('</style>', _css + '</style>', 1)
+t = t.replace('</body>', '<script>\n' + _js + '\n</script>\n</body>', 1)
 os.makedirs(OUTDIR, exist_ok=True)
 io.open(OUT, 'w', encoding='utf8', newline='\r\n').write(t)
 print('wrote', OUT, len(t) // 1024, 'KB')
