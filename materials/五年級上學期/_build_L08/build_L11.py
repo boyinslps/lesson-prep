@@ -64,6 +64,7 @@ def ss(name):
     """可切換的步驟圖（stepshow 元件）：上一張／下一張、縮圖、點圖放大、←→ 鍵"""
     return '<div class="ss" data-ss data-imgs=\'%s\'></div>' % json.dumps(_SSIDX[name], ensure_ascii=False).replace("'", '&#39;')
 
+GEM_URL = 'https://gemini.google.com/gem/12cBGlj2sHhJqrxkA1daqemMUBT6mYEvv?usp=sharing'   # 老師 2026-12-01 提供（貼上時中間有換行空格，已去掉）
 # ---------- 步驟 1：拿回台詞表 ----------
 STEP_BACK = '''
   <!-- ===== 步驟 1：拿回台詞表 ===== -->
@@ -99,10 +100,30 @@ STEP_BACK = '''
       <p id="scriptCount" class="text-lg font-bold text-slate-700 mt-4"></p>
       <p class="text-base text-slate-500 mt-1">拿回來的內容都可以直接改字，也能新增或刪掉一句。沒拿到就是空白表格，自己打上去也可以。</p>
     </div>
+    <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-emerald-700 m-0">完整台詞表，一鍵複製</p>
+      <p class="text-lg text-slate-600 mt-1">主題、影片標題和每一句台詞都排好了，每句下面留了「關鍵字」「素材來源」。</p>
+      <button type="button" id="tplCopy" class="mt-3 w-full bg-emerald-600 hover:bg-emerald-700 text-white text-2xl font-extrabold rounded-2xl px-4 py-4">複製完整台詞表</button>
+      <p class="text-base text-slate-500 mt-2">看到有錯，直接改上面的欄位，再按一次複製。</p>
+    </div>
+    <div class="bg-rose-50 border-4 border-rose-400 rounded-3xl p-6 mb-5 shadow-sm">
+      <p class="cute text-2xl font-extrabold text-rose-700 m-0 leading-snug">還沒完成台詞的同學：請把台詞表複製給 Gemini，照著它的步驟把台詞完成，再寫回上面的欄位。</p>
+      <a href="@@GEMURL@@" target="_blank" rel="noopener" class="cute mt-4 inline-block bg-rose-600 hover:bg-rose-700 text-white text-2xl font-extrabold rounded-2xl px-8 py-4">打開 Gemini 台詞小幫手 ↗</a>
+      <p class="text-lg text-slate-700 mt-3">做法：<b>複製完整台詞表</b> → 貼給 Gemini → 照它問的一步一步做 → 做好以後，把台詞<b>自己打進上面的欄位</b>。</p>
+    </div>
+    <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-sky-700 m-0">打開關鍵字文件</p>
+      <p class="text-lg text-slate-600 mt-1">找素材要用的關鍵字，寫在老師給你的那份文件裡。</p>
+      <ol class="mt-2 space-y-2 text-lg text-slate-700 list-decimal pl-6">
+        <li>打開 <b>Google Classroom</b>，找到老師貼的作業，像下面這樣，<b>點它</b>。
+          <div class="mt-2"><img src="assets/Classroom_作業貼文.png" alt="Classroom 的動態消息：老師張貼了一份新作業" class="w-full max-w-[640px] rounded-2xl border-2 border-slate-200 bg-slate-100"></div></li>
+        <li>在作業裡，找到「<b>我的作業</b>」，點裡面<b>你自己的那份文件</b>。</li>
+        <li>文件裡每一句台詞下面的<b>「關鍵字」</b>，就是等一下找素材要搜尋的字。<b>還沒有貼台詞表</b>的，按上面的「複製完整台詞表」，到文件按 <b>Ctrl＋V</b> 貼上，再自己寫關鍵字。</li>
+      </ol>
+    </div>
     <div class="stepnav"></div>
   </section>
-'''.replace('@@CK@@', M.ckpt.CARD)
-GEM_URL = 'https://gemini.google.com/gem/12cBGlj2sHhJqrxkA1daqemMUBT6mYEvv?usp=sharing'   # 老師 2026-12-01 提供（貼上時中間有換行空格，已去掉）
+'''.replace('@@CK@@', M.ckpt.CARD).replace('@@GEMURL@@', GEM_URL)
 
 
 # ---------- 真實 Canva／Google 截圖（紅框＋數字疊在圖上，座標用原圖像素） ----------
@@ -611,7 +632,7 @@ HOOKS = r'''
 
   function topicLines(){return '類型：'+(state.cat||'')+'\n開頭句：'+(state.hook||'')+'\n來源網址：'+(state.src||'')+'\n核心訊息：'+(state.core||'');}
   function tplText(){
-    var t='我的台詞表\n影片標題：'+(state.vtitle||''),n=0;
+    var t='我的台詞表\n我的主題：\n'+topicLines()+'\n影片標題：'+(state.vtitle||'')+'\n\n台詞（關鍵字等一下在文件裡寫）：',n=0;
     slots().forEach(function(i){n++;var g=SEGI[state['g'+i]];t+='\n\n第 '+n+' 句（'+g[0]+g[3]+'）：'+(state['s'+i]||'')+'\n關鍵字：\n素材來源：';});
     return t;
   }
