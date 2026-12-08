@@ -113,12 +113,12 @@ STEP_BACK = '''
     </div>
     <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-sky-700 m-0">打開關鍵字文件</p>
-      <p class="text-lg text-slate-600 mt-1">找素材要用的關鍵字，寫在老師給你的那份文件裡。</p>
+      <p class="text-lg text-slate-600 mt-1">關鍵字寫在老師給你的那份文件裡，下一節找素材才會用到。</p>
       <ol class="mt-2 space-y-2 text-lg text-slate-700 list-decimal pl-6">
         <li>打開 <b>Google Classroom</b>，找到老師貼的作業，像下面這樣，<b>點它</b>。
           <div class="mt-2"><img src="assets/Classroom_作業貼文.png" alt="Classroom 的動態消息：老師張貼了一份新作業" class="w-full max-w-[640px] rounded-2xl border-2 border-slate-200 bg-slate-100"></div></li>
         <li>在作業裡，找到「<b>我的作業</b>」，點裡面<b>你自己的那份文件</b>。</li>
-        <li>文件裡每一句台詞下面的<b>「關鍵字」</b>，就是等一下找素材要搜尋的字。<b>還沒有貼台詞表</b>的，按上面的「複製完整台詞表」，到文件按 <b>Ctrl＋V</b> 貼上，再自己寫關鍵字。</li>
+        <li>文件裡每一句台詞下面的<b>「關鍵字」</b>，就是下一節找素材要搜尋的字。<b>還沒有貼台詞表</b>的，按上面的「複製完整台詞表」，到文件按 <b>Ctrl＋V</b> 貼上，再自己寫關鍵字。</li>
       </ol>
     </div>
     <div class="stepnav"></div>
@@ -283,7 +283,7 @@ STEP_TYPE = '''
   <section class="step hidden" data-step="4">
     <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
       <h2 class="cute text-3xl font-extrabold text-emerald-700 m-0">把台詞填進 Canva，一句一個片段</h2>
-      <p class="text-slate-600 mt-2 text-lg">先做好標題和字幕，再放素材。</p>
+      <p class="text-slate-600 mt-2 text-lg">先做好標題和字幕，一句一個片段。</p>
     </div>
     <div class="bg-white border-4 border-emerald-300 rounded-3xl p-5 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-emerald-700 m-0">看老師示範</p>
@@ -573,13 +573,13 @@ def renum(s, n):
     return re.sub(r'<section class="step( hidden)?"', '<section class="step' + (' hidden' if n > 1 else '') + '"', s, count=1)
 
 
-ORDER = [STEP_BACK, STEP_OPEN, STEP_TIME, STEP_LAYOUT, STEP_TYPE, STEP_FIND, STEP_PUT, STEP_SUBMIT]
-NAMES = ['拿回台詞表', '開專案認識面板', '影片剪輯與時間軸', '畫面版面', '填入台詞', '找素材', '放進素材', '檢查繳交']
+ORDER = [STEP_BACK, STEP_OPEN, STEP_TIME, STEP_LAYOUT, STEP_TYPE, STEP_SUBMIT]  # 2026-12-08 老師：光貼字幕就一節課，找素材／放進素材（STEP_FIND、STEP_PUT）移出本節
+NAMES = ['拿回台詞表', '開專案認識面板', '影片剪輯與時間軸', '畫面版面', '填入台詞', '檢查繳交']
 BODY = NL + ''.join(renum(s, i + 1) for i, s in enumerate(ORDER)) + NL
 
 _TEXTS = ['cat', 'hook', 'src', 'core', 'vtitle'] + ['%s%d' % (p, i) for p in 'sg' for i in range(1, M.MAXR + 1)]
 CHOICES = {
-    'chk': {'opts': ['標題從頭到尾都在最上面，字幕在下面', '每一句字幕的大小、位置都一樣', '每一句都有至少 1 個素材，大小和位置整齊', '素材沒有蓋住標題和字幕', '按預覽看過，標題、字幕和素材都看得清楚'], 'multi': True, 'block': True},
+    'chk': {'opts': ['標題從頭到尾都在最上面，字幕在下面', '每一句字幕的大小、位置都一樣', '每一句台詞都做成字幕，沒有少句', '按預覽看過，標題和字幕都看得清楚'], 'multi': True, 'block': True},
 }
 CFG = {
     'ws': 'g5-L11', 'lessonPath': 'g5/L11', 'title': 'Canva 做直式影片', 'stateKey': 'g5L11flow',
@@ -797,7 +797,7 @@ HOOKS = r'''
 '''.replace('@@MAXR@@', str(M.MAXR)).replace('@@DEFSEG@@', M.DEFAULT_SEGS)
 
 SPEC = {
-    'summary': '拿回台詞表；在 Canva 開專案、認識面板；認識影片剪輯與時間軸（片段、播放頭）；把台詞一句一個片段填成字幕；認識直式畫面版面；用關鍵字找素材（Canva 元素、Google 圖片）並放進每一句；自己檢查後繳交。',
+    'summary': '拿回台詞表；在 Canva 開專案、認識面板；認識影片剪輯與時間軸（片段、播放頭）；把台詞一句一個片段填成字幕；認識直式畫面版面；自己檢查後繳交（找素材、放進素材移到下一節）。',
     'questions': [
         {'qid': 'scriptAll', 'prompt': '我的完整台詞表（貼進文件的內容，每句下面有關鍵字）。', 'mode': 'checklist',
          'checks': [{'desc': '拿回的台詞表有影片標題和每一句台詞，沒有少句', 'pts': 13}]},
@@ -825,9 +825,9 @@ def sub1(pat, repl, s, flags=re.S):
 
 t = sub1(r'<title>.*?</title>', '<title>Canva 做直式影片｜L11 教學活動</title>', t)
 t = sub1(r'<h1 class="cute text-3xl md:text-5xl font-extrabold text-indigo-600">.*?</h1>',
-         '<h1 class="cute text-3xl md:text-5xl font-extrabold text-indigo-600">Canva 開專案、認識時間軸、放進台詞和素材</h1>', t)
+         '<h1 class="cute text-3xl md:text-5xl font-extrabold text-indigo-600">Canva 開專案、認識時間軸、放進台詞</h1>', t)
 t = sub1(r'<p class="text-sm text-slate-500 mt-2">L06 Docs[^<]*</p>',
-         '<p class="text-sm text-slate-500 mt-2">L11 Canva 時間軸・填入台詞・找素材放進去 · 教學活動流程</p>', t)
+         '<p class="text-sm text-slate-500 mt-2">L11 Canva 時間軸・填入台詞 · 教學活動流程</p>', t)
 i = t.index('  </header>\n') + len('  </header>\n')
 j = t.index('  <footer')
 t = t[:i] + strip_emoji(BODY) + '\n' + t[j:]
