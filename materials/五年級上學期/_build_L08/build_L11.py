@@ -91,10 +91,6 @@ STEP_BACK = '''
       <p id="scriptCount" class="text-lg font-bold text-slate-700 mt-4"></p>
       <p class="text-base text-slate-500 mt-1">拿回來的內容都可以直接改字，也能新增或刪掉一句。沒拿到就是空白表格，自己打上去也可以。</p>
     </div>
-    <div class="bg-white border-4 border-emerald-300 rounded-3xl p-5 mb-5 shadow-sm">
-      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-emerald-700 m-0">我確認了</p><span class="qtypeSlot" data-qid="back"></span></div>
-      <div id="backOpts" class="space-y-2 mt-3"></div>
-    </div>
     <div class="stepnav"></div>
   </section>
 '''.replace('@@CK@@', M.ckpt.CARD)
@@ -169,10 +165,6 @@ STEP_OPEN = '''
         <li><b>工具列</b>：左邊那一排，要加字、加圖就從這裡開始。</li>
       </ul>
     </div>
-    <div class="bg-white border-4 border-rose-300 rounded-3xl p-5 mb-5 shadow-sm">
-      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-rose-700 m-0">我做到了</p><span class="qtypeSlot" data-qid="open"></span></div>
-      <div id="openOpts" class="space-y-2 mt-3"></div>
-    </div>
     <div class="stepnav"></div>
   </section>
 '''.replace('@@PANEL@@', CANVA_PANEL)
@@ -181,7 +173,7 @@ STEP_OPEN = '''
 TL_SHOT1 = shot('L11_canva_面板.jpg', 1536, 674, [
     ('box', 86, 456, 1426, 26), ('num', 1, 1492, 440),
     ('box', 88, 492, 360, 34), ('num', 2, 470, 560),
-    ('box', 80, 450, 14, 188), ('num', 3, 118, 620)],
+    ('num', 3, 118, 620)],
     'Canva 時間軸：上面有秒數刻度，彩色長條是片段，左邊的黑線是播放頭', 900)
 TL_SHOT2 = shot('L11_canva_片段.jpg', 1536, 674, [
     ('box', 552, 70, 76, 32), ('num', 1, 590, 126),
@@ -190,21 +182,22 @@ TL_SHOT2 = shot('L11_canva_片段.jpg', 1536, 674, [
 
 
 def _tl_svg():
-    def blk(x, y, w, label, fill, stroke, tc):
+    def blk(x, y, w, label, fill, stroke, tc, fs=18):
         return ('<rect x="%d" y="%d" width="%d" height="44" rx="8" fill="%s" stroke="%s" stroke-width="3"/>'
-                '<text x="%d" y="%d" font-size="18" font-weight="700" text-anchor="middle" fill="%s">%s</text>'
-                % (x, y, w, fill, stroke, x + w / 2, y + 28, tc, label))
-    s = '<svg viewBox="0 0 640 290" class="w-full max-w-[640px] mx-auto" role="img" aria-label="標題從頭到尾；字幕一句接一句；圖片放在同一段時間，上下對齊">'
+                '<text x="%d" y="%d" font-size="%d" font-weight="700" text-anchor="middle" fill="%s">%s</text>'
+                % (x, y, w, fill, stroke, x + w / 2, y + 28, fs, tc, label))
+    s = '<svg viewBox="0 0 640 250" class="w-full max-w-[640px] mx-auto" role="img" aria-label="標題從頭到尾；字幕一句接一句；每句的圖片和字幕上下對齊，第二句有兩張圖">'
     s += '<line x1="40" y1="30" x2="610" y2="30" stroke="#64748B" stroke-width="3"/><polygon points="610,24 622,30 610,36" fill="#64748B"/>'
     s += '<text x="40" y="20" font-size="16" font-weight="700" fill="#475569">0 秒</text><text x="560" y="20" font-size="16" font-weight="700" fill="#475569">時間 →</text>'
-    s += blk(40, 44, 530, '影片標題（從頭到尾都在最上面）', '#FDE68A', '#D97706', '#78350F')
+    s += blk(40, 44, 530, '影片標題（從頭到尾）', '#FDE68A', '#D97706', '#78350F')
     for i, nm in enumerate(('第 1 句字幕', '第 2 句字幕', '第 3 句字幕')):
         s += blk(40 + i * 180, 104, 170, nm, '#BBF7D0', '#16A34A', '#166534')
-        s += blk(40 + i * 180, 162, 170, '圖片 %d' % (i + 1), '#BAE6FD', '#0284C7', '#075985')
-    s += '<text x="320" y="246" font-size="19" font-weight="800" text-anchor="middle" fill="#BE123C">上下對齊＝同一段時間，標題、字幕和圖片一起出現</text>'
-    s += '<text x="320" y="272" font-size="16" font-weight="700" text-anchor="middle" fill="#475569">標題一直都在；字幕一句接著一句，圖片放在那句字幕的正下方</text>'
+    s += blk(40, 162, 170, '圖片 1', '#BAE6FD', '#0284C7', '#075985')
+    s += blk(220, 162, 83, '圖片 2', '#BAE6FD', '#0284C7', '#075985', 15)
+    s += blk(307, 162, 83, '圖片 3', '#BAE6FD', '#0284C7', '#075985', 15)
+    s += blk(400, 162, 170, '圖片 4', '#BAE6FD', '#0284C7', '#075985')
+    s += '<text x="320" y="238" font-size="17" font-weight="800" text-anchor="middle" fill="#BE123C">上下對齊＝同一段時間一起出現；一句也可以放 2 張圖</text>'
     return s + '</svg>'
-
 
 
 STEP_TIME = '''
@@ -212,29 +205,29 @@ STEP_TIME = '''
   <section class="step hidden" data-step="3">
     <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
       <h2 class="cute text-3xl font-extrabold text-sky-700 m-0">認識影片剪輯和時間軸</h2>
-      <p class="text-slate-600 mt-2 text-lg"><b>剪輯</b>就是把一小段一小段的文字、圖片、影片，<b>照順序接起來</b>，再調整每一段出現多久。Canva 用<b>時間軸</b>把這件事畫出來。</p>
+      <p class="text-slate-600 mt-2 text-lg"><b>剪輯</b>就是把一小段一小段的文字、圖片、影片<b>照順序接起來</b>，再調整每一段出現多久。Canva 用<b>時間軸</b>把這件事畫出來。</p>
     </div>
     <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-sky-700 m-0">時間軸怎麼看</p>
       <div class="mt-3">@@T1@@</div>
       <ul class="mt-4 space-y-2 text-lg text-slate-700">
-        <li><b class="text-rose-700">①　時間刻度</b>：從左到右是影片的時間，0 秒在最左邊，越往右越晚。</li>
-        <li><b class="text-rose-700">②　片段</b>：一個彩色長條，就是一個東西（一句字幕、一張圖、一段影片）出現在畫面上的那段時間。<b>長條越長，出現越久。</b></li>
-        <li><b class="text-rose-700">③　播放頭</b>：那條黑色直線。它停在幾秒，上面的畫面就是那一秒的樣子。用滑鼠<b>左右拖</b>它，就能看影片的每一個地方。</li>
+        <li><b class="text-rose-700">①　時間刻度</b>：從左到右是影片的時間，越往右越晚。</li>
+        <li><b class="text-rose-700">②　片段</b>：一個彩色長條，就是一個東西出現的那段時間。<b>越長，出現越久。</b></li>
+        <li><b class="text-rose-700">③　播放頭</b>：黑色直線，停在幾秒就顯示那一秒的畫面。可以左右拖。</li>
       </ul>
     </div>
     <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-sky-700 m-0">剪輯就是調整片段</p>
       <div class="mt-3">@@T2@@</div>
       <ul class="mt-4 space-y-2 text-lg text-slate-700">
-        <li><b class="text-rose-700">①　長度</b>：點一下片段，上面會顯示它有幾秒，例如 <b>5.0 秒</b>。</li>
-        <li><b class="text-rose-700">②　拖邊緣</b>：把滑鼠移到片段的<b>左邊或右邊邊緣</b>，按住往左右拖，片段就變短或變長。按住片段<b>中間</b>左右拖，就是改它出現的時間。</li>
+        <li><b class="text-rose-700">①　長度</b>：點一下片段，上面顯示它有幾秒，例如 <b>5.0 秒</b>。</li>
+        <li><b class="text-rose-700">②　拖邊緣</b>：拖片段的<b>左右邊緣</b>，變短或變長；拖<b>中間</b>，改它出現的時間。</li>
       </ul>
     </div>
     <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-sky-700 m-0">你的影片會長這樣</p>
       <div class="mt-3">@@TLSVG@@</div>
-      <p class="text-lg text-slate-700 mt-3">你的每一句台詞是<b>一個字幕片段</b>，一句接著一句。每一句要配的<b>圖片或短影片</b>，放在<b>那一句字幕的同一段時間</b>，播到這一句，字幕和畫面就一起出現。</p>
+      <p class="text-lg text-slate-700 mt-3">每一句字幕是<b>一個片段</b>，圖片放在<b>同一段時間</b>，就會一起出現。</p>
     </div>
     <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 mb-5">
       <p class="cute text-lg font-extrabold text-sky-800 m-0">名詞小卡</p>
@@ -242,12 +235,8 @@ STEP_TIME = '''
         <li><b>剪輯</b>：把很多段接起來，再調整順序和長短。</li>
         <li><b>時間軸</b>：用橫線表示影片時間的那一條。</li>
         <li><b>片段</b>：時間軸上的一個彩色長條。</li>
-        <li><b>播放頭</b>：時間軸上的黑色直線，代表現在看的這一刻。</li>
+        <li><b>播放頭</b>：時間軸上的黑色直線。</li>
       </ul>
-    </div>
-    <div class="bg-white border-4 border-sky-300 rounded-3xl p-5 mb-5 shadow-sm">
-      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-sky-700 m-0">我做到了</p><span class="qtypeSlot" data-qid="time"></span></div>
-      <div id="timeOpts" class="space-y-2 mt-3"></div>
     </div>
     <div class="stepnav"></div>
   </section>
@@ -259,28 +248,21 @@ STEP_TYPE = '''
   <section class="step hidden" data-step="4">
     <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
       <h2 class="cute text-3xl font-extrabold text-emerald-700 m-0">把台詞填進 Canva，一句一個片段</h2>
-      <p class="text-slate-600 mt-2 text-lg">先做好字幕，再放素材。<b>一句台詞是一個字幕片段</b>，每一句字幕的<b>大小、位置都一樣</b>。</p>
+      <p class="text-slate-600 mt-2 text-lg">先做好標題和字幕，再放素材。</p>
     </div>
     <div class="bg-white border-4 border-emerald-300 rounded-3xl p-5 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-emerald-700 m-0">看老師示範</p>
       <video class="w-full max-w-[560px] mx-auto rounded-2xl bg-slate-900 mt-3" src="assets/L11_放進台詞.mp4" poster="assets/L11_放進台詞_封面.jpg" controls playsinline preload="none"></video>
     </div>
     <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-emerald-700 m-0">照著做</p>
+      <p class="cute text-xl font-extrabold text-emerald-700 m-0">重點步驟</p>
       <ol class="mt-2 space-y-2 text-lg text-slate-700 list-decimal pl-6">
-        <li>左邊按「<b>文字</b>」→「<b>新增文字方塊</b>」，先打上<b>影片標題</b>，放在畫面<b>最上面</b>。</li>
-        <li>再新增一個文字方塊，做<b>一個</b>字幕方塊。</li>
-        <li>回到你的台詞表（這張學習單的第 1 步，或你的文件），<b>只複製一句台詞</b>，貼進字幕方塊。</li>
-        <li>調好字的大小，放在畫面<b>下方</b>。</li>
-        <li>字幕方塊做好以後，<b>不要再「新增文字方塊」</b>：點選它，按 <b>Ctrl＋C</b> 複製，把時間軸的<b>播放頭</b>移到這句字幕的<b>後面</b>，按 <b>Ctrl＋V</b> 貼上，再把裡面的字換成下一句。這樣每一句字幕的位置和大小都一樣。</li>
-        <li>一句台詞一個字幕片段，一句接著一句，做到最後一句。</li>
-        <li>最後回到<b>標題</b>：在時間軸點選標題的片段，把它的<b>右邊邊緣</b>往右拖到最後，讓標題<b>從頭到尾都在最上面</b>。</li>
-        <li>按「<b>預覽</b>」看一遍，字幕都看得清楚才算好。</li>
+        <li>「<b>文字</b>」→「<b>新增文字方塊</b>」，打<b>影片標題</b>，放<b>最上面</b>。</li>
+        <li>再做一個<b>字幕方塊</b>，貼上<b>一句</b>台詞，放<b>下方</b>。</li>
+        <li>點選字幕方塊 <b>Ctrl＋C</b>，播放頭移到這句後面，<b>Ctrl＋V</b>，換成下一句。</li>
+        <li>做完每一句。最後把<b>標題片段的右邊</b>拖到最後，讓標題一直都在。</li>
+        <li>按「<b>預覽</b>」看一遍。</li>
       </ol>
-    </div>
-    <div class="bg-white border-4 border-emerald-300 rounded-3xl p-5 mb-5 shadow-sm">
-      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-emerald-700 m-0">我做到了</p><span class="qtypeSlot" data-qid="type"></span></div>
-      <div id="typeOpts" class="space-y-2 mt-3"></div>
     </div>
     <div class="stepnav"></div>
   </section>
@@ -301,21 +283,21 @@ def _layout_svg():
             + good + bad
             + '<g font-size="17" font-weight="700" text-anchor="middle"><text x="194" y="240" fill="#047857">每個畫面位置、大小都一樣</text><text x="574" y="240" fill="#BE123C">圖片忽大忽小，看起來很亂</text></g></svg>')
 
-LAYOUT_SHOT = shot('L11_canva_版面.jpg', 450, 340, [
-    ('zone', 138, 13, 173, 57, '#D97706', '標題區'),
-    ('zone', 138, 71, 173, 194, '#0284C7', '圖片區'),
-    ('zone', 138, 265, 173, 57, '#059669', '字幕區')],
-    '老師的示範畫面：最上面是標題區，中間是圖片區，下面是字幕區', 450)
+LAYOUT_SHOT = shot('L11_layout_demo.jpg', 406, 578, [
+    ('zone', 3, 2, 400, 62, '#D97706', '標題區'),
+    ('zone', 3, 66, 400, 436, '#0284C7', '圖片區'),
+    ('zone', 3, 506, 400, 68, '#059669', '字幕區')],
+    '老師示範影片的畫面：最上面是標題區，中間是圖片區，下面是字幕區', 340)
 
 STEP_LAYOUT = '''
   <!-- ===== 步驟 4：畫面版面（在填入台詞之前，先知道每樣東西放哪裡） ===== -->
   <section class="step hidden" data-step="4">
     <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
       <h2 class="cute text-3xl font-extrabold text-violet-700 m-0">畫面怎麼排：標題、圖片、字幕</h2>
-      <p class="text-slate-600 mt-2 text-lg">我們<b>統一做直式影片</b>（9：16，像手機拿直看）。先看老師做好的畫面，知道每一樣東西要放哪裡，再開始做。</p>
+      <p class="text-slate-600 mt-2 text-lg">我們<b>統一做直式影片</b>（9：16，像手機拿直看）。先看老師示範影片的畫面，知道每一樣東西要放哪裡，再開始做。</p>
     </div>
     <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-violet-700 m-0">老師的示範畫面</p>
+      <p class="cute text-xl font-extrabold text-violet-700 m-0">示範影片的畫面</p>
       <div class="mt-3">@@LS@@</div>
       <ul class="mt-4 space-y-3 text-lg text-slate-700">
         <li><b class="text-amber-800">上方：標題區</b>。你的影片標題，<b>從頭到尾都在最上面</b>，每一句都看得到。</li>
@@ -332,10 +314,6 @@ STEP_LAYOUT = '''
         <li><b>圖片</b>每一張都放在中間的圖片區，大小一樣。</li>
         <li>圖片不要蓋住標題和字幕。</li>
       </ul>
-    </div>
-    <div class="bg-white border-4 border-violet-300 rounded-3xl p-5 mb-5 shadow-sm">
-      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-violet-700 m-0">我做到了</p><span class="qtypeSlot" data-qid="ratio"></span></div>
-      <div id="ratioOpts" class="space-y-2 mt-3"></div>
     </div>
     <div class="stepnav"></div>
   </section>
@@ -354,40 +332,49 @@ GOOGLE_SHOT = shot('L11_google_大小.jpg', 1536, 730, [
     'Google 圖片：按工具，再按大小，選大型', 900)
 
 
-def _ratio_find_svg():
-    # 左：橫向的圖，寬度剛好放滿圖片區；右：太小的圖放大後一格一格（模糊）
-    s = '<svg viewBox="0 0 700 250" class="w-full max-w-[700px] mx-auto" role="img" aria-label="橫向的圖放進圖片區剛好；小圖放大會變模糊">'
-    s += '<rect x="30" y="10" width="130" height="230" fill="#FFF8EC" stroke="#94A3B8" stroke-width="3"/>'
-    s += '<rect x="36" y="16" width="118" height="22" fill="#FDE68A"/><text x="95" y="32" font-size="13" text-anchor="middle" fill="#78350F" font-weight="700">標題</text>'
-    s += '<rect x="36" y="44" width="118" height="136" fill="none" stroke="#0284C7" stroke-width="2" stroke-dasharray="5 4"/>'
-    s += '<rect x="36" y="76" width="118" height="72" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/><text x="95" y="118" font-size="14" text-anchor="middle" fill="#075985" font-weight="700">橫向的圖</text>'
-    s += '<rect x="36" y="196" width="118" height="30" fill="#BBF7D0"/><text x="95" y="216" font-size="13" text-anchor="middle" fill="#166534" font-weight="700">字幕</text>'
-    s += '<text x="95" y="244" font-size="14" text-anchor="middle" fill="#047857" font-weight="700">寬度剛好放滿</text>'
-    # 像素圖
+def _px_svg():
+    s = '<svg viewBox="0 0 760 270" class="w-full max-w-[760px] mx-auto" role="img" aria-label="圖片是由很多像素小方格排成；尺寸寫成寬乘高 px，HD 1080 就是 1920 乘 1080 px；格子越多放大越清楚">'
     heart = ['01100110', '11111111', '11111111', '11111111', '01111110', '00111100', '00011000']
-    s += '<g transform="translate(260,40)">'
+    s += '<g transform="translate(30,40)">'
     for r, row in enumerate(heart):
         for c, v in enumerate(row):
             if v == '1':
-                s += '<rect x="%d" y="%d" width="20" height="20" fill="#E11D48"/>' % (c * 20, r * 20)
-    s += '</g><text x="340" y="215" font-size="15" text-anchor="middle" fill="#BE123C" font-weight="700">小圖放大：一格一格，模糊</text>'
-    s += '<g transform="translate(480,40)"><path d="M80 140 C-10 70 30 0 80 40 C130 0 170 70 80 140 Z" fill="#E11D48"/></g>'
-    s += '<text x="560" y="215" font-size="15" text-anchor="middle" fill="#047857" font-weight="700">大圖放大：還是很清楚</text>'
+                s += '<rect x="%d" y="%d" width="22" height="22" fill="#E11D48" stroke="#FFF8EC" stroke-width="1"/>' % (c * 22, r * 22)
+    s += '</g>'
+    s += '<text x="118" y="22" font-size="16" font-weight="800" text-anchor="middle" fill="#334155">① 圖片是很多小方格</text>'
+    s += '<text x="118" y="226" font-size="15" font-weight="700" text-anchor="middle" fill="#BE123C">每一個小方格叫一個</text>'
+    s += '<text x="118" y="248" font-size="15" font-weight="700" text-anchor="middle" fill="#BE123C">像素（px）</text>'
+    s += '<rect x="285" y="70" width="200" height="112" fill="#BAE6FD" stroke="#0284C7" stroke-width="3"/>'
+    s += '<text x="385" y="132" font-size="22" font-weight="800" text-anchor="middle" fill="#075985">1920 × 1080</text>'
+    s += '<line x1="285" y1="56" x2="485" y2="56" stroke="#475569" stroke-width="2"/><text x="385" y="46" font-size="15" font-weight="700" text-anchor="middle" fill="#334155">寬：1920 個像素</text>'
+    s += '<line x1="271" y1="70" x2="271" y2="182" stroke="#475569" stroke-width="2"/><text x="262" y="126" font-size="15" font-weight="700" text-anchor="end" fill="#334155">高</text><text x="262" y="146" font-size="15" font-weight="700" text-anchor="end" fill="#334155">1080</text>'
+    s += '<text x="385" y="22" font-size="16" font-weight="800" text-anchor="middle" fill="#334155">② 尺寸＝寬 × 高 px</text>'
+    s += '<text x="385" y="226" font-size="15" font-weight="700" text-anchor="middle" fill="#075985">HD 1080 就是</text><text x="385" y="248" font-size="15" font-weight="700" text-anchor="middle" fill="#075985">1920 × 1080 px</text>'
+    s += '<text x="640" y="22" font-size="16" font-weight="800" text-anchor="middle" fill="#334155">③ 放大看清不清楚</text>'
+    s += '<g transform="translate(545,60)">'
+    for r, row in enumerate(heart):
+        for c, v in enumerate(row):
+            if v == '1':
+                s += '<rect x="%d" y="%d" width="11" height="11" fill="#E11D48"/>' % (c * 11, r * 11)
+    s += '</g><text x="590" y="168" font-size="15" font-weight="700" text-anchor="middle" fill="#BE123C">格子少</text><text x="590" y="188" font-size="15" font-weight="700" text-anchor="middle" fill="#BE123C">放大變糊</text>'
+    s += '<g transform="translate(655,52)"><path d="M45 85 C-8 40 12 -2 45 25 C78 -2 98 40 45 85 Z" fill="#E11D48"/></g>'
+    s += '<text x="700" y="168" font-size="15" font-weight="700" text-anchor="middle" fill="#047857">格子多</text><text x="700" y="188" font-size="15" font-weight="700" text-anchor="middle" fill="#047857">還是清楚</text>'
+    s += '<text x="640" y="226" font-size="15" font-weight="700" text-anchor="middle" fill="#334155">所以找圖要挑</text><text x="640" y="248" font-size="15" font-weight="800" text-anchor="middle" fill="#334155">像素多（尺寸大）的</text>'
     return s + '</svg>'
 
 
-FIND_SITES = '''<div class="grid sm:grid-cols-2 gap-4">
+FIND_SITES = '''<div class="space-y-3">
         <a href="https://www.flaticon.com/" target="_blank" rel="noopener" class="block bg-amber-50 hover:bg-amber-100 border-4 border-amber-300 rounded-2xl p-3 no-underline">
           <img src="assets/L11_site_flaticon.jpg" alt="Flaticon 網站首頁" style="width:100%;display:block;border:2px solid #94A3B8;border-radius:10px">
-          <p class="cute text-xl font-extrabold text-amber-800 m-0 mt-2">Flaticon</p>
-          <p class="text-lg text-slate-700 mt-1">各種<b>小圖示、貼紙風</b>的圖案。搜尋用<b>英文關鍵字</b>比較找得到。</p>
-          <p class="text-base font-bold text-amber-800 mt-2">點這張圖，開新視窗 →</p>
+          <p class="cute text-lg font-extrabold text-amber-800 m-0 mt-2">Flaticon</p>
+          <p class="text-base text-slate-700 mt-1">各種<b>小圖示、貼紙風</b>圖案，用<b>英文</b>搜尋。</p>
+          <p class="text-base font-bold text-amber-800 mt-1">點這張圖，開新視窗 →</p>
         </a>
         <a href="https://www.irasutoya.com/" target="_blank" rel="noopener" class="block bg-rose-50 hover:bg-rose-100 border-4 border-rose-300 rounded-2xl p-3 no-underline">
           <img src="assets/L11_site_irasutoya.jpg" alt="いらすとや 網站首頁" style="width:100%;display:block;border:2px solid #94A3B8;border-radius:10px">
-          <p class="cute text-xl font-extrabold text-rose-800 m-0 mt-2">いらすとや（Irasutoya）</p>
-          <p class="text-lg text-slate-700 mt-1">日本的<b>可愛插畫</b>，人物、動物、生活用品都有。左邊「Search in English」可以用<b>英文</b>搜尋。</p>
-          <p class="text-base font-bold text-rose-800 mt-2">點這張圖，開新視窗 →</p>
+          <p class="cute text-lg font-extrabold text-rose-800 m-0 mt-2">いらすとや</p>
+          <p class="text-base text-slate-700 mt-1">日本<b>可愛插畫</b>，左邊可以用<b>英文</b>搜尋。</p>
+          <p class="text-base font-bold text-rose-800 mt-1">點這張圖，開新視窗 →</p>
         </a>
       </div>'''
 
@@ -396,123 +383,154 @@ STEP_FIND = '''
   <section class="step hidden" data-step="6">
     <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
       <h2 class="cute text-3xl font-extrabold text-sky-700 m-0">照關鍵字，找每一句的素材</h2>
-      <p class="text-slate-600 mt-2 text-lg">打開你的台詞表文件，看每一句下面的<b>關鍵字</b>，拿去搜尋。<b>每一句至少找 1 個素材</b>（圖片或短影片），一句最多放 2 個。下面有三個地方可以找，挑你好找的。</p>
+      <p class="text-slate-600 mt-2 text-lg">打開你的台詞表文件，看每一句下面的<b>關鍵字</b>，拿去搜尋。<b>每一句至少找 1 個素材</b>（圖片或短影片），一句最多放 2 個。</p>
     </div>
     <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-sky-700 m-0">先看：要找什麼樣的圖</p>
-      <div class="mt-3">@@RS@@</div>
+      <div class="mt-3">@@PX@@</div>
       <ul class="mt-4 space-y-2 text-lg text-slate-700 list-disc pl-6">
-        <li>圖片要放在畫面中間，所以盡量找<b>橫向</b>的圖（橫著比較寬），放進去寬度剛好。</li>
-        <li><b>圖的尺寸越大，畫質越好</b>：小圖放大會一格一格、變模糊；大圖放大還是很清楚。所以找圖時要挑<b>大張</b>的。</li>
+        <li><b>畫質</b>就是圖清不清楚。圖片由很多<b>像素</b>排成，尺寸寫成<b>寬 × 高 px</b>，例如 <b>1920 × 1080 px</b>。</li>
+        <li>像素<b>越多</b>，<b>長和寬越大</b>，放大後越清楚；像素太少，放大就會<b>一格一格、變模糊</b>。</li>
+        <li>我們常說的 <b>HD 1080</b>，就是 <b>1920 × 1080 px</b>。</li>
+        <li>圖片要放在畫面中間，盡量找<b>橫向</b>的圖（橫著比較寬），放進去寬度剛好。</li>
       </ul>
     </div>
-    <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-sky-700 m-0">辦法 1　Canva 元素（先從這裡找）</p>
-      <div class="mt-3">@@FS@@</div>
-      <ol class="mt-4 space-y-2 text-lg text-slate-700 list-decimal pl-6">
-        <li>打開 Canva，進到你自己的影片專案。</li>
-        <li>左邊工具列按「<b>元素</b>」（①），在搜尋框（②）打上<b>關鍵字</b>，按 Enter。</li>
-        <li>搜尋框下面可以切換<b>所有、圖像、影片、照片</b>（③），挑一個和台詞有關、看得清楚的。</li>
-        <li>有<b>皇冠</b>標誌的素材要付費，<b>不要用</b>，再找別的。</li>
-        <li>找不到就<b>換一個關鍵字</b>，或把中文換成英文再搜。</li>
-      </ol>
-    </div>
-    <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-sky-700 m-0">辦法 2　Google 圖片</p>
-      <div class="mt-3">@@GS@@</div>
-      <ol class="mt-4 space-y-2 text-lg text-slate-700 list-decimal pl-6">
-        <li>到 Google 搜尋，打上關鍵字，上面按「<b>圖片</b>」。</li>
-        <li>按「<b>工具</b>」（①）→「<b>大小</b>」（②）→ 選「<b>大型</b>」（③），這樣找到的圖都是大張的，放大不會糊。</li>
-        <li>點開一張圖看大圖，挑<b>橫向</b>的、清楚的。</li>
-        <li>在大圖上按<b>右鍵</b> →「<b>另存圖片</b>」，存到「<b>下載</b>」資料夾。</li>
-      </ol>
-    </div>
-    <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-sky-700 m-0">辦法 3　素材網站</p>
-      <p class="text-lg text-slate-700 mt-1 mb-3">按下面的卡片會<b>開新視窗</b>。找到喜歡的圖，一樣按右鍵「另存圖片」。存圖前先看一下網站上的使用說明。</p>
-      @@SITES@@
+    <p class="cute text-xl font-extrabold text-sky-700 mb-2">三個辦法，挑你好找的</p>
+    <div class="grid md:grid-cols-3 gap-4 mb-5 items-start">
+      <div class="bg-white border-4 border-sky-300 rounded-3xl p-4 shadow-sm">
+        <p class="cute text-xl font-extrabold text-sky-700 m-0">辦法 1　Canva 元素</p>
+        <p class="text-base text-slate-600 m-0">先從這裡找</p>
+        <div class="mt-3">@@FS@@</div>
+        <ol class="mt-3 space-y-2 text-lg text-slate-700 list-decimal pl-6">
+          <li>左邊按「<b>元素</b>」（①），搜尋框（②）打<b>關鍵字</b>。</li>
+          <li>切換<b>圖像、影片、照片</b>（③），挑清楚的。</li>
+          <li>有<b>皇冠</b>的要付費，<b>不要用</b>。</li>
+          <li>找不到就<b>換關鍵字</b>或改英文。</li>
+        </ol>
+      </div>
+      <div class="bg-white border-4 border-sky-300 rounded-3xl p-4 shadow-sm">
+        <p class="cute text-xl font-extrabold text-sky-700 m-0">辦法 2　Google 圖片</p>
+        <p class="text-base text-slate-600 m-0">要自己存圖</p>
+        <div class="mt-3">@@GS@@</div>
+        <ol class="mt-3 space-y-2 text-lg text-slate-700 list-decimal pl-6">
+          <li>搜尋關鍵字，按上面的「<b>圖片</b>」。</li>
+          <li>「<b>工具</b>」（①）→「<b>大小</b>」（②）→「<b>大型</b>」（③），圖才夠大。</li>
+          <li>點開大圖，挑<b>橫向</b>、清楚的。</li>
+          <li>下一步放進 Canva 時，在圖上按<b>右鍵</b> →「<b>複製圖片</b>」。</li>
+        </ol>
+      </div>
+      <div class="bg-white border-4 border-sky-300 rounded-3xl p-4 shadow-sm">
+        <p class="cute text-xl font-extrabold text-sky-700 m-0">辦法 3　素材網站</p>
+        <p class="text-base text-slate-600 m-0 mb-3">點圖開新視窗</p>
+        @@SITES@@
+        <p class="text-base text-slate-600 mt-3 mb-0">找到喜歡的圖，也是按右鍵「複製圖片」。存圖前先看網站上的使用說明。</p>
+      </div>
     </div>
     <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 mb-5">
       <p class="cute text-lg font-extrabold text-sky-800 m-0">名詞小卡</p>
       <ul class="mt-1 space-y-1 text-lg text-slate-700">
         <li><b>素材</b>：放進影片的圖片、插圖、短影片。</li>
+        <li><b>像素（px）</b>：圖片裡一個個小方格。</li>
+        <li><b>畫質</b>：圖清不清楚，像素越多越清楚。</li>
         <li><b>橫向</b>：圖橫著比較寬。</li>
-        <li><b>畫質</b>：圖清不清楚。圖的尺寸越大，放大後畫質越好。</li>
       </ul>
     </div>
     <div class="bg-amber-50 border-4 border-amber-300 rounded-3xl p-5 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-amber-800 m-0">找素材前先看一下</p>
       <ul class="mt-2 space-y-1 text-lg text-slate-700 list-disc pl-6">
         <li>選<b>清楚、看得懂</b>的，要跟那一句台詞有關。</li>
-        <li>整支影片盡量用<b>同一種風格</b>（都用照片，或都用插畫），看起來比較整齊。</li>
+        <li>整支影片盡量用<b>同一種風格</b>（都用照片，或都用插畫）。</li>
         <li>不要用有<b>同學、老師</b>臉孔的照片，也不要用看得出品牌、商標的圖。</li>
         <li>找不到想要的，就選一張<b>和你的主題相關</b>的素材，不用每句都完美。</li>
       </ul>
     </div>
     <div class="stepnav"></div>
   </section>
-'''.replace('@@RS@@', _ratio_find_svg()).replace('@@FS@@', FIND_SHOT).replace('@@GS@@', GOOGLE_SHOT).replace('@@SITES@@', FIND_SITES)
+'''.replace('@@PX@@', _px_svg()).replace('@@FS@@', FIND_SHOT).replace('@@GS@@', GOOGLE_SHOT).replace('@@SITES@@', FIND_SITES)
 
 # ---------- 步驟 7：放進素材 ----------
-UPLOAD_SHOT = shot('L11_canva_上傳.jpg', 440, 354, [
-    ('box', 8, 296, 56, 70), ('num', 1, 86, 318),
-    ('box', 88, 81, 284, 42), ('num', 2, 404, 102)],
-    'Canva 左邊按上傳，再按上傳檔案', 440)
 SHAPE_SHOT = shot('L11_canva_形狀.jpg', 1536, 730, [
     ('box', 14, 148, 44, 58), ('num', 1, 84, 164),
     ('box', 96, 308, 86, 98), ('num', 2, 200, 330)],
     'Canva 左邊按元素，再按形狀', 900)
+LOCK_SHOT = shot('L11_u2.jpg', 313, 285, [
+    ('box', 86, 42, 36, 38), ('num', 1, 146, 30)],
+    '點選形狀，上面按鎖頭，鎖定位置和外觀', 313)
+SHAPETL_SHOT = shot('L11_u5.jpg', 1757, 775, [
+    ('box', 39, 625, 433, 36), ('num', 1, 28, 612),
+    ('num', 2, 500, 555)],
+    '形狀在時間軸是一個片段，右邊拉到最後；播放頭停在那一刻', 900)
+GRESULT_SHOT = shot('L11_u3.jpg', 1876, 867, [
+    ('box', 26, 275, 296, 170), ('num', 1, 340, 300)],
+    'Google 圖片搜尋結果，點一張橫向的大圖', 900)
+GMENU_SHOT = shot('L11_u4.jpg', 1866, 757, [
+    ('box', 1470, 626, 76, 26), ('num', 2, 1574, 639)],
+    '在圖上按右鍵，選複製圖片', 900)
+PASTE_SHOT = shot('L11_u6.jpg', 1748, 802, [
+    ('box', 811, 154, 194, 166), ('num', 1, 1030, 237),
+    ('box', 464, 578, 148, 35), ('num', 2, 640, 596)],
+    '回到 Canva 按 Ctrl＋V，圖會貼在播放頭那一刻，時間軸多一個片段', 900)
 
 STEP_PUT = '''
   <!-- ===== 步驟 7：用形狀定位，把素材放進 Canva ===== -->
   <section class="step hidden" data-step="7">
     <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
       <h2 class="cute text-3xl font-extrabold text-violet-700 m-0">用形狀定位，把素材放進 Canva</h2>
-      <p class="text-slate-600 mt-2 text-lg">先做一個<b>形狀</b>當「圖片區」的記號，每一張圖都調成<b>和形狀一樣大</b>，這樣每一句的圖大小、位置就會一樣。<b>每一句至少 1 個素材，最多 2 個。</b></p>
-    </div>
-    <div class="bg-white border-4 border-violet-300 rounded-3xl p-5 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-violet-700 m-0">看老師示範：用形狀定位</p>
-      <video class="w-full max-w-[560px] mx-auto rounded-2xl bg-slate-900 mt-3" src="assets/L11_形狀定位.mp4" poster="assets/L11_形狀定位_封面.jpg" controls playsinline preload="none"></video>
+      <p class="text-slate-600 mt-2 text-lg">先做一個<b>形狀</b>當「圖片區」的記號，並<b>鎖定</b>它；每一張圖都調成<b>和形狀一樣大</b>，每一句的圖大小、位置就會一樣。<b>每一句至少 1 個素材，最多 2 個。</b></p>
     </div>
     <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-violet-700 m-0">第一步　做定位用的形狀（只做一次）</p>
       <div class="mt-3">@@SH@@</div>
       <ol class="mt-4 space-y-2 text-lg text-slate-700 list-decimal pl-6">
         <li>左邊按「<b>元素</b>」（①）→「<b>形狀</b>」（②），點一個<b>方形</b>放進畫面。</li>
-        <li>把方形調成<b>圖片區</b>的大小：<b>寬度和畫面一樣寬</b>，放在<b>標題下面、字幕上面</b>。拖<b>四個角</b>調大小，拖<b>中間</b>移動。</li>
-        <li>把形狀改成<b>淺灰色</b>，圖片放上去以後才看得清楚。</li>
-        <li>看<b>時間軸</b>：形狀是一個片段，把它的<b>右邊邊緣</b>拖到最後，讓它和標題一樣長。<b>標題也要一直到最後</b>，整支影片都在最上面。</li>
+        <li>調成<b>圖片區</b>：寬度和畫面一樣寬，放在<b>標題下面、字幕上面</b>。顏色改<b>淺灰</b>。</li>
+      </ol>
+      <div class="mt-4">@@LK@@</div>
+      <ol class="mt-4 space-y-2 text-lg text-slate-700 list-decimal pl-6" start="3">
+        <li>點選形狀，按上面的<b>鎖頭</b>（①）「<b>鎖定位置和外觀</b>」。鎖定後，不會不小心把它<b>拖歪、拖走</b>。</li>
+      </ol>
+      <div class="mt-4">@@ST@@</div>
+      <ol class="mt-4 space-y-2 text-lg text-slate-700 list-decimal pl-6" start="4">
+        <li>看<b>時間軸</b>：形狀是一個片段（①），把它的<b>右邊邊緣</b>拖到最後，讓它和標題一樣長。</li>
+        <li>把<b>播放頭</b>（②）拖到你要放圖的<b>那一句字幕</b>上。</li>
       </ol>
     </div>
     <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-violet-700 m-0">第二步　一句一句放圖</p>
-      <ol class="mt-2 space-y-2 text-lg text-slate-700 list-decimal pl-6">
-        <li>先把時間軸的<b>播放頭</b>拖到<b>那一句字幕</b>上，畫面就會出現那一句。</li>
-        <li><b>Canva 元素</b>找到的：直接<b>點一下</b>素材，它就會放進畫面。</li>
-        <li><b>Google 圖片、素材網站</b>存下來的：左邊按「<b>上傳</b>」（下圖①）→「<b>上傳檔案</b>」（②），選剛剛存的圖；再<b>點一下</b>上傳好的圖，放進畫面。</li>
-        <li>拖圖的<b>四個角</b>調整大小（不會變形），讓圖的<b>寬度和形狀一樣寬</b>，再把圖移到<b>形狀的位置</b>。</li>
-        <li>圖太高、超出形狀的部分，<b>連點兩下</b>圖，把多的裁掉。</li>
-        <li>看<b>時間軸</b>：新放進來的素材會多出一個片段。要和那句字幕<b>上下對齊</b>；沒對齊，就拖素材片段的<b>左右邊緣</b>，讓它和字幕一樣長。</li>
-        <li>一句放 2 個素材時，兩個<b>不要重疊</b>，各放一邊。</li>
-        <li>每放完一句，按<b>預覽</b>看一下，標題、字幕和素材都看得到才換下一句。</li>
+      <p class="cute text-xl font-extrabold text-violet-700 m-0">第二步　複製圖片，貼進 Canva</p>
+      <div class="mt-3">@@GR@@</div>
+      <ol class="mt-4 space-y-2 text-lg text-slate-700 list-decimal pl-6">
+        <li>在 Google 圖片（或素材網站）點開一張<b>橫向</b>的大圖（①）。</li>
       </ol>
-      <div class="mt-4">@@US@@</div>
+      <div class="mt-4">@@GM@@</div>
+      <ol class="mt-4 space-y-2 text-lg text-slate-700 list-decimal pl-6" start="2">
+        <li>在圖上按<b>右鍵</b>，選「<b>複製圖片</b>」（②）。</li>
+      </ol>
+      <div class="mt-4">@@PS@@</div>
+      <ol class="mt-4 space-y-2 text-lg text-slate-700 list-decimal pl-6" start="3">
+        <li>回到 Canva，按 <b>Ctrl＋V</b> 貼上，圖會出現在畫面（①），時間軸多一個片段（②）。<b>Canva 元素</b>找到的圖，直接<b>點一下</b>就會放進來。</li>
+      </ol>
+    </div>
+    <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-violet-700 m-0">第三步　調整，再預覽</p>
+      <ol class="mt-2 space-y-2 text-lg text-slate-700 list-decimal pl-6">
+        <li>拖圖的<b>四個角</b>調整大小（不會變形），讓圖的<b>寬度和形狀一樣寬</b>，移到<b>形狀的位置</b>。</li>
+        <li>圖太高、超出形狀的部分，<b>連點兩下</b>圖，把多的裁掉。</li>
+        <li>時間軸上的圖片片段，要和那句字幕<b>上下對齊</b>；沒對齊，就拖<b>左右邊緣</b>，讓它和字幕一樣長。</li>
+        <li>一句放 2 個素材時，兩個<b>不要重疊</b>，各放一邊。</li>
+        <li>按<b>預覽</b>，標題、字幕和素材都看得到，再換下一句。</li>
+      </ol>
     </div>
     <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 mb-5">
       <p class="cute text-lg font-extrabold text-sky-800 m-0">名詞小卡</p>
       <ul class="mt-1 space-y-1 text-lg text-slate-700">
-        <li><b>形狀</b>：Canva 裡的方形、圓形等圖案，這裡用來當「圖片放哪裡」的記號。</li>
-        <li><b>上傳</b>：把電腦裡存好的圖，送進 Canva 來用。</li>
+        <li><b>形狀</b>：Canva 裡的方形、圓形等圖案，這裡當「圖片放哪裡」的記號。</li>
+        <li><b>鎖定</b>：把東西固定住，不會被拖動。</li>
         <li><b>裁切</b>：把圖多出來的部分剪掉。</li>
       </ul>
     </div>
-    <div class="bg-white border-4 border-violet-300 rounded-3xl p-5 mb-5 shadow-sm">
-      <div class="flex items-center gap-2 flex-wrap"><p class="cute text-xl font-extrabold text-violet-700 m-0">我做到了</p><span class="qtypeSlot" data-qid="put"></span></div>
-      <div id="putOpts" class="space-y-2 mt-3"></div>
-    </div>
     <div class="stepnav"></div>
   </section>
-'''.replace('@@SH@@', SHAPE_SHOT).replace('@@US@@', UPLOAD_SHOT)
+'''.replace('@@SH@@', SHAPE_SHOT).replace('@@LK@@', LOCK_SHOT).replace('@@ST@@', SHAPETL_SHOT).replace('@@GR@@', GRESULT_SHOT).replace('@@GM@@', GMENU_SHOT).replace('@@PS@@', PASTE_SHOT)
 
 
 # ---------- 步驟 7：檢查、繳交 ----------
@@ -558,20 +576,13 @@ BODY = NL + ''.join(renum(s, i + 1) for i, s in enumerate(ORDER)) + NL
 
 _TEXTS = ['cat', 'hook', 'src', 'core', 'vtitle'] + ['%s%d' % (p, i) for p in 'sg' for i in range(1, M.MAXR + 1)]
 CHOICES = {
-    'back': {'opts': ['每一句台詞都拿回來了', '我順著看過一遍，台詞沒有問題'], 'multi': True, 'block': True},
-    'open': {'opts': ['我打開了自己的影片專案', '專案名稱是「班級座號　影片標題」'], 'multi': True, 'block': True},
-    'time': {'opts': ['我找得到時間軸、播放頭和片段', '我知道片段越長，那個東西出現越久', '我知道每一句字幕是一個片段，一句接著一句'], 'multi': True, 'block': True},
-    'type': {'opts': ['每一句台詞各是一個字幕片段，一句接著一句', '每一句字幕的大小、位置都一樣', '標題拉到最後，從頭到尾都在最上面', '按預覽看過，字幕看得清楚'], 'multi': True, 'block': True},
-    'ratio': {'opts': ['我說得出標題區、圖片區、字幕區各在畫面的哪裡', '我知道標題只做一個，要一直在最上面'], 'multi': True, 'block': True},
-    'put': {'opts': ['我先做了一個形狀當圖片區的定位', '每一句台詞都放進了至少 1 個素材，大小和形狀一樣', '素材片段和那句字幕在時間軸上是上下對齊的'], 'multi': True, 'block': True},
     'chk': {'opts': ['標題從頭到尾都在最上面，字幕在下面', '每一句字幕的大小、位置都一樣', '每一句都有至少 1 個素材，大小和位置整齊', '素材沒有蓋住標題和字幕', '按預覽看過，標題、字幕和素材都看得清楚'], 'multi': True, 'block': True},
 }
 CFG = {
     'ws': 'g5-L11', 'lessonPath': 'g5/L11', 'title': 'Canva 做直式影片', 'stateKey': 'g5L11flow',
     'steps': NAMES,
     'reveals': [], 'revealOf': {}, 'autoFb': [], 'textSettings': [],
-    'qtypes': {'back': 'experience', 'open': 'experience', 'time': 'experience', 'type': 'experience', 'ratio': 'experience',
-               'put': 'experience', 'chk': 'experience', 'scriptAll': 'open'},
+    'qtypes': {'chk': 'experience', 'scriptAll': 'open'},
     'choices': CHOICES,
     'texts': _TEXTS,
     'patterns': {},
@@ -606,12 +617,7 @@ HOOKS = r'''
   H.stepDone=function(n){
     var a=function(k){return state[k]!=null&&(Array.isArray(state[k])?state[k].length>0:filled(state[k]));};
     var nm=STEP_NAMES[n-1];
-    if(nm==='拿回台詞表')return nS()>=1&&a('back')&&n!==curStep;
-    if(nm==='開專案認識面板')return a('open')&&n!==curStep;
-    if(nm==='影片剪輯與時間軸')return a('time')&&n!==curStep;
-    if(nm==='填入台詞')return a('type')&&n!==curStep;
-    if(nm==='放進素材')return a('put')&&n!==curStep;
-    if(nm==='畫面版面')return a('ratio')&&n!==curStep;
+    if(nm==='拿回台詞表')return nS()>=1&&n!==curStep;
     return null;   // 只閱讀的步驟、最後的繳交：看過就算完成
   };
   H.report=function(){
@@ -621,7 +627,7 @@ HOOKS = r'''
   };
   H.showAnswers=function(){};
   H.clear=function(){
-    ['back','open','time','type','ratio','put','chk'].forEach(function(k){state[k]=[];});
+    ['chk'].forEach(function(k){state[k]=[];});
     C.texts.forEach(function(k){state[k]='';});
     for(var i=1;i<=MAXR;i++)delete state['o'+i];
     ensureSegs();agg();
