@@ -102,7 +102,7 @@ STEP_BACK = '''
     </div>
     <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-emerald-700 m-0">完整台詞表，一鍵複製</p>
-      <p class="text-lg text-slate-600 mt-1">主題、影片標題和每一句台詞都排好了，每句下面留了「關鍵字」「素材來源」。</p>
+      <p class="text-lg text-slate-600 mt-1">主題、影片標題和每一句台詞都排好了，每句下面留了「關鍵字」。</p>
       <button type="button" id="tplCopy" class="mt-3 w-full bg-emerald-600 hover:bg-emerald-700 text-white text-2xl font-extrabold rounded-2xl px-4 py-4">複製完整台詞表</button>
       <p class="text-base text-slate-500 mt-2">看到有錯，直接改上面的欄位，再按一次複製。</p>
     </div>
