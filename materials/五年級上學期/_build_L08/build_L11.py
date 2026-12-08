@@ -376,16 +376,18 @@ def _ratio_find_svg():
     return s + '</svg>'
 
 
-FIND_SITES = '''<div class="grid sm:grid-cols-2 gap-3">
-        <a href="https://www.flaticon.com/" target="_blank" rel="noopener" class="block bg-amber-50 hover:bg-amber-100 border-4 border-amber-300 rounded-2xl p-4 no-underline">
-          <p class="cute text-xl font-extrabold text-amber-800 m-0">Flaticon</p>
+FIND_SITES = '''<div class="grid sm:grid-cols-2 gap-4">
+        <a href="https://www.flaticon.com/" target="_blank" rel="noopener" class="block bg-amber-50 hover:bg-amber-100 border-4 border-amber-300 rounded-2xl p-3 no-underline">
+          <img src="assets/L11_site_flaticon.jpg" alt="Flaticon 網站首頁" style="width:100%;display:block;border:2px solid #94A3B8;border-radius:10px">
+          <p class="cute text-xl font-extrabold text-amber-800 m-0 mt-2">Flaticon</p>
           <p class="text-lg text-slate-700 mt-1">各種<b>小圖示、貼紙風</b>的圖案。搜尋用<b>英文關鍵字</b>比較找得到。</p>
-          <p class="text-base font-bold text-amber-800 mt-2">按這裡開新視窗 →</p>
+          <p class="text-base font-bold text-amber-800 mt-2">點這張圖，開新視窗 →</p>
         </a>
-        <a href="https://www.irasutoya.com/" target="_blank" rel="noopener" class="block bg-rose-50 hover:bg-rose-100 border-4 border-rose-300 rounded-2xl p-4 no-underline">
-          <p class="cute text-xl font-extrabold text-rose-800 m-0">いらすとや（Irasutoya）</p>
-          <p class="text-lg text-slate-700 mt-1">日本的<b>可愛插畫</b>，人物、動物、生活用品都有。</p>
-          <p class="text-base font-bold text-rose-800 mt-2">按這裡開新視窗 →</p>
+        <a href="https://www.irasutoya.com/" target="_blank" rel="noopener" class="block bg-rose-50 hover:bg-rose-100 border-4 border-rose-300 rounded-2xl p-3 no-underline">
+          <img src="assets/L11_site_irasutoya.jpg" alt="いらすとや 網站首頁" style="width:100%;display:block;border:2px solid #94A3B8;border-radius:10px">
+          <p class="cute text-xl font-extrabold text-rose-800 m-0 mt-2">いらすとや（Irasutoya）</p>
+          <p class="text-lg text-slate-700 mt-1">日本的<b>可愛插畫</b>，人物、動物、生活用品都有。左邊「Search in English」可以用<b>英文</b>搜尋。</p>
+          <p class="text-base font-bold text-rose-800 mt-2">點這張圖，開新視窗 →</p>
         </a>
       </div>'''
 
