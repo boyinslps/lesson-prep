@@ -470,6 +470,10 @@ STEP_PUT = '''
       <h2 class="cute text-3xl font-extrabold text-violet-700 m-0">用形狀定位，把素材放進 Canva</h2>
       <p class="text-slate-600 mt-2 text-lg">先做一個<b>形狀</b>當「圖片區」的記號，每一張圖都調成<b>和形狀一樣大</b>，這樣每一句的圖大小、位置就會一樣。<b>每一句至少 1 個素材，最多 2 個。</b></p>
     </div>
+    <div class="bg-white border-4 border-violet-300 rounded-3xl p-5 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-violet-700 m-0">看老師示範：用形狀定位</p>
+      <video class="w-full max-w-[560px] mx-auto rounded-2xl bg-slate-900 mt-3" src="assets/L11_形狀定位.mp4" poster="assets/L11_形狀定位_封面.jpg" controls playsinline preload="none"></video>
+    </div>
     <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-violet-700 m-0">第一步　做定位用的形狀（只做一次）</p>
       <div class="mt-3">@@SH@@</div>
