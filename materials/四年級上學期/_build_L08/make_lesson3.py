@@ -32,8 +32,10 @@ def esc(s):
     return s.replace('&', '&amp;').replace("'", '&#39;').replace('"', '&quot;')
 
 
-def ss_html(name, prefix='../', video=None):
+def ss_html(name, prefix='../', video=None, sel=None):
     imgs = [dict(src='%sassets/步圖/%s' % (prefix, e['file']), cap=e['caption'], sub=e.get('sub', '')) for e in IDX[name]]
+    if sel is not None:
+        imgs = imgs[sel[0]:sel[1]]
     v = ' data-video="%sassets/步_canva_%s.mp4"' % (prefix, video) if video else ''
     return '<div class="ss" data-ss data-imgs=\'%s\'%s></div>' % (json.dumps(imgs, ensure_ascii=False).replace("'", '&#39;').replace('&quot;', '"').replace('"', '&quot;'), v)
 
@@ -106,7 +108,7 @@ b1 = ('<p class="sc-t">先認識 Canva 的<b>元素</b>：Canva 的<b>素材庫<
                 '<b>圖像</b>：上面的搜尋框打<b>關鍵字</b>，例如「旅遊」「植物」「動物」，點一個就放到頁面上',
                 '<b>邊框</b>：除了直接複製、貼上圖片，還可以用邊框讓圖片更好看——選一個框框，把圖片<b>拖進去</b>'])
       + ss_html('認識元素')
-      + '<p class="tip">到第 4 頁旁邊的空白處<b>試試看</b>：搜尋「旅遊」「植物」「動物」，各放一個。不要的，點一下按 <kbd>Delete</kbd> 刪掉。</p>'
+      + '<p class="tip">到第 3 頁旁邊的空白處<b>試試看</b>：搜尋「旅遊」「植物」「動物」，各放一個。不要的，點一下按 <kbd>Delete</kbd> 刪掉。</p>'
       + terms(('元素', 'Canva 的素材庫，裡面有別人設計好的圖案和插圖'), ('形狀', '方塊、圓形、星星這些基本圖形'), ('圖像', '貼圖和插圖，用關鍵字搜尋就找得到'), ('邊框', '一個空框框，圖片拖進去就變成框框的樣子')))
 
 
@@ -130,31 +132,52 @@ b2 = ('<p class="sc-t">第 3 頁做<b>行程規劃</b>：一站一張<b>卡片</
       + '<p class="tip">要看到字<b>變成藍色</b>才打新的字。每站都要有一張卡片，順序從上到下。「▼」想打的話，輸入法打「三角」就找得到，也可以不打。</p>'
       + terms(('複製貼上', '先 <kbd>Ctrl</kbd>+<kbd>C</kbd> 把東西複製起來，再 <kbd>Ctrl</kbd>+<kbd>V</kbd> 變出一份一樣的')))
 
-# ---------- 3 排整齊 ----------
-b3 = ('<p class="sc-t">卡片和交通歪歪的？用<b>位置</b>一下子排整齊</p>'
+# ---------- 3 排整齊（兩節：先排、再認識按鈕）----------
+b3 = ('<p class="sc-t">回到<b>第 3 頁</b>：卡片和交通歪歪的？用<b>位置</b>一下子排整齊</p>'
       + legend(['<kbd>Ctrl</kbd> + <kbd>A</kbd> 選到全部（卡片和交通文字），按上面工具列的「<b>位置</b>」', '按右邊那排的「<b>置中</b>」，再按「<b>垂直</b>」', '按「<b>建立群組</b>」，再按一次「<b>置中</b>」'])
+      + '<p class="tip">💡 <b>小技巧</b>：只想選<b>其中幾個</b>？按住 <kbd>Shift</kbd>，再用<b>左鍵</b>一個一個點，就能<b>多選</b>。</p>'
       + ss_html('對齊與均分')
-      + '<div class="legend" style="grid-template-columns:1fr"><div><span class="n">1</span><span><b>置中</b>（右邊那排）：全部排在<b>同一條中間線</b>上</span></div>'
-        '<div><span class="n">2</span><span><b>垂直</b>：上下的<b>空隙一樣大</b></span></div>'
-        '<div><span class="n">3</span><span><b>建立群組</b>：全部<b>綁成一個</b>，可以一起搬</span></div>'
-        '<div><span class="n">4</span><span>再按<b>置中</b>：把這一組<b>搬到紙的正中間</b></span></div></div>'
       + '<p class="tip">按鈕<b>變灰色</b>，就是已經排好了，不用再按。</p>'
-      + terms(('位置', '工具列上的按鈕，點開可以排整齊'), ('置中', '排在中間線上；成組之後，是搬到紙的正中間'), ('垂直', '上下的空隙一樣大'), ('群組', '把很多個東西綁成一個，一起搬')))
+      + terms(('位置', '工具列上的按鈕，點開可以排整齊'), ('群組', '把很多個東西綁成一個，一起搬')))
 
-# ---------- 4 路線圖 ----------
-b4 = ('<p class="sc-t">第 4 頁做<b>路線圖</b>：Google 地圖畫路線 → 截圖 → 貼到 Canva</p>'
-      + demo('手冊_p4.jpg', '老師示範的路線圖頁', '最上面有<b>標題「路線圖」</b>；中間是 Google 地圖的路線截圖，下面寫圖片來源和景點順序。')
-      + '<p class="sub" style="margin:0 0 8px">先到第 4 頁打標題<b>「路線圖」</b>（忘記了？按右上角查技能百科）。</p>'
-      + linkbtn('開 Google 地圖 ↗', GMAP)
-      + legend(['在 Google 地圖按「路線」，<b>每一站</b>都加進去，交通選<b>機車</b>（搭公車的人也選機車，只是用來畫線）',
-                '按 <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>，拖框框住整條路線',
-                '回 Canva，在第 4 頁按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 貼上，拉角放大，地圖下面寫「<b>圖片：Google 地圖</b>」'])
-      + ss_html('Google地圖路線', video='Google地圖路線') + ss_html('截圖貼上', video='截圖貼上')
-      + '<div class="legend" style="grid-template-columns:1fr;margin-top:12px"><div><span class="n">補</span><span><b>Canva 可以直接貼上你複製的圖片</b>。Google 找到的景點照片，在照片上按右鍵「<b>複製圖片</b>」，回 Canva 按 <kbd>Ctrl</kbd> + <kbd>V</kbd>，也可以貼進來。</span></div></div>'
-      + ss_html('貼上複製的圖片', video='貼上複製的圖片')
-      + '<p class="sub" style="margin:12px 0 4px"><b>路線圖下面，再把景點順序列出來</b>：用文字，景點之間打 <b>&gt;</b>（例：<b>A &gt; B &gt; C &gt; D &gt; E</b>，A、B、C 換成你的景點名字）。</p>'
-      + '<div class="legend" style="grid-template-columns:1fr"><div><span class="n">&gt;</span><span>鍵盤打法：先把輸入法切成<b>英文</b>，按住 <kbd>Shift</kbd> 再按 <kbd>ㄡ</kbd> 那一顆鍵（逗號、句號旁邊那顆）。</span></div></div>'
-      + terms(('路線', 'Google 地圖幫你畫出從一站走到下一站的線'), ('截圖', '把畫面上的一塊拍下來，存在剪貼簿，等一下貼進 Canva'), ('景點順序', '一站接一站的先後，用 &gt; 連起來')))
+b3b = ('<p class="sc-t">認識<b>位置</b>裡面的按鈕：每一顆是什麼意思？</p>'
+       + '<div class="ttwrap" style="margin:0 0 10px"><img src="../assets/位置面板.png" alt="位置面板：對齊元素、平均分配間距、整理" class="shot zoomable" style="max-width:340px"></div>'
+       + '<div class="legend" style="grid-template-columns:1fr">'
+         '<div><span class="n">1</span><span><b>靠上、靠下、靠左、靠右</b>：以<b>最外面</b>的那一個元素為基準。它是<b>排頭</b>，其他的都向它看齊。</span></div>'
+         '<div><span class="n">2</span><span><b>置中</b>（有兩顆）：以<b>版面（紙）的中間</b>為基準，排到紙的中間線上。</span></div>'
+         '<div><span class="n">3</span><span><b>垂直、水平</b>（平均分配間距）：每個東西中間的<b>空隙一樣大</b>。</span></div>'
+         '<div><span class="n">4</span><span><b>整理</b>：讓 <b>Canva 自己判斷</b>，幫你排整齊。</span></div></div>'
+       + terms(('靠左', '靠左、靠右、靠上、靠下，都向最外面的那一個（排頭）看齊', '靠左（靠右、靠上、靠下）'), ('置中', '以版面的中間為基準，排到紙的中間線上'), ('垂直', '垂直、水平：每個東西中間的空隙一樣大', '垂直（水平）')))
+
+# ---------- 4 路線圖（四節：畫路線、截圖、貼到 Canva、景點順序）----------
+def big(txt, color='#c2410c'):
+    return ('<p style="margin:18px 0 8px;font-size:1.5rem;font-weight:900;color:%s;border-left:8px solid %s;padding-left:10px">%s</p>' % (color, color, txt))
+
+
+b4a = ('<p class="sc-t">第 4 頁要做<b>路線圖</b>：先用 <b>Google 地圖</b>畫出路線</p>'
+       + demo('手冊_p4.jpg', '老師示範的路線圖頁', '最上面有<b>標題「路線圖」</b>；中間是 Google 地圖的路線截圖，下面寫景點順序。')
+       + '<p class="sub" style="margin:0 0 8px">先到第 4 頁打標題<b>「路線圖」</b>（忘記了？按右上角查技能百科）。</p>'
+       + linkbtn('開 Google 地圖 ↗', GMAP)
+       + legend(['在 Google 地圖按「路線」，<b>每一站</b>都加進去，交通選<b>機車</b>（搭公車的人也選機車，只是用來畫線）'])
+       + ss_html('Google地圖路線')
+       + terms(('路線', 'Google 地圖幫你畫出從一站走到下一站的線')))
+
+b4b = ('<p class="sc-t"><b>截圖</b>路線，再<b>貼到 Canva</b></p>'
+       + big('① 截圖：把整條路線拍下來', '#0f766e')
+       + legend(['按 <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>，拖框框住整條路線'])
+       + ss_html('截圖貼上', video='截圖貼上', sel=(0, 2))
+       + big('② 貼到 Canva：放進第 4 頁', '#0f766e')
+       + legend(['回 Canva，在第 4 頁按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 貼上，拉角放大'])
+       + ss_html('截圖貼上', sel=(2, 6))
+       + big('補充：貼上複製的圖片')
+       + '<div class="legend" style="grid-template-columns:1fr"><div><span class="n">補</span><span><b>Canva 可以直接貼上你複製的圖片</b>。Google 找到的景點照片，在照片上按右鍵「<b>複製圖片</b>」，回 Canva 按 <kbd>Ctrl</kbd> + <kbd>V</kbd>，也可以貼進來。</span></div></div>'
+       + ss_html('貼上複製的圖片', video='貼上複製的圖片')
+       + terms(('截圖', '把畫面上的一塊拍下來，存在剪貼簿，等一下貼進 Canva')))
+
+b4d = ('<p class="sc-t">路線圖下面，寫上<b>景點順序</b></p>'
+       + '<p class="sub" style="margin:0 0 4px">用文字，景點之間打 <b>&gt;</b>（例：<b>A &gt; B &gt; C &gt; D &gt; E</b>，A、B、C 換成你的景點名字）。</p>'
+       + '<div class="legend" style="grid-template-columns:1fr"><div><span class="n">&gt;</span><span>鍵盤打法：先把輸入法切成<b>英文</b>，按住 <kbd>Shift</kbd> 再按 <kbd>ㄡ</kbd> 那一顆鍵（逗號、句號旁邊那顆）。</span></div></div>'
+       + terms(('景點順序', '一站接一站的先後，用 &gt; 連起來')))
 
 # ---------- 交作業（用第 2 課的繳交區；只有這裡有檢查）----------
 m = re.search(r'  <section class="step s-rose hidden" data-step="3">.*?</section>\n', t2, re.S)
@@ -172,12 +195,15 @@ def submit_section(n, items):
 F4 = '第4課_排整齊與路線圖.html'
 b3 = b3.replace('<p class="sc-t">卡片和交通歪歪的？用<b>位置</b>一下子排整齊</p>',
                 '<p class="sc-t">回到<b>第 3 頁</b>：卡片和交通歪歪的？用<b>位置</b>一下子排整齊</p>')
-sections3 = (section(1, 'orange', '行程規劃', 'shape-card', b2, hidden=False)
-             + submit_section(2, ['第 3 頁有<b>行程規劃</b>（每站一張卡片，兩站中間有交通）']))
-sections4 = (section(1, 'violet', '排整齊', 'align', b3, hidden=False)
-             + section(2, 'sky', '認識元素', 'elements', b1)
-             + section(3, 'teal', '路線圖', 'snip-paste', b4)
-             + submit_section(4, ['第 3 頁的卡片和交通已<b>排整齊</b>', '第 4 頁有<b>路線圖</b>（地圖、圖片來源、景點順序）']))
+sections3 = (section(1, 'sky', '認識元素', 'elements', b1, hidden=False)
+             + section(2, 'orange', '行程規劃', 'shape-card', b2)
+             + submit_section(3, ['第 3 頁有<b>行程規劃</b>（每站一張卡片，兩站中間有交通）']))
+sections4 = (section(1, 'violet', '認識位置按鈕', 'align', b3b, hidden=False)
+             + section(2, 'sky', '排整齊', 'align', b3)
+             + section(3, 'teal', '畫路線', 'snip-paste', b4a)
+             + section(4, 'orange', '截圖貼上', 'snip-paste', b4b)
+             + section(5, 'violet', '景點順序', 'arrow-sign', b4d)
+             + submit_section(6, ['第 3 頁的卡片和交通已<b>排整齊</b>', '第 4 頁有<b>路線圖</b>（地圖、景點順序）']))
 
 TABS_OLD = '<a href="%s" class="on">第 2 課</a><a href="%s" class="">第 3 課</a>' % (F2, F3)
 assert TABS_OLD in t2
@@ -199,12 +225,12 @@ def build(sections, no, title_txt, tabs_on, lesson):
     return re.sub(r'var LESSON=\{.*?\};', lambda _: 'var LESSON=' + json.dumps(lesson, ensure_ascii=False) + ';', p, count=1, flags=re.S)
 
 
-lesson3 = dict(ws='g4-L08-3', path='g4/L08', wstitle='台南小導遊：Canva 導覽手冊 第 3 課（行程規劃）', quiz=[],
-               names=['行程規劃', '交作業'],
-               qdefs=[dict(id='q1', steps=[2], label='行程規劃', text='第 3 頁有行程規劃（每站一張卡片，卡片中有時間、第幾站、景點名稱、停留時間，兩站中間有交通方式和交通時間），並已按「繳交給老師」送出（全部勾選）。')])
-lesson4 = dict(ws='g4-L08-4', path='g4/L08', wstitle='台南小導遊：Canva 導覽手冊 第 4 課（排整齊、認識元素、路線圖）', quiz=[],
-               names=['排整齊', '認識元素', '路線圖', '交作業'],
-               qdefs=[dict(id='q1', steps=[4], label='排整齊與路線圖', text='第 3 頁的行程規劃已排整齊，第 4 頁有路線圖（地圖、圖片來源、景點順序），並已按「繳交給老師」送出（全部勾選）。')])
+lesson3 = dict(ws='g4-L08-3', path='g4/L08', wstitle='台南小導遊：Canva 導覽手冊 第 3 課（認識元素、行程規劃）', quiz=[],
+               names=['認識元素', '行程規劃', '交作業'],
+               qdefs=[dict(id='q1', steps=[3], label='行程規劃', text='第 3 頁有行程規劃（每站一張卡片，卡片中有時間、第幾站、景點名稱、停留時間，兩站中間有交通方式和交通時間），並已按「繳交給老師」送出（全部勾選）。')])
+lesson4 = dict(ws='g4-L08-4', path='g4/L08', wstitle='台南小導遊：Canva 導覽手冊 第 4 課（排整齊、路線圖）', quiz=[],
+               names=['認識位置按鈕', '排整齊', '畫路線', '截圖貼上', '景點順序', '交作業'],
+               qdefs=[dict(id='q1', steps=[6], label='排整齊與路線圖', text='第 3 頁的行程規劃已排整齊，第 4 頁有路線圖（地圖、景點順序），並已按「繳交給老師」送出（全部勾選）。')])
 wr(os.path.join(PAGES, F3), build(sections3, 3, '行程規劃', 3, lesson3))
 wr(os.path.join(PAGES, F4), build(sections4, 4, '排整齊與路線圖', 4, lesson4))
 print('寫出', F3, F4)

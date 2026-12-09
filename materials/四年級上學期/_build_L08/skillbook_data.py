@@ -21,13 +21,16 @@ LESSONS = {
         ('繳交', ['share']),
     ],
     '第3課_路線圖時間表排版.html': [
+        ('認識元素', ['elements', 'search-image', 'frame']),
         ('行程規劃', ['shape-card', 'resize', 'copy-paste']),
         ('繳交', ['share']),
     ],
     '第4課_排整齊與路線圖.html': [
-        ('排整齊', ['select-all', 'align', 'group']),
-        ('認識元素', ['elements', 'search-image', 'frame']),
-        ('路線圖', ['snip-paste', 'paste-image', 'resize', 'arrow-sign']),
+        ('認識位置按鈕', ['align']),
+        ('排整齊', ['select-all', 'group']),
+        ('畫路線', []),
+        ('截圖貼上', ['snip-paste', 'paste-image', 'resize']),
+        ('景點順序', ['arrow-sign']),
         ('繳交', ['share']),
     ],
 }
@@ -191,6 +194,10 @@ def svg_cover(inner):
 REMOVE = ['gmap-route']   # Google 地圖不是 Canva 的操作
 # 既有卡改名（id 不變）；只改這裡列的欄位，其餘內容不動。kw_add＝補搜尋字（保留舊名稱的字，舊名稱搜得到）
 OVERRIDES = {
+    'align': dict(kw_add=['多選', 'Shift', '排頭', '整理', '平均分配', '水平'],
+                  points=['<kbd>Ctrl</kbd> + <kbd>A</kbd> 全選；只選幾個：按住 <kbd>Shift</kbd> + <b>左鍵</b>多選，再按上面的「<b>位置</b>」',
+                          '「<b>靠左／右／上／下</b>」以<b>最外面</b>的元素（排頭）為基準；「<b>置中</b>」以<b>版面中間</b>為基準',
+                          '「<b>垂直／水平</b>」：空隙一樣大；「<b>整理</b>」：Canva 自己判斷幫你排整齊']),
     'open-b5': dict(title='開新文件、自訂紙張大小', kw_add=['新增文件', '紙張大小', '尺寸']),
     'save-photo': dict(title='下載照片並貼上', kw_add=['下載', '貼上', '照片'],
                        points=['到有照片的網站（例：台南旅遊網），找到你要的照片', '在照片上按<b>右鍵</b> →「<b>另存圖片</b>」',
