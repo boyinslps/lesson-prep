@@ -1094,7 +1094,7 @@ def _commit_push(owner, msg):
     rc, so, se = _run_git(["commit", "-m", msg], PUB_CACHE)
     nothing = "nothing to commit" in (so + se)
     if rc != 0 and not nothing:
-        return nothing, {"ok": False, "error": "commit 失敗：" + (se or so)[:300]}
+        return nothing, {"ok": False, "error": "commit 失敗：rc=%s so=%r se=%r" % (rc, so[:200], se[:300])}
     if not nothing:
         rc, so, se = _run_git(["push", "origin", "HEAD:main"], PUB_CACHE, timeout=240)
         if rc != 0:

@@ -55,6 +55,7 @@ ICONS = {
     '垂直': _ic('<path d="M5 5h30M5 35h30"/><rect x="11" y="12" width="18" height="6" rx="1.5"/><rect x="11" y="22" width="18" height="6" rx="1.5"/>'),
     '群組': _ic('<rect x="3" y="3" width="34" height="34" rx="3" stroke-dasharray="4 3"/><rect x="9" y="9" width="11" height="11" rx="2"/><rect x="20" y="20" width="11" height="11" rx="2"/>'),
     '置中': _ic('<rect x="3" y="3" width="34" height="34" rx="3"/><rect x="12" y="14" width="16" height="12" rx="2" fill="currentColor"/>'),
+    '整理': _ic('<path d="M5 8h30M5 20h30M5 32h30"/>', 3.2),
     '路線': _ic('<circle cx="9" cy="31" r="3.5"/><path d="M12 31c10 0 4-10 12-10" stroke-dasharray="3 3"/><path d="M31 5a5 5 0 0 1 5 5c0 4-5 10-5 10s-5-6-5-10a5 5 0 0 1 5-5z"/><circle cx="31" cy="10" r="1.6" fill="currentColor"/>'),
     '截圖': _ic('<path d="M12 4v24h24M4 12h24v24"/>'),
     '景點順序': _ic('<circle cx="7" cy="20" r="4"/><circle cx="20" cy="20" r="4"/><circle cx="33" cy="20" r="4"/><path d="M11 20h5M24 20h5"/>'),
@@ -140,14 +141,27 @@ b3 = ('<p class="sc-t">回到<b>第 3 頁</b>：卡片和交通歪歪的？用<b
       + '<p class="tip">按鈕<b>變灰色</b>，就是已經排好了，不用再按。</p>'
       + terms(('位置', '工具列上的按鈕，點開可以排整齊'), ('群組', '把很多個東西綁成一個，一起搬')))
 
+def fig(img, cap):
+    return ('<figure style="margin:0;background:#FFF8EC;border:3px solid #FFEBD3;border-radius:14px;padding:8px;text-align:center">'
+            '<img src="../assets/對齊示範/%s" alt="%s" class="zoomable" style="width:100%%;height:auto;border-radius:8px;border:1px solid #e5d9c3">'
+            '<figcaption style="margin-top:6px;font-weight:700;font-size:.95rem;line-height:1.45">%s</figcaption></figure>' % (img, re.sub(r'<[^>]+>', '', cap), cap))
+
+
 b3b = ('<p class="sc-t">認識<b>位置</b>裡面的按鈕：每一顆是什麼意思？</p>'
        + '<div class="ttwrap" style="margin:0 0 10px"><img src="../assets/位置面板.png" alt="位置面板：對齊元素、平均分配間距、整理" class="shot zoomable" style="max-width:340px"></div>'
-       + '<div class="legend" style="grid-template-columns:1fr">'
-         '<div><span class="n">1</span><span><b>靠上、靠下、靠左、靠右</b>：以<b>最外面</b>的那一個元素為基準。它是<b>排頭</b>，其他的都向它看齊。</span></div>'
-         '<div><span class="n">2</span><span><b>置中</b>（有兩顆）：以<b>版面（紙）的中間</b>為基準，排到紙的中間線上。</span></div>'
-         '<div><span class="n">3</span><span><b>垂直、水平</b>（平均分配間距）：每個東西中間的<b>空隙一樣大</b>。</span></div>'
-         '<div><span class="n">4</span><span><b>整理</b>：讓 <b>Canva 自己判斷</b>，幫你排整齊。</span></div></div>'
-       + terms(('靠左', '靠左、靠右、靠上、靠下，都向最外面的那一個（排頭）看齊', '靠左（靠右、靠上、靠下）'), ('置中', '以版面的中間為基準，排到紙的中間線上'), ('垂直', '垂直、水平：每個東西中間的空隙一樣大', '垂直（水平）')))
+       + '<p class="sub" style="margin:10px 0 6px;font-weight:900">用 4 個方塊來看看（先看<b>對齊前</b>，再看按了之後）：</p>'
+       + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px">'
+       + fig('01_對齊前.png', '對齊前：4 個方塊歪歪的')
+       + fig('02_靠左.png', '<b>靠左</b>：以最左邊的 <b>1</b>（排頭）為基準，大家向它看齊')
+       + fig('03_靠右.png', '<b>靠右</b>：以最右邊的 <b>4</b>（排頭）為基準，大家向它看齊')
+       + fig('04_靠上.png', '<b>靠上</b>：以最上面的 <b>1</b>（排頭）為基準，大家向它看齊')
+       + fig('05_靠下.png', '<b>靠下</b>：以最下面的 <b>3</b>（排頭）為基準，大家向它看齊')
+       + fig('06_置中左右.png', '<b>置中</b>（左右）：以<b>紙的中間</b>為基準，全部排到中間線上')
+       + fig('07_置中上下.png', '<b>置中</b>（上下）：以<b>紙的中間</b>為基準，全部排到中間線上')
+       + fig('08_垂直.png', '<b>垂直</b>：最上面的 1、最下面的 3 不動，中間的上下空隙變一樣大')
+       + fig('09_水平.png', '<b>水平</b>：最左邊的 1、最右邊的 4 不動，中間的左右空隙變一樣大')
+       + '</div>'
+       + terms(('靠左', '靠左、靠右、靠上、靠下，都以最外面的那一個元素（排頭）為基準，其他的向它看齊', '靠左（靠右、靠上、靠下）'), ('置中', '有兩顆，都以版面（紙）的中間為基準，排到紙的中間線上'), ('垂直', '平均分配間距：每個東西中間的空隙一樣大', '垂直（水平）'), ('整理', 'Canva 自己判斷，幫你排整齊')))
 
 # ---------- 4 路線圖（四節：畫路線、截圖、貼到 Canva、景點順序）----------
 def big(txt, color='#c2410c'):
