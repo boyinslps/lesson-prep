@@ -915,7 +915,7 @@ def drive_upload(rel, name):
         return {"ok": False, "error": str(e)}
 
 
-def classroom_publish(course_id, ptype, title, text, drive_id=None, link=None):
+def classroom_publish(course_id, ptype, title, text, drive_id=None, link=None, description=None):
     materials = []
     if drive_id:
         materials.append({"driveFile": {"driveFile": {"id": drive_id}, "shareMode": "VIEW"}})
@@ -936,6 +936,8 @@ def classroom_publish(course_id, ptype, title, text, drive_id=None, link=None):
             choices = [c.strip() for c in (text or "").split("\n") if c.strip()] or ["簽到"]
             body = {"title": title or "簽到", "workType": "MULTIPLE_CHOICE_QUESTION",
                     "state": "PUBLISHED", "multipleChoiceQuestion": {"choices": choices}, "materials": materials}
+            if description:  # 說明文字（選項放 text，說明放 description）
+                body["description"] = description
             r = _gapi(base + "courseWork", "POST", body)
         else:  # material
             body = {"title": title or "教材", "description": text, "materials": materials, "state": "PUBLISHED"}
@@ -1499,7 +1501,7 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, classroom_publish(
                     data.get("courseId", ""), data.get("type", "material"),
                     data.get("title", ""), data.get("text", ""),
-                    data.get("driveId"), data.get("link")))
+                    data.get("driveId"), data.get("link"), data.get("description")))
             if u.path == "/api/github-publish":
                 return self._send(200, github_publish(data.get("path", ""), data.get("dest", "")))
             if u.path == "/api/git-publish":
