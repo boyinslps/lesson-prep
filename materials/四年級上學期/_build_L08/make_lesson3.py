@@ -222,6 +222,7 @@ def build(sections, no, title_txt, tabs_on, lesson):
         p = p.replace('</body>', '<script src="../assets/skillbook.js"></script>\n</body>', 1)
     p = p.replace('<small>第 2 課</small>做目錄', '<small>第 %d 課</small>%s' % (no, title_txt))
     p = p.replace(TABS_OLD, tabs(tabs_on))
+    p = p.replace(tabs(tabs_on) + '<a href="%s" class="">第 4 課</a>' % F4, tabs(tabs_on))  # t2 已含第 4 課分頁，避免重複
     return re.sub(r'var LESSON=\{.*?\};', lambda _: 'var LESSON=' + json.dumps(lesson, ensure_ascii=False) + ';', p, count=1, flags=re.S)
 
 
