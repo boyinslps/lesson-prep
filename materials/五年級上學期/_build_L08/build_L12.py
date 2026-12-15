@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 產生五上 L12「AI 語音生成：旁白語音」學習單（2026-12-15）。
-#   步驟：拿回台詞表 → 認識 AI 語音生成 → 使用規範與倫理 → 打開工具做第一句 → 比較與調整 → 下載到資料夾＋上傳 Drive → 檢查繳交
+#   步驟：拿回台詞表 → 認識 AI 語音生成 → 使用規範與倫理 → 打開工具做第一句 → 下載到資料夾＋上傳 Drive → 檢查繳交
 #   資料來源：老師的「旁白語音合成（黃老師訂製版）」工具＋學習單資料.md（在 L12 資料夾，圖在 assets/L12_tts_*.png）
 # 骨架同 build_L11.py（識別列、教師列、進度列、Firebase、靠椅子關卡、步驟卡）。
 # 生成後（build 寫出 CRLF，repo 存 LF，記得 sed -i 's/\r$//'）：
@@ -188,7 +188,6 @@ STEP_ETHICS = '''
         <li><b>取笑、辱罵、傷害別人</b>：不管是真人還是同學，都不行。</li>
         <li><b>把別人的個人資料放進台詞</b>：名字、電話、住址、學校班級座號都不放。</li>
         <li><b>拿去賣錢或營利</b>：BreezeTTS 2 只能用在學習和<b>非商業</b>用途。</li>
-        <li><b>自己去解鎖「玩梗聲音」</b>：那需要老師的密碼，不要自己亂試。</li>
       </ol>
     </div>
     <div class="bg-emerald-50 border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
@@ -233,52 +232,28 @@ STEP_MAKE = '''
       <p class="text-lg text-slate-600 mt-1">左右切換，一張一個動作。</p>
       <div class="mt-3">@@SS@@</div>
     </div>
+    <div class="bg-sky-50 border-4 border-sky-300 rounded-3xl p-5 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-sky-700 m-0">備用：工具打不開時</p>
+      <p class="text-lg text-slate-700 mt-2">先舉手問老師。老師說可以的話，可以改用線上的語音網站：</p>
+      <a href="https://deevid.ai/zh-TW/text-to-speech" target="_blank" rel="noopener" class="cute inline-block mt-3 bg-sky-600 hover:bg-sky-700 text-white text-xl font-extrabold rounded-2xl px-6 py-3">備用語音網站 ↗</a>
+      <p class="text-lg text-slate-700 mt-3">用線上網站，你打的台詞會<b>傳到網路上</b>，所以<b>不放任何個人資料</b>。前面的使用規範，一樣要遵守。</p>
+    </div>
     <div class="bg-amber-50 border-4 border-amber-400 rounded-3xl p-5 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-amber-800 m-0">一次只做一句</p>
       <p class="text-lg text-slate-700 mt-2">台詞表有幾句，就做幾段語音，後面配影片比較好對。聲音太長、太多字，句尾比較容易被截掉。</p>
     </div>
+    <div class="bg-amber-50 border-4 border-amber-400 rounded-3xl p-5 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-amber-800 m-0">整支影片，聲音要一致</p>
+      <p class="text-lg text-slate-700 mt-2">選定<b>一種聲音、一種語氣、一種語速</b>，把台詞表每一句都做一遍。整支影片用同一個聲音，聽起來才像同一個人在講。每一段做好，都要<b>自己聽一遍</b>。</p>
+    </div>
+    <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-emerald-700 m-0">選做：進階版</p>
+      <p class="text-lg text-slate-600 mt-1">按頁首的「進階版」，能挑更多語氣。做完前面的再來玩。<b>「上傳參考聲音」請回頭看規範，只能用自己的聲音。</b></p>
+      <div class="mt-3">'''+ss('進階')+'''</div>
+    </div>
     <div class="stepnav"></div>
   </section>
 '''.replace('@@SS@@', ss('語音工具'))
-
-# ---------- 步驟 5：比較與調整 ----------
-STEP_TRY = '''
-  <!-- ===== 步驟 5：比較與調整（三個小實驗＋選做進階） ===== -->
-  <section class="step hidden" data-step="5">
-    <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <h2 class="cute text-3xl font-extrabold text-violet-700 m-0">比一比，找出最適合你影片的聲音</h2>
-      <p class="text-slate-600 mt-2 text-lg">拿同一句台詞，做三個小實驗，每個都用耳朵聽、再把結果寫下來。</p>
-    </div>
-    <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-violet-700 m-0">實驗一：語氣</p>
-      <p class="text-lg text-slate-700 mt-1">同一句台詞，語氣分別選「平穩」「開心」「神秘」各做一次。</p>
-      <label for="rec1" class="cute text-lg font-extrabold text-violet-700 block mt-3">三種聲音有什麼不同？</label>
-      <textarea id="rec1" data-k="rec1" rows="3" class="fld ans mt-1 text-lg"></textarea>
-    </div>
-    <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-violet-700 m-0">實驗二：事件標記</p>
-      <p class="text-lg text-slate-700 mt-1">在台詞裡加上「笑」「嘆氣」「咳嗽」「清嗓子」，生成，聽聽看。</p>
-      <label for="rec2" class="cute text-lg font-extrabold text-violet-700 block mt-3">哪個標記聽得出來？哪個沒有效果？</label>
-      <textarea id="rec2" data-k="rec2" rows="3" class="fld ans mt-1 text-lg"></textarea>
-    </div>
-    <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-violet-700 m-0">實驗三：語速</p>
-      <p class="text-lg text-slate-700 mt-1">同一句分別用 0.8、1.0、1.2 倍各做一次。想像它是影片的旁白，要讓人聽得清楚。</p>
-      <label for="rec3" class="cute text-lg font-extrabold text-violet-700 block mt-3">我覺得最適合配影片的是</label>
-      <select id="rec3" data-k="rec3" class="fld ans mt-1 text-lg"><option value="">選一個</option><option>慢 0.8 倍</option><option>正常 1.0 倍</option><option>快 1.2 倍</option></select>
-    </div>
-    <div class="bg-amber-50 border-4 border-amber-400 rounded-3xl p-5 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-amber-800 m-0">整支影片，聲音要一致</p>
-      <p class="text-lg text-slate-700 mt-2">比完之後，<b>選定一種聲音、一種語氣、一種語速</b>，把台詞表每一句都做一遍。整支影片用同一個聲音，聽起來才像同一個人在講。</p>
-    </div>
-    <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-violet-700 m-0">選做：進階版</p>
-      <p class="text-lg text-slate-600 mt-1">按頁首的「進階版」，能挑更多語氣。做完前面的再來玩。<b>「上傳參考聲音」請回頭看規範，只能用自己的聲音。</b></p>
-      <div class="mt-3">@@SS@@</div>
-    </div>
-    <div class="stepnav"></div>
-  </section>
-'''.replace('@@SS@@', ss('進階'))
 
 # ---------- 步驟 6：下載到資料夾、上傳 Drive ----------
 STEP_SAVE = '''
@@ -355,11 +330,11 @@ def renum(s, n):
     return re.sub(r'<section class="step( hidden)?"', '<section class="step' + (' hidden' if n > 1 else '') + '"', s, count=1)
 
 
-ORDER = [STEP_BACK, STEP_INTRO, STEP_ETHICS, STEP_MAKE, STEP_TRY, STEP_SAVE, STEP_SUBMIT]  # 2026-12-08 老師：光貼字幕就一節課，找素材／放進素材（STEP_FIND、STEP_PUT）移出本節
-NAMES = ['拿回台詞表', '認識AI語音生成', '使用規範與倫理', '打開工具做第一句', '比較與調整', '下載與上傳雲端', '檢查繳交']
+ORDER = [STEP_BACK, STEP_INTRO, STEP_ETHICS, STEP_MAKE, STEP_SAVE, STEP_SUBMIT]  # 2026-12-08 老師：光貼字幕就一節課，找素材／放進素材（STEP_FIND、STEP_PUT）移出本節
+NAMES = ['拿回台詞表', '認識AI語音生成', '使用規範與倫理', '打開工具做第一句', '下載與上傳雲端', '檢查繳交']
 BODY = (NL + ''.join(renum(s, i + 1) for i, s in enumerate(ORDER)) + NL).replace('bg-white border-4', 'bg-[#FFF8EC] border-4')
 
-_TEXTS = ['cat', 'hook', 'src', 'core', 'vtitle', 'rec1', 'rec2', 'rec3'] + ['%s%d' % (p, i) for p in 'sg' for i in range(1, M.MAXR + 1)]
+_TEXTS = ['cat', 'hook', 'src', 'core', 'vtitle'] + ['%s%d' % (p, i) for p in 'sg' for i in range(1, M.MAXR + 1)]
 CHOICES = {
     'chk': {'opts': ['每一句台詞都做成語音，下載存好了，沒有少句', '每一段我都聽過，唸錯或怪怪的地方已經重做', '整支影片的聲音、語氣、語速前後一致', '我沒有用別人的聲音，也沒有做誤導或傷害別人的內容', '檔案都上傳到我的雲端硬碟「旁白語音」資料夾了'], 'multi': True, 'block': True},
 }
@@ -408,7 +383,7 @@ HOOKS = r'''
   H.report=function(){
     return ['台詞：拿回 '+nS()+' 句（開頭 '+segCount('q')+'、主體 '+segCount('e')+'、CTA '+segCount('c')+'）',
       '影片標題：'+(String(state.vtitle||'').trim()||'還沒寫'),
-      '自查表：已勾 '+((state.chk||[]).length)+' 項（共 5 項）','語速選擇：'+(state.rec3||'還沒選')];
+      '自查表：已勾 '+((state.chk||[]).length)+' 項（共 5 項）'];
   };
   H.showAnswers=function(){};
   H.clear=function(){
@@ -583,7 +558,7 @@ HOOKS = r'''
 '''.replace('@@MAXR@@', str(M.MAXR)).replace('@@DEFSEG@@', M.DEFAULT_SEGS)
 
 SPEC = {
-    'summary': '拿回台詞表；認識 AI 語音生成；說明使用規範與倫理（不冒用聲音、不做假訊息、標註 AI、非商業）；用本機 BreezeTTS 2 把台詞做成旁白語音；比較語氣、事件標記、語速；下載到資料夾並上傳 Google 雲端硬碟；自己檢查後繳交。',
+    'summary': '拿回台詞表；認識 AI 語音生成；說明使用規範與倫理（不冒用聲音、不做假訊息、標註 AI、非商業）；用本機 BreezeTTS 2 把台詞做成旁白語音；下載到資料夾並上傳 Google 雲端硬碟；自己檢查後繳交。',
     'questions': [
         {'qid': 'scriptAll', 'prompt': '我的完整台詞表（每一句台詞）。', 'mode': 'checklist',
          'checks': [{'desc': '拿回的台詞表有影片標題和每一句台詞，沒有少句', 'pts': 13}]},
