@@ -90,6 +90,7 @@ def section(n, color, title, wiki, body, hidden=True):
 
 # ---------- 1 找景點 ----------
 b1 = ('<p class="sc-t">第 5 課做<b>第 5 頁</b>：你<b>第 1 站</b>的景點頁。先到<b>台南旅遊網</b>找到它</p>'
+      + '<p class="tip" style="margin:0 0 8px">想快一點？可以用 Canva 的<b>範本</b>：找一個有照片和文字位置的範本，把裡面的照片、字換成<b>自己的</b>。</p>'
       + demo('手冊_p5.jpg', '老師示範的第 1 站景點頁', '上面一張<b>照片</b>，中間是<b>「第 1 站　景點名」</b>和一段介紹，下面是<b>地址、開放時間、門票、交通</b>。你做的景點不一樣，排法也可以不一樣。')
       + linkbtn('開台南旅遊網 ↗', TWTAINAN)
       + legend(['按上面的按鈕，用網頁上的<b>搜尋框</b>，打你<b>第 1 站</b>的景點名字（看你第 3 頁的行程規劃）',
@@ -152,49 +153,53 @@ GEMJS = ("<script>(function(){function cp(t,b,keep){var o=b.getAttribute('data-o
 AICSS = ('<style>.aichips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.aichip{font:inherit;font-weight:800;font-size:1.05rem;color:#1e293b;background:#FFF8EC;'
          'border:3px solid var(--c);border-radius:999px;padding:5px 16px;cursor:pointer}.aichip:hover{background:#FFEBD3}.aichip.done{background:#E0F7F3}'
          '.aisel{font:inherit;font-weight:700;font-size:1.05rem;color:#1e293b;background:#FFF8EC;border:3px solid #7c3aed;border-radius:12px;padding:5px 10px;margin:0 8px 6px 0}</style>')
-gem = (AICSS + big('和 AI 一起寫景點介紹', '#6d28d9')
-       + '<p class="sub" style="margin:0 0 6px">AI 可以幫你<b>想句子</b>，但<b>你才是作者</b>。照下面做：</p>'
-       + legend(['打開 AI 小幫手，告訴它<b>景點名字</b>（也可以貼台南旅遊網的<b>網址</b>或<b>介紹文字</b>），再說你想怎麼寫',
-                 '看它寫的草稿，想改的地方，用下面的<b>快捷指令</b>叫它改：點一下就<b>複製</b>，貼給小幫手',
-                 '把草稿<b>自己讀一遍</b>，跟台南旅遊網<b>對一對</b>，錯的、看不懂的刪掉，再用<b>自己的話</b>改好',
-                 '改好的那一段，貼進 Canva 標題下面的文字方塊'])
+gem = (AICSS + big('請 AI 小幫手幫忙', '#6d28d9')
        + (linkbtn('開 AI 小幫手 ↗', GEM_URL, '#7c3aed') if GEM_URL else '')
-       + chips('一開始可以這樣說（點一下複製）', [('我想介紹的景點', '我想介紹的景點是：')], '#6d28d9')
-       + chips('長短、語氣', [('剪短一點', '請寫短一點。'), ('長一點', '請寫長一點。'), ('嚴肅一點', '請用比較嚴肅的語氣寫。'), ('輕鬆一點', '請用比較輕鬆、好玩的語氣寫。'),
-                          ('再簡單一點', '請用更簡單的字詞寫，我是四年級。'), ('換個說法', '請換一個說法再寫一次。')], '#0f766e')
-       + '<p class="sub" style="margin:8px 0 4px;font-weight:900;color:#c2410c">想多寫什麼（選一個，會自動複製）</p>'
-       + '<select id="aiTopic" class="aisel"><option value="">選一個主題…</option>%s</select>' % ''.join('<option value="%s">%s</option>' % (t, n) for n, t in TOPICS)
+       + legend(['跟小幫手說<b>景點名字</b>',
+                 '不滿意？點下面的<b>快捷指令</b>（會複製），貼給它',
+                 '<b>自己讀一遍</b>，改成<b>自己的話</b>'])
+       + chips('點一下，複製', [('剪短一點', '請寫短一點。'), ('長一點', '請寫長一點。'), ('嚴肅一點', '請用比較嚴肅的語氣寫。'), ('輕鬆一點', '請用比較輕鬆、好玩的語氣寫。'),
+                          ('再簡單一點', '請用更簡單的字詞寫，我是四年級。')], '#0f766e')
+       + '<p class="sub" style="margin:8px 0 4px;font-weight:900;color:#c2410c">想多寫什麼？選一個（會自動複製）</p>'
+       + '<select id="aiTopic" class="aisel"><option value="">選一個…</option>%s</select>' % ''.join('<option value="%s">%s</option>' % (t, n) for n, t in TOPICS)
        + '<button type="button" id="aiTopicBtn" class="aichip" style="--c:#c2410c">複製</button>'
-       + '<p class="tip">AI 寫的<b>不一定全對</b>，年代、名字、數字一定要<b>查證</b>。不要整段照抄，要換成<b>自己的話</b>。</p>'
+       + '<p class="tip">AI 寫的<b>不一定對</b>，要自己<b>查一查</b>喔！</p>'
        + GEMJS)
-b4 = ('<p class="sc-t">用<b>自己的話</b>，寫一段介紹</p>'
-      + '<p class="sub" style="margin:0 0 6px">先看台南旅遊網上的<b>介紹文字</b>，看懂了，再寫。寫成<b>一段話</b>，大約 <b>3～4 句</b>就好。</p>'
-      + legend(['說說這個地方<b>是什麼</b>、<b>什麼時候來的</b>',
-                '說說去了<b>可以看到什麼</b>',
-                '說說它<b>哪裡特別</b>、有什麼<b>有趣</b>的地方'])
-      + '<p class="sub" style="margin:8px 0 4px">放在<b>標題下面</b>，用<b>一個文字方塊</b>，把這一段話全部打在裡面。</p>'
-      + gem
-      + '<p class="tip">不要整段照抄網頁。抄來的字，要<b>刪掉重寫</b>成你自己的說法。</p>')
+b4 = ('<p class="sc-t">寫<b>一段介紹</b>（3～4 句），放在標題下面</p>'
+      + demo('手冊_p5.jpg', '老師示範的第 1 站景點頁', '標題下面這一段，就是你要寫的<b>介紹</b>。')
+      + legend(['這個地方<b>是什麼</b>？', '去了<b>可以看什麼</b>？', '它<b>哪裡特別</b>？'])
+      + '<p class="sub" style="margin:6px 0 4px">用<b>一個文字方塊</b>，寫成<b>自己的話</b>，不要整段照抄網頁。</p>'
+      + gem)
 
-# ---------- 5 交作業 ----------
+# ---------- 5 再做其他景點 ----------
+b5 = ('<p class="sc-t">第 1 站做好了！其他景點，<b>用同樣的方法</b>再做一次</p>'
+      + legend(['按第 5 頁上面的<b>「複製頁面」</b>，多出一頁一樣的（<b>照片、標題、字的位置都留著</b>）',
+                '換<b>照片</b>：刪掉舊的，放新景點的（跟第 2 步一樣）',
+                '改<b>標題</b>：「第 2 站　景點名」，再改<b>地址、開放時間、門票、交通</b>（跟第 3 步一樣）',
+                '改<b>介紹</b>：打開 AI 小幫手，寫新景點的一段（跟第 4 步一樣）'])
+      + '<p class="tip">一站一頁。照片、字要<b>每一樣都換掉</b>，不要留到上一站的內容喔！</p>')
+
+# ---------- 6 交作業 ----------
 m = re.search(r'  <section class="step s-rose hidden" data-step="6">.*?</section>\n', t4, re.S)
-s5 = m.group(0).replace('data-step="6"', 'data-step="5"').replace('<span class="no">6</span>', '<span class="no">5</span>')
+s5 = m.group(0)
 items = ['第 5 頁有一張景點<b>照片</b>，已經放大',
          '有標題「<b>第 1 站　景點名</b>」，和<b>地址、開放時間、門票、交通</b>',
          '標題下面有<b>一段介紹</b>，是<b>自己的話</b>，不是整段照抄',
+         '其他景點<b>每一站都有自己的一頁</b>，排法跟第 5 頁一樣',
          '按了右上角<b>「繳交給老師」</b>，選對老師，按了<b>「傳送」</b>']
 s5 = re.sub(r'<div class="checkbox"><p class="cbt">交之前檢查</p>.*?</div>\n', lambda _: checks(items, '交之前檢查') + '\n', s5, count=1, flags=re.S)
-assert 'data-step="5"' in s5 and '景點<b>照片</b>' in s5
+assert 'data-step="6"' in s5 and '景點<b>照片</b>' in s5
 
-sections = (section(1, 'sky', '找景點', 'save-photo', b1, hidden=False)
+sections = (section(1, 'sky', '介紹景點', 'save-photo', b1, hidden=False)
             + section(2, 'teal', '放照片', 'paste-image', b2)
             + section(3, 'orange', '標題與資訊', 'add-text', b3)
             + section(4, 'violet', '寫介紹', 'edit-text', b4)
+            + section(5, 'teal', '再做其他景點', 'page', b5)
             + s5)
 
 lesson5 = dict(ws='g4-L08-5', path='g4/L08', wstitle='台南小導遊：Canva 導覽手冊 第 5 課（第 1 站景點頁）', quiz=[],
-               names=['找景點', '放照片', '標題與資訊', '寫介紹', '交作業'],
-               qdefs=[dict(id='q1', steps=[5], label='第 1 站景點頁', text='第 5 頁有景點照片、標題、地址／開放時間／門票／交通、自己寫的一段介紹，並已按「繳交給老師」送出（全部勾選）。')])
+               names=['介紹景點', '放照片', '標題與資訊', '寫介紹', '再做其他景點', '交作業'],
+               qdefs=[dict(id='q1', steps=[6], label='第 1 站景點頁', text='第 5 頁有景點照片、標題、地址／開放時間／門票／交通、自己寫的一段介紹，其他景點也一站一頁做好，並已按「繳交給老師」送出（全部勾選）。')])
 
 TABS4 = '<a href="%s" class="on">第 4 課</a>' % F4
 assert TABS4 in t4
