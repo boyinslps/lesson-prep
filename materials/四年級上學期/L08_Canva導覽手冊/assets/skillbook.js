@@ -1,7 +1,8 @@
 /* ============================================================
    skillbook.js — 技能圖鑑：解鎖狀態、SVG 封面、學習單裡的「學習技能」鈕（含飛進導覽列的動畫）
    載入方式：學習單／技能百科／主頁 都在 </body> 前加  <script src="…/assets/skillbook.js"></script>
-   解鎖資料：localStorage 鍵 l08_skillbook_v1（只存在這台電腦的瀏覽器，不送出去、不碰 Firebase）
+   解鎖資料：localStorage 鍵 l08_skillbook_v1（本機快取）＋ 雲端備份（Firestore studentWork/g4-L08-skillbook__年-班-座號__skills，
+     學生填好年級／班級／座號後自動雙向合併：換電腦也能拿回；沒填身分時只存本機）
      { v:1, users:{ "<年-班-座號 或 anon>":{ ids:{ "<技能id>":解鎖時間戳 }, seen:時間戳 } } }
      身分讀學習單既有的 localStorage wk_identity（沒填就用 anon；填了以後 anon 的解鎖會併進該身分）
    學習單注入規則：每個 section.step → 取裡面 a[href*="技能百科.html#id"] 的 id，
@@ -104,6 +105,65 @@
     if (!all.users[id].ids) all.users[id].ids = {};
     return all.users[id];
   }
+  /* ---------- 雲端備份（Firestore studentWork；只在年級／班級／座號都填好時啟用） ---------- */
+  var CFG = {apiKey:'AIzaSyAaodBvsP-BSovON14izt22DOXeH40TTGM',authDomain:'pcclass-94300.firebaseapp.com',projectId:'pcclass-94300',
+    storageBucket:'pcclass-94300.firebasestorage.app',messagingSenderId:'1034787516465',appId:'1:1034787516465:web:73c334b2ddad152c472510'};
+  var FBV = 'https://www.gstatic.com/firebasejs/10.8.0/';
+  var cloud = { db: null, boot: null, pulled: {}, timer: null, state: '' };
+  function identity() {
+    try {
+      var o = JSON.parse(localStorage.getItem('wk_identity') || '{}');
+      if (o && /^\d+$/.test(String(o.grade)) && /^\d+$/.test(String(o.className)) && /^\d+$/.test(String(o.studentId))) return o;
+    } catch (e) {}
+    return null;
+  }
+  function loadScript(u) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  function cloudDb() {
+    if (cloud.boot) return cloud.boot;
+    cloud.boot = new Promise(function (res) {   // 先等學習單自己把 Firebase 載好；沒有（技能百科、主頁）就自己載
+      var t0 = Date.now();
+      (function wait() {
+        if (window.firebase && firebase.firestore && firebase.auth) return res();
+        if (Date.now() - t0 > 1500) {
+          return loadScript(FBV + 'firebase-app-compat.js').then(function () { return loadScript(FBV + 'firebase-auth-compat.js'); })
+            .then(function () { return loadScript(FBV + 'firebase-firestore-compat.js'); }).then(res, function () { res(); });
+        }
+        setTimeout(wait, 200);
+      })();
+    }).then(function () {
+      if (!window.firebase || !firebase.firestore) throw new Error('no firebase');
+      var app; try { app = firebase.app('sbcloud'); } catch (e) { app = firebase.initializeApp(CFG, 'sbcloud'); }
+      var au = app.auth();
+      return (au.currentUser ? Promise.resolve() : au.signInAnonymously()).then(function () { cloud.db = app.firestore(); return cloud.db; });
+    });
+    cloud.boot.catch(function () { cloud.boot = null; });
+    return cloud.boot;
+  }
+  function cloudRef(db, idn) { return db.collection('studentWork').doc('g4-L08-skillbook__' + idn.grade + '-' + idn.className + '-' + idn.studentId + '__skills'); }
+  function setState(st) { cloud.state = st; var b = document.querySelector('.sk-nb'); if (b) b.title = '已解鎖 ' + SB.count() + '／' + SB.total() + (st === 'ok' ? '（已存到雲端）' : st === 'err' ? '（雲端暫時連不上，先存在這台電腦）' : ''); }
+  // 讀雲端、跟本機合併（取聯集），再把聯集寫回雲端
+  function cloudSync(overwrite) {
+    var idn = identity(); if (!idn) return Promise.resolve();
+    return cloudDb().then(function (db) {
+      var ref = cloudRef(db, idn), key = uid();
+      var pull = (cloud.pulled[key] || overwrite) ? Promise.resolve(null) : ref.get().then(function (d) { return d.exists ? ((d.data().data || {}).ids || {}) : {}; });
+      return pull.then(function (remote) {
+        cloud.pulled[key] = true;
+        var all = readAll(), b = bucket(all), changed = false;
+        if (remote) Object.keys(remote).forEach(function (i) { if (SB_META[i] && !b.ids[i]) { b.ids[i] = remote[i]; changed = true; } });
+        if (changed) { writeAll(all); fire(); }
+        var mine = {}; Object.keys(b.ids).forEach(function (i) { if (SB_META[i]) mine[i] = b.ids[i]; });
+        return ref.set({ worksheetId: 'g4-L08-skillbook', kind: 'skills', grade: Number(idn.grade), className: Number(idn.className), studentId: Number(idn.studentId),
+          data: { ids: mine }, text: Object.keys(mine).length + ' 個技能', updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      });
+    }).then(function () { setState('ok'); }, function (e) { try { console.warn('技能卡雲端備份失敗', e); } catch (x) {} setState('err'); });
+  }
+  function cloudSoon(overwrite, delay) {
+    if (!identity()) return;
+    clearTimeout(cloud.timer);
+    cloud.timer = setTimeout(function () { cloudSync(overwrite); }, delay || 500);
+  }
+
   var listeners = [];
   function fire() { listeners.forEach(function (f) { try { f(); } catch (e) {} }); }
 
@@ -116,11 +176,11 @@
     unlock: function (list) {
       var all = readAll(), b = bucket(all), now = Date.now(), added = [];
       list.forEach(function (i) { if (SB_META[i] && !b.ids[i]) { b.ids[i] = now; added.push(i); } });
-      if (added.length) { writeAll(all); fire(); }
+      if (added.length) { writeAll(all); fire(); cloudSoon(); }
       return added;
     },
     reset: function () {
-      var all = readAll(); delete all.users[uid()]; writeAll(all); fire();
+      var all = readAll(); delete all.users[uid()]; writeAll(all); fire(); cloudSoon(true);
     },
     // 上次來百科以後新解鎖的 id（只回報一次：呼叫後記為「看過」）
     takeNew: function () {
@@ -287,7 +347,7 @@
     [].forEach.call(steps, injectStep);
     ['idGrade', 'idClass', 'idStudent'].forEach(function (id) {
       var e = document.getElementById(id);
-      if (e) e.addEventListener('input', function () { setTimeout(paintAll, 0); });
+      if (e) e.addEventListener('input', function () { setTimeout(function () { paintAll(); cloudSoon(false, 1500); }, 0); });
     });
   }
 
@@ -296,6 +356,8 @@
     initLesson();
     SB.onChange(paintAll);
     paintAll();
+    if (identity()) cloudSync();   // 開頁就跟雲端合併（換電腦拿回解鎖）
+    else if (document.getElementById('idStudent') == null) window.addEventListener('storage', function (e) { if (e.key === 'wk_identity') cloudSoon(); });
   }
   SB._paintNav = paintNav;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
