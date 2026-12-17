@@ -229,8 +229,15 @@
   </section>
   <section class="step s-rose hidden" data-step="6">
     <div class="shead"><h2><span class="no">6</span>繳交給老師</h2><a class="wlink" href="技能百科.html#share"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 8h6"/></svg>忘記怎麼做？查技能百科</a></div>
-    <div class="sc sc-flat sc-nonum" data-sc><div class="sc-slide"><p class="sc-t">做完了，在 Canva <b>右上角</b>按 <span style="display:inline-block;background:#7c3aed;color:#fff;font-weight:800;border-radius:10px;padding:2px 12px;font-size:.95em;white-space:nowrap">繳交給老師</span></p><div class="legend"><div><span class="n">1</span><span>右上角按「繳交給老師」</span></div><div><span class="n">2</span><span>選擇你的老師</span></div><div><span class="n">3</span><span>按「傳送」</span></div></div><p class="tip">不用複製連結，也不用貼到學習單。</p></div></div><div class="terms"><span class="th">📖 名詞小卡</span><dl><div class="row"><div class="tx"><dt>繳交給老師</dt><dd>：Canva 右上角的按鈕，按了就把作品送到老師那裡</dd></div></div></dl></div>
-    <div class="checkbox"><p class="cbt">交之前檢查</p><label><input type="checkbox" class="chk"> <span>第 3 頁的卡片和交通已<b>排整齊</b></span></label><label><input type="checkbox" class="chk"> <span>第 4 頁有<b>路線圖</b>（地圖、景點順序）</span></label><label><input type="checkbox" class="chk"> <span>按了右上角<b>「繳交給老師」</b>，選對老師，按了<b>「傳送」</b></span></label></div>
+    <div class="sc sc-flat sc-nonum" data-sc><div class="sc-slide"><p class="sc-t">做完了，在 Canva <b>右上角</b>按 <span style="display:inline-block;background:#7c3aed;color:#fff;font-weight:800;border-radius:10px;padding:2px 12px;font-size:.95em;white-space:nowrap">繳交給老師</span></p><div class="legend"><div><span class="n">1</span><span>右上角按「繳交給老師」</span></div><div><span class="n">2</span><span>選擇你的老師</span></div><div><span class="n">3</span><span>按「傳送」</span></div></div><p class="tip">按完「傳送」，再做下面的第二件事：把連結貼到學習單。</p></div></div><div class="terms"><span class="th">📖 名詞小卡</span><dl><div class="row"><div class="tx"><dt>繳交給老師</dt><dd>：Canva 右上角的按鈕，按了就把作品送到老師那裡</dd></div></div></dl></div>
+    <div class="checkbox"><p class="cbt">交之前檢查</p><label><input type="checkbox" class="chk"> <span>第 3 頁的卡片和交通已<b>排整齊</b></span></label><label><input type="checkbox" class="chk"> <span>第 4 頁有<b>路線圖</b>（地圖、景點順序）</span></label><label><input type="checkbox" class="chk"> <span>按了右上角<b>「繳交給老師」</b>，選對老師，按了<b>「傳送」</b></span></label><label><input type="checkbox" class="chk"> <span>連結設成<b>「任何人都可以編輯」</b>，已貼在下面的格子</span></label></div>
+    <div class="checkbox" style="background:#E3F3FD;border-color:#7DD3FC">
+      <p class="cbt">再把連結貼在這裡</p>
+      <div class="sc sc-flat sc-nonum"><div class="sc-slide"><div class="legend"><div><span class="n">1</span><span>在 Canva 按右上角的「<b>分享</b>」</span></div><div><span class="n">2</span><span>「誰可以存取」改成「<b>任何人都可以編輯</b>」</span></div><div><span class="n">3</span><span>按「<b>複製連結</b>」，貼在下面的格子</span></div></div></div></div>
+      <label class="block text-xl font-extrabold mb-1 mt-3" for="canvaLink">Canva 連結</label>
+      <input id="canvaLink" type="text" autocomplete="off" class="w-full border-4 border-slate-300 rounded-2xl px-4 py-3 text-xl font-bold focus:border-sky-400 outline-none" style="background:#FFF8EC">
+      <p id="linkMsg" class="text-lg font-bold mt-1 min-h-[28px]"></p>
+    </div>
     <div class="checkbox" style="background:#fff7ed;border-color:#fdba74">
       <p class="sub" style="margin:0 0 6px">還沒做完？先交，之後可以再交一次。</p>
       <button id="submitBtn" class="w-full bg-orange-600 hover:bg-orange-700 text-white cute text-2xl font-extrabold rounded-2xl py-3">繳交學習單</button>
@@ -358,7 +365,7 @@ var firebaseConfig = {
   appId:"1:1034787516465:web:73c334b2ddad152c472510",
   measurementId:"G-37P75R7TZ7"
 };
-var LESSON={"ws": "g4-L08-4", "path": "g4/L08", "wstitle": "台南小導遊：Canva 導覽手冊 第 4 課（排整齊、路線圖）", "quiz": [], "names": ["認識位置按鈕", "排整齊", "畫路線", "截圖貼上", "景點順序", "交作業"], "qdefs": [{"id": "q1", "steps": [6], "label": "排整齊與路線圖", "text": "第 3 頁的行程規劃已排整齊，第 4 頁有路線圖（地圖、景點順序），並已按「繳交給老師」送出（全部勾選）。"}]};
+var LESSON={"ws": "g4-L08-4", "path": "g4/L08", "wstitle": "台南小導遊：Canva 導覽手冊 第 4 課（排整齊、路線圖）", "quiz": [], "names": ["認識位置按鈕", "排整齊", "畫路線", "截圖貼上", "景點順序", "交作業"], "qdefs": [{"id": "q1", "steps": [6], "label": "排整齊與路線圖", "text": "第 3 頁的行程規劃已排整齊，第 4 頁有路線圖（地圖、景點順序），並已按「繳交給老師」送出、貼上連結（全部勾選）。"}, {"id": "q2", "kind": "link", "label": "Canva 連結", "text": "學生貼上的 Canva 分享連結（任何人都可以編輯，老師開連結看第 3、4 頁）。"}]};
 
 (function(){
   function $(id){return document.getElementById(id);}
@@ -463,14 +470,25 @@ var LESSON={"ws": "g4-L08-4", "path": "g4/L08", "wstitle": "台南小導遊：Ca
     for(var i=0;i<cs.length;i++)if(!cs[i].checked)return false;
     return true;
   }
+  function linkOk(v){v=String(v||'').trim();return /^https:\/\/(www\.)?canva\.com\/design\/[A-Za-z0-9_-]{8,}\/[A-Za-z0-9_-]+\/(view|edit)\b/.test(v)||/^https:\/\/canva\.link\/[A-Za-z0-9]+/.test(v);}
+  function showLink(){
+    var c=$('canvaLink');if(!c)return;
+    var v=(c.value||'').trim(),m=$('linkMsg'),ok=linkOk(v);
+    m.textContent=v?(ok?'✓ 連結對了':'這看起來不是分享連結。到 Canva 按右上角「分享」→「複製連結」再貼一次'):'';
+    m.className='text-lg font-bold mt-1 min-h-[28px] '+(!v?'':(ok?'text-emerald-700':'text-amber-700'));
+  }
+  if($('canvaLink')){$('canvaLink').addEventListener('input',showLink);$('canvaLink').addEventListener('paste',function(){setTimeout(showLink,0);});}
   var sb=$('submitBtn');
   if(sb)sb.onclick=function(){
     var idn=getIdentity();
     if(!identityValid(idn)){alert('請先在最上方填好年級、班級、座號（都是數字，班級是 1 到 14）。');window.scrollTo({top:0,behavior:'smooth'});return;}
     if(!db){alert('系統尚未連線，請稍後再試或重新整理頁面。');return;}
+    var url=$('canvaLink')?($('canvaLink').value||'').trim():'';
+    if(!linkOk(url)){alert('先把 Canva 的分享連結貼在「Canva 連結」格子裡。');$('canvaLink').focus();return;}
     var answers={},qtypes={},qtexts={},exp={},done=0,lines=[];
     LESSON.qdefs.forEach(function(d){
       qtypes[d.id]='experience';qtexts[d.id]=d.text;
+      if(d.kind==='link'){answers[d.id]={url:url};exp[d.id]={given:{url:url},correct:null,isCorrect:true};done++;lines.push('Canva 連結：已貼');return;}
       {var ok=d.steps.every(stepChecksDone);
         if(d.extraFrom){var xe=document.querySelector(d.extraFrom),xt=xe?(xe.textContent||'').trim():'';answers[d.id]={done:ok,text:xt};exp[d.id]={given:{done:ok,text:xt},correct:null,isCorrect:ok};}
         else{answers[d.id]=ok;exp[d.id]={given:ok,correct:null,isCorrect:ok};}
