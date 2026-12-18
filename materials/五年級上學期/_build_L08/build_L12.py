@@ -267,8 +267,8 @@ def renum(s, n):
     return s
 
 if FRI:
-    ORDER = [STEP1, STEP2, STEP_POS, STEP3, STEP4]
-    NAMES = ['檢查Canva進度', '分享連結並繳交', '用位置對齊字幕', '認識AI語音生成', '開工具玩一玩']
+    ORDER = [STEP1, STEP_POS, STEP3, STEP4, STEP2]   # 繳交放最後
+    NAMES = ['檢查Canva進度', '用位置對齊字幕', '認識AI語音生成', '開工具玩一玩', '分享連結並繳交']
 else:
     ORDER = [STEP1, STEP2, STEP3, STEP4]
     NAMES = ['檢查Canva進度', '分享連結並繳交', '認識AI語音生成', '開工具玩一玩']
