@@ -77,7 +77,7 @@ STEP1 = '''
     </div>
     <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-emerald-700 m-0">打開你的 Canva 影片，按播放從頭看到尾</p>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">@@TILES@@</div>
+      <div class="grid grid-cols-2 gap-3 mt-4">@@TILES@@</div>
     </div>
     <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-emerald-700 m-0">我檢查過了</p>
@@ -93,8 +93,7 @@ STEP1 = '''
 '''.replace('@@TILES@@', ''.join([
     tile('sky', '①', '標題', '在最上面，從頭到尾都在'),
     tile('violet', '②', '字幕', '每一句都做成一段字幕'),
-    tile('amber', '③', '位置大小', '每段字幕都一樣'),
-    tile('rose', '④', '預覽', '播一遍，字看得清楚')]))
+    ]))
 
 SHARE_MOCK = '''<div class="mx-auto max-w-[420px] bg-[#FFF8EC] border-4 border-slate-300 rounded-2xl p-4 text-left shadow">
         <p class="font-bold text-slate-500 text-sm m-0">示意畫面：Canva 的「分享」視窗</p>
@@ -238,7 +237,7 @@ CFG = {
     'steps': NAMES,
     'reveals': [], 'revealOf': {}, 'autoFb': [], 'textSettings': [],
     'qtypes': {'prog': 'experience', 'canvaLink': 'open'},
-    'choices': {'prog': {'opts': ['標題在最上面，從頭到尾都在', '每一句都做成字幕，沒有漏掉', '每段字幕的大小、位置一樣', '預覽播一遍，字看得清楚'], 'multi': True, 'block': True}},
+    'choices': {'prog': {'opts': ['標題在最上面，從頭到尾都在', '每一句都做成字幕，沒有漏掉'], 'multi': True, 'block': True}},
     'texts': ['canvaLink'],
     'patterns': {'canvaLink': r'^https?://(www\.)?canva\.(com|link)/\S+'},
     'openQtexts': {'canvaLink': '我的 Canva 影片連結（任何人都可以編輯）。'},
@@ -248,7 +247,7 @@ HOOKS = r'''
   H.stepDone=function(n){return null;};
   H.report=function(){
     return ['Canva 連結：'+(filled(state.canvaLink)?'已貼':'還沒貼'),
-      'Canva 進度自查：已勾 '+((state.prog||[]).length)+' 項（共 4 項）'];
+      'Canva 進度自查：已勾 '+((state.prog||[]).length)+' 項（共 2 項）'];
   };
   H.showAnswers=function(){};
   H.hasContent=function(){return filled(state.canvaLink)||(state.prog||[]).length>0;};

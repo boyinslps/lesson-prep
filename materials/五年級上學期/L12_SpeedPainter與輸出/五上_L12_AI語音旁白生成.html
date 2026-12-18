@@ -150,7 +150,7 @@
     </div>
     <div class="bg-[#FFF8EC] border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-emerald-700 m-0">打開你的 Canva 影片，按播放從頭看到尾</p>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4"><div class="bg-sky-100 border-4 border-sky-300 rounded-3xl p-4 text-center"><div class="cute text-4xl font-extrabold text-sky-700">①</div><div class="cute text-xl font-extrabold text-slate-800 mt-1">標題</div><div class="text-base text-slate-600 mt-1">在最上面，從頭到尾都在</div></div><div class="bg-violet-100 border-4 border-violet-300 rounded-3xl p-4 text-center"><div class="cute text-4xl font-extrabold text-violet-700">②</div><div class="cute text-xl font-extrabold text-slate-800 mt-1">字幕</div><div class="text-base text-slate-600 mt-1">每一句都做成一段字幕</div></div><div class="bg-amber-100 border-4 border-amber-300 rounded-3xl p-4 text-center"><div class="cute text-4xl font-extrabold text-amber-700">③</div><div class="cute text-xl font-extrabold text-slate-800 mt-1">位置大小</div><div class="text-base text-slate-600 mt-1">每段字幕都一樣</div></div><div class="bg-rose-100 border-4 border-rose-300 rounded-3xl p-4 text-center"><div class="cute text-4xl font-extrabold text-rose-700">④</div><div class="cute text-xl font-extrabold text-slate-800 mt-1">預覽</div><div class="text-base text-slate-600 mt-1">播一遍，字看得清楚</div></div></div>
+      <div class="grid grid-cols-2 gap-3 mt-4"><div class="bg-sky-100 border-4 border-sky-300 rounded-3xl p-4 text-center"><div class="cute text-4xl font-extrabold text-sky-700">①</div><div class="cute text-xl font-extrabold text-slate-800 mt-1">標題</div><div class="text-base text-slate-600 mt-1">在最上面，從頭到尾都在</div></div><div class="bg-violet-100 border-4 border-violet-300 rounded-3xl p-4 text-center"><div class="cute text-4xl font-extrabold text-violet-700">②</div><div class="cute text-xl font-extrabold text-slate-800 mt-1">字幕</div><div class="text-base text-slate-600 mt-1">每一句都做成一段字幕</div></div></div>
     </div>
     <div class="bg-[#FFF8EC] border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-emerald-700 m-0">我檢查過了</p>
@@ -316,7 +316,7 @@ var firebaseConfig = {
 
 /* ===== 共用引擎：識別列／Firebase／作答狀態／繳交／教師模式／檢視／步驟分頁（依《學習單資料與提交規範》） ===== */
 (function(){
-  var C={"ws": "g5-L12", "lessonPath": "g5/L12", "title": "AI 語音旁白生成", "stateKey": "g5L12flow", "steps": ["檢查Canva進度", "分享連結並繳交", "認識AI語音生成", "開工具玩一玩"], "reveals": [], "revealOf": {}, "autoFb": [], "textSettings": [], "qtypes": {"prog": "experience", "canvaLink": "open"}, "choices": {"prog": {"opts": ["標題在最上面，從頭到尾都在", "每一句都做成字幕，沒有漏掉", "每段字幕的大小、位置一樣", "預覽播一遍，字看得清楚"], "multi": true, "block": true}}, "texts": ["canvaLink"], "patterns": {"canvaLink": "^https?://(www\\.)?canva\\.(com|link)/\\S+"}, "openQtexts": {"canvaLink": "我的 Canva 影片連結（任何人都可以編輯）。"}};
+  var C={"ws": "g5-L12", "lessonPath": "g5/L12", "title": "AI 語音旁白生成", "stateKey": "g5L12flow", "steps": ["檢查Canva進度", "分享連結並繳交", "認識AI語音生成", "開工具玩一玩"], "reveals": [], "revealOf": {}, "autoFb": [], "textSettings": [], "qtypes": {"prog": "experience", "canvaLink": "open"}, "choices": {"prog": {"opts": ["標題在最上面，從頭到尾都在", "每一句都做成字幕，沒有漏掉"], "multi": true, "block": true}}, "texts": ["canvaLink"], "patterns": {"canvaLink": "^https?://(www\\.)?canva\\.(com|link)/\\S+"}, "openQtexts": {"canvaLink": "我的 Canva 影片連結（任何人都可以編輯）。"}};
   var WS=C.ws,QUIZ_ID=C.ws,LESSON_PATH=C.lessonPath,TITLE=C.title;
   var TEACHER_EMAIL='boyin0304@slps.tn.edu.tw';
   var IS_ADMIN=location.hash==='#admin';
@@ -419,7 +419,7 @@ var firebaseConfig = {
   H.stepDone=function(n){return null;};
   H.report=function(){
     return ['Canva 連結：'+(filled(state.canvaLink)?'已貼':'還沒貼'),
-      'Canva 進度自查：已勾 '+((state.prog||[]).length)+' 項（共 4 項）'];
+      'Canva 進度自查：已勾 '+((state.prog||[]).length)+' 項（共 2 項）'];
   };
   H.showAnswers=function(){};
   H.hasContent=function(){return filled(state.canvaLink)||(state.prog||[]).length>0;};
