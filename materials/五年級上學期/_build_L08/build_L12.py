@@ -14,8 +14,9 @@ sys.path.insert(0, HERE)
 import merged_steps as M
 ROOT = os.path.dirname(HERE)                       # materials/五年級上學期
 SKEL = os.path.join(ROOT, 'L06_Docs查證文件二', '五上_L06_Docs查證文件二.html')
-OUTDIR = os.path.join(ROOT, 'L12_SpeedPainter與輸出')
-OUT = os.path.join(OUTDIR, '五上_L12_AI語音旁白生成.html')
+FRI = bool(os.environ.get('L12_FRI'))   # 週五版：多一步「用位置對齊字幕」，另存 L12_週五版（發布到 g5/L12-fri）
+OUTDIR = os.path.join(ROOT, 'L12_週五版' if FRI else 'L12_SpeedPainter與輸出')
+OUT = os.path.join(OUTDIR, '五上_L12_週五版.html' if FRI else '五上_L12_AI語音旁白生成.html')
 
 _src = io.open(os.path.join(HERE, 'canva_steps_src.py'), encoding='utf8').read().split('\nBODY = ')[0]
 NS = {'__file__': os.path.join(HERE, 'canva_steps_src.py')}
@@ -68,51 +69,9 @@ def tile(color, num, title, text):
             '<div class="cute text-xl font-extrabold text-slate-800 mt-1">@T@</div><div class="text-base text-slate-600 mt-1">@X@</div></div>'
             ).replace('@C@', color).replace('@N@', num).replace('@T@', title).replace('@X@', text)
 
-STEP0 = '''
-  <!-- ===== 步驟 1：補作業 ===== -->
-  <section class="step" data-step="1">
-    <div class="bg-white border-4 border-rose-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <h2 class="cute text-3xl font-extrabold text-rose-700 m-0">先補還沒完成的作業</h2>
-      <p class="text-slate-600 mt-2 text-lg">看班級公告的<b>圖卡</b>：圖卡上有你的<b>號碼</b>，就先補那一份。圖卡上沒有你的號碼，直接做第 2 步。</p>
-    </div>
-    <div class="grid md:grid-cols-2 gap-5 mb-5">
-      <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 shadow-sm">
-        <p class="cute text-2xl font-extrabold text-sky-700 m-0">補「台詞」</p>
-        <ol class="mt-2 space-y-1 text-lg text-slate-700 list-decimal pl-6">
-          <li>填好年級、班級、座號，拿回你的台詞表。</li>
-          <li>台詞要有 <b>5～7 句</b>，缺的補上。</li>
-          <li>做到最後，按「繳交」。</li>
-        </ol>
-        <a href="https://boyinslps.github.io/pcclass/g5/L11/" target="_blank" rel="noopener" class="cute block text-center bg-sky-600 hover:bg-sky-700 text-white text-2xl font-extrabold rounded-2xl px-6 py-4 mt-4">打開「台詞」學習單 ↗</a>
-      </div>
-      <div class="bg-white border-4 border-amber-300 rounded-3xl p-6 shadow-sm">
-        <p class="cute text-2xl font-extrabold text-amber-700 m-0">補「查證報告」</p>
-        <ol class="mt-2 space-y-1 text-lg text-slate-700 list-decimal pl-6">
-          <li>填好年級、班級、座號，拿回上次存的進度。</li>
-          <li>看圖卡上寫的缺項，把<b>每一欄</b>都寫好。</li>
-          <li>全部寫完，按「繳交學習單」。</li>
-        </ol>
-        <a href="https://boyinslps.github.io/pcclass/g5/L05-fri/" target="_blank" rel="noopener" class="cute block text-center bg-amber-600 hover:bg-amber-700 text-white text-2xl font-extrabold rounded-2xl px-6 py-4 mt-4">打開「查證報告」學習單 ↗</a>
-      </div>
-    </div>
-    <div class="bg-rose-50 border-4 border-rose-300 rounded-3xl p-5 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-rose-700 m-0">哪一班要補什麼</p>
-      <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-3 text-center">
-        <div class="bg-sky-100 border-4 border-sky-300 rounded-2xl p-3"><div class="cute text-xl font-extrabold text-slate-800">5-1</div><div class="text-base text-slate-700">台詞、查證報告</div></div>
-        <div class="bg-sky-100 border-4 border-sky-300 rounded-2xl p-3"><div class="cute text-xl font-extrabold text-slate-800">5-2</div><div class="text-base text-slate-700">台詞</div></div>
-        <div class="bg-amber-100 border-4 border-amber-300 rounded-2xl p-3"><div class="cute text-xl font-extrabold text-slate-800">5-5</div><div class="text-base text-slate-700">查證報告</div></div>
-        <div class="bg-sky-100 border-4 border-sky-300 rounded-2xl p-3"><div class="cute text-xl font-extrabold text-slate-800">5-8</div><div class="text-base text-slate-700">台詞</div></div>
-        <div class="bg-amber-100 border-4 border-amber-300 rounded-2xl p-3"><div class="cute text-xl font-extrabold text-slate-800">5-10</div><div class="text-base text-slate-700">查證報告</div></div>
-      </div>
-      <p class="text-base text-slate-600 mt-3 m-0">其他班級、或圖卡上沒有你的號碼：直接做第 2 步。</p>
-    </div>
-    <div class="stepnav"></div>
-  </section>
-'''
-
 STEP1 = '''
-  <!-- ===== 步驟 2：先檢查 Canva 進度 ===== -->
-  <section class="step hidden" data-step="2">
+  <!-- ===== 先檢查 Canva 進度 ===== -->
+  <section class="step" data-step="1">
     <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
       <h2 class="cute text-3xl font-extrabold text-emerald-700 m-0">先檢查 Canva 影片的進度</h2>
       <p class="text-slate-600 mt-2 text-lg"><b>Canva 影片還沒做完的人，先把它做完</b>，再往下一步。</p>
@@ -147,8 +106,8 @@ SHARE_MOCK = '''<div class="mx-auto max-w-[420px] bg-[#FFF8EC] border-4 border-s
       </div>'''
 
 STEP2 = '''
-  <!-- ===== 步驟 3：分享可編輯連結、繳交 ===== -->
-  <section class="step hidden" data-step="3">
+  <!-- ===== 分享可編輯連結、繳交 ===== -->
+  <section class="step hidden" data-step="2">
     <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
       <h2 class="cute text-3xl font-extrabold text-sky-700 m-0">分享「可以編輯」的連結，再繳交</h2>
       <p class="text-slate-600 mt-2 text-lg">老師要用連結打開你的影片、幫你檢查。連結要設成<b>任何人都可以編輯</b>。</p>
@@ -259,6 +218,15 @@ STEP4 = '''
         <div class="bg-white/70 rounded-2xl p-3"><div class="text-3xl">🏷</div>影片裡要寫「<b>旁白由 AI 語音合成</b>」</div>
       </div>
     </div>
+    <div class="bg-amber-50 border-4 border-amber-400 rounded-3xl p-5 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-amber-800 m-0">做好的聲音，存在 D 槽自己的資料夾</p>
+      <ol class="mt-2 space-y-2 text-lg text-slate-700 list-decimal pl-6">
+        <li>打開「檔案總管」，進到 <b>D 槽</b>，新增一個資料夾，名字取「<b>班級座號</b>」（例：50712）。</li>
+        <li>每做好一句，按「<b>下載 WAV</b>」，把檔案存進這個資料夾。檔名用句子順序：01、02、03……</li>
+        <li>如果檔案直接跑到「下載」資料夾，就把它<b>移到</b>你的資料夾裡。</li>
+        <li>不用上傳到任何地方，留在 D 槽就好。</li>
+      </ol>
+    </div>
     <div class="bg-sky-50 border-4 border-sky-300 rounded-3xl p-5 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-sky-700 m-0">用完了</p>
       <p class="text-lg text-slate-700 mt-1">關掉瀏覽器頁面，雙擊「<b>停止語音引擎.bat</b>」，把顯示卡讓給下一位同學。</p>
@@ -267,15 +235,48 @@ STEP4 = '''
   </section>
 '''.replace('@@SS@@', ss('語音工具')).replace('@@SS2@@', ss('進階'))
 
+STEP_POS = '''
+  <!-- ===== 用「位置」把字幕對齊底部 ===== -->
+  <section class="step hidden" data-step="3">
+    <div class="bg-white border-4 border-rose-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <h2 class="cute text-3xl font-extrabold text-rose-700 m-0">用「位置」，把字幕排整齊</h2>
+      <p class="text-slate-600 mt-2 text-lg">字幕用手拖，位置容易歪。用「位置」裡的對齊按鈕，每一段字幕都會排在<b>同一個地方</b>：<b>先置中，再靠下</b>。</p>
+    </div>
+    <div class="bg-white border-4 border-rose-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-rose-700 m-0">一句字幕這樣做（每一段都照做）</p>
+      @@SS@@
+      <div class="grid grid-cols-2 gap-3 mt-4 text-center">
+        <div class="bg-sky-100 border-4 border-sky-300 rounded-2xl p-3"><div class="cute text-3xl font-extrabold text-sky-700">①</div><div class="cute text-xl font-extrabold text-slate-800">置中</div><div class="text-base text-slate-600">左右排在正中間</div></div>
+        <div class="bg-amber-100 border-4 border-amber-300 rounded-2xl p-3"><div class="cute text-3xl font-extrabold text-amber-700">②</div><div class="cute text-xl font-extrabold text-slate-800">靠下</div><div class="text-base text-slate-600">貼在畫面最下面</div></div>
+      </div>
+    </div>
+    <div class="bg-emerald-50 border-4 border-emerald-300 rounded-3xl p-5 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-emerald-700 m-0">字幕的顏色、大小，一起設定</p>
+      <ul class="mt-2 space-y-2 text-lg text-slate-700 list-disc pl-6">
+        <li>先把<b>一段字幕</b>調成想要的樣子：字型、顏色、大小。</li>
+        <li>要一起改：按住 <b>Shift</b>，在時間軸把字幕<b>一個一個點選</b>起來，再改一次，全部都跟著變。</li>
+        <li>或選好那一段，按右上角的<b>「複製格式」</b>（油漆刷），再去點其他字幕。</li>
+        <li>最後每一段都做「<b>置中 → 靠下</b>」。整支影片的字幕就一模一樣了。</li>
+      </ul>
+    </div>
+    <div class="stepnav"></div>
+  </section>
+'''.replace('@@SS@@', ss('位置') if '位置' in _SSIDX else '')
+
 def renum(s, n):
     return s
 
-ORDER = [STEP0, STEP1, STEP2]   # STEP3、STEP4（AI 語音）留到下週，改這行就能加回去（記得把它們的 data-step 改成 4、5）
-NAMES = ['補作業', '檢查Canva進度', '分享連結並繳交']
+if FRI:
+    ORDER = [STEP1, STEP2, STEP_POS, STEP3, STEP4]
+    NAMES = ['檢查Canva進度', '分享連結並繳交', '用位置對齊字幕', '認識AI語音生成', '開工具玩一玩']
+else:
+    ORDER = [STEP1, STEP2, STEP3, STEP4]
+    NAMES = ['檢查Canva進度', '分享連結並繳交', '認識AI語音生成', '開工具玩一玩']
+ORDER = [re.sub(r'<section class="step( hidden)?" data-step="\d+">', '<section class="step%s" data-step="%d">' % ('' if i == 0 else ' hidden', i + 1), x, count=1) for i, x in enumerate(ORDER)]
 BODY = re.sub(r'<div class="text-[34]xl">[^<]{0,3}</div>', '', NL + ''.join(ORDER) + NL).replace('bg-white border-4', 'bg-[#FFF8EC] border-4')   # 不用 emoji
 
 CFG = {
-    'ws': 'g5-L12', 'lessonPath': 'g5/L12', 'title': '補作業與檢查 Canva 進度', 'stateKey': 'g5L12flow',
+    'ws': 'g5-L12-fri' if FRI else 'g5-L12', 'lessonPath': 'g5/L12-fri' if FRI else 'g5/L12', 'title': 'AI 語音旁白生成（週五版）' if FRI else 'AI 語音旁白生成', 'stateKey': 'g5L12frflow' if FRI else 'g5L12flow',
     'steps': NAMES,
     'reveals': [], 'revealOf': {}, 'autoFb': [], 'textSettings': [],
     'qtypes': {'prog': 'experience', 'canvaLink': 'open'},
@@ -307,7 +308,7 @@ HOOKS = r'''
 '''
 
 SPEC = {
-    'summary': '先補還沒完成的作業（台詞、查證報告）；檢查並完成 Canva 影片；把 Canva 分享權限設成「任何人都可以編輯」，貼上連結並繳交。',
+    'summary': '先檢查並完成 Canva 影片；把 Canva 分享權限設成「任何人都可以編輯」，貼上連結並繳交；'+('用「位置」把字幕置中、靠下，並一起設定格式；' if FRI else '')+'認識 AI 語音生成；開啟本機語音工具玩一玩，聲音存在 D 槽自己的資料夾。',
     'questions': [
         {'qid': 'canvaLink', 'prompt': '我的 Canva 影片連結（任何人都可以編輯）。', 'mode': 'checklist',
          'checks': [{'desc': '連結點得開，看得到影片，而且是可編輯的連結', 'pts': 13}]},
@@ -333,11 +334,11 @@ def sub1(pat, repl, s, flags=re.S):
     return new
 
 
-t = sub1(r'<title>.*?</title>', '<title>補作業與檢查 Canva 進度｜L12 教學活動</title>', t)
+t = sub1(r'<title>.*?</title>', '<title>AI 語音旁白生成'+('（週五版）' if FRI else '')+'｜L12 教學活動</title>', t)
 t = sub1(r'<h1 class="cute text-3xl md:text-5xl font-extrabold text-indigo-600">.*?</h1>',
-         '<h1 class="cute text-3xl md:text-5xl font-extrabold text-indigo-600">補作業、檢查 Canva 進度</h1>', t)
+         '<h1 class="cute text-3xl md:text-5xl font-extrabold text-indigo-600">AI 語音生成：做出影片旁白'+('（週五版）' if FRI else '')+'</h1>', t)
 t = sub1(r'<p class="text-sm text-slate-500 mt-2">L06 Docs[^<]*</p>',
-         '<p class="text-sm text-slate-500 mt-2">L12 補作業與 Canva 進度 · 教學活動流程</p>', t)
+         '<p class="text-sm text-slate-500 mt-2">L12 AI 語音旁白 · 教學活動流程</p>', t)
 i = t.index('  </header>\n') + len('  </header>\n')
 j = t.index('  <footer')
 t = t[:i] + strip_emoji(BODY) + '\n' + t[j:]

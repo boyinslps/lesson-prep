@@ -948,6 +948,17 @@ def classroom_publish(course_id, ptype, title, text, drive_id=None, link=None, d
         return {"ok": False, "error": str(e)}
 
 
+def classroom_delete(course_id, work_id, kind="courseWork"):
+    """刪除自己發的貼文（kind: courseWork 作業／問題、announcements 公告、courseWorkMaterials 教材）。"""
+    if not (course_id and work_id):
+        return {"ok": False, "error": "缺 courseId 或貼文 id"}
+    try:
+        _gapi(f"https://classroom.googleapis.com/v1/courses/{course_id}/{kind}/{work_id}", "DELETE")
+        return {"ok": True}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
 def classroom_coursework(course_id):
     """列某課程的作業（courseWork）：id＋標題＋滿分，供回寫成績時選擇。"""
     if not course_id:
@@ -1149,6 +1160,8 @@ def git_publish(group, folder):
     if not m:
         return {"ok": False, "error": "節次資料夾需以 C## 開頭" if contest else "節次資料夾需以 L## 開頭"}
     lcode = m.group(1)
+    if "週五版" in (folder or ""):
+        lcode += "-fri"   # 週五版學習單另放 g5/L##-fri/，不蓋掉一般版
     root_page = contest and lcode == "C00"
     src = safe(f"materials/{group}/{folder}")
     prod = next((src / n for n in sorted(os.listdir(src))
@@ -1503,6 +1516,8 @@ class H(BaseHTTPRequestHandler):
                     data.get("courseId", ""), data.get("type", "material"),
                     data.get("title", ""), data.get("text", ""),
                     data.get("driveId"), data.get("link"), data.get("description")))
+            if u.path == "/api/classroom-delete":
+                return self._send(200, classroom_delete(data.get("courseId", ""), data.get("id", ""), data.get("kind", "courseWork")))
             if u.path == "/api/github-publish":
                 return self._send(200, github_publish(data.get("path", ""), data.get("dest", "")))
             if u.path == "/api/git-publish":
