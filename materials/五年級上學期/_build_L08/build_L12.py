@@ -202,14 +202,18 @@ STEP4 = '''
       <p class="text-lg text-slate-600 mt-1">左右切換，一張一個動作。</p>
       <div class="mt-3">@@SS@@</div>
     </div>
-    <div class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
-      <p class="cute text-xl font-extrabold text-violet-700 m-0">想挑戰？進階版怎麼進去</p>
-      <div class="grid md:grid-cols-2 gap-3 mt-3 text-center">
+    <details class="bg-white border-4 border-violet-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <summary class="cute text-xl font-extrabold text-violet-700 cursor-pointer">想挑戰？按這裡打開：進階版怎麼玩（點一下展開、再點一下收起來）</summary>
+      <div class="grid md:grid-cols-2 gap-3 mt-4 text-center">
         <div class="bg-violet-100 border-4 border-violet-300 rounded-2xl p-4 text-lg"><div class="cute text-3xl font-extrabold text-violet-700">①</div>按頁首的「<b>進階版</b>」</div>
         <div class="bg-fuchsia-100 border-4 border-fuchsia-300 rounded-2xl p-4 text-lg"><div class="cute text-3xl font-extrabold text-fuchsia-700">②</div>有<b>更多語氣、更多聲音</b>可以玩</div>
       </div>
       <div class="mt-3">@@SS2@@</div>
-    </div>
+      <p class="cute text-xl font-extrabold text-violet-700 mt-5 mb-1">進階版的大招：用「參考聲音」</p>
+      <p class="text-lg text-slate-700 m-0">上傳一段<b>自己的錄音</b>，再把錄音裡說的話打進<b>逐字稿</b>，AI 就會學你的聲音。照著下面三張圖做：</p>
+      <div class="mt-3">@@SS3@@</div>
+      <div class="bg-rose-50 border-4 border-rose-300 rounded-2xl p-4 mt-3 text-lg text-slate-700">只能用<b>自己的聲音</b>，或<b>有人明確同意</b>你用；不能拿別人的聲音亂用。</div>
+    </details>
     <div class="bg-rose-50 border-4 border-rose-300 rounded-3xl p-5 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-rose-700 m-0">玩的時候記得</p>
       <div class="grid md:grid-cols-3 gap-3 mt-3 text-center text-lg">
@@ -233,7 +237,7 @@ STEP4 = '''
     </div>
     <div class="stepnav"></div>
   </section>
-'''.replace('@@SS@@', ss('語音工具')).replace('@@SS2@@', ss('進階'))
+'''.replace('@@SS@@', ss('語音工具')).replace('@@SS2@@', ss('進階')).replace('@@SS3@@', ss('上傳聲音'))
 
 STEP_POS = '''
   <!-- ===== 用「位置」把字幕對齊底部 ===== -->
