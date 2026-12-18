@@ -210,7 +210,7 @@ STEP4 = '''
       </div>
       <div class="mt-3">@@SS2@@</div>
       <p class="cute text-xl font-extrabold text-violet-700 mt-5 mb-1">進階版的大招：用「參考聲音」</p>
-      <p class="text-lg text-slate-700 m-0">上傳一段<b>自己的錄音</b>，再把錄音裡說的話打進<b>逐字稿</b>，AI 就會學你的聲音。照著下面三張圖做：</p>
+      <p class="text-lg text-slate-700 m-0">上傳一個<b>音檔</b>，再把和它<b>同名的 txt</b>裡的文字，<b>複製、貼進逐字稿</b>（不用自己打），AI 就會學那個聲音。照著下面三張圖做：</p>
       <div class="mt-3">@@SS3@@</div>
       <div class="bg-rose-50 border-4 border-rose-300 rounded-2xl p-4 mt-3 text-lg text-slate-700">只能用<b>自己的聲音</b>，或<b>有人明確同意</b>你用；不能拿別人的聲音亂用。</div>
     </details>
