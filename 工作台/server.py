@@ -917,8 +917,9 @@ def drive_upload(rel, name):
 
 def classroom_publish(course_id, ptype, title, text, drive_id=None, link=None, description=None):
     materials = []
-    if drive_id:
-        materials.append({"driveFile": {"driveFile": {"id": drive_id}, "shareMode": "VIEW"}})
+    for _did in ([drive_id] if isinstance(drive_id, str) else (drive_id or [])):   # 可傳單一 id 或 id 清單
+        if _did:
+            materials.append({"driveFile": {"driveFile": {"id": _did}, "shareMode": "VIEW"}})
     if link:
         materials.append({"link": {"url": link}})
     base = f"https://classroom.googleapis.com/v1/courses/{course_id}/"

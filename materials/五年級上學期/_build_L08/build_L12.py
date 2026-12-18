@@ -68,12 +68,54 @@ def tile(color, num, title, text):
             '<div class="cute text-xl font-extrabold text-slate-800 mt-1">@T@</div><div class="text-base text-slate-600 mt-1">@X@</div></div>'
             ).replace('@C@', color).replace('@N@', num).replace('@T@', title).replace('@X@', text)
 
-STEP1 = '''
-  <!-- ===== 步驟 1：先檢查 Canva 進度 ===== -->
+STEP0 = '''
+  <!-- ===== 步驟 1：補作業 ===== -->
   <section class="step" data-step="1">
+    <div class="bg-white border-4 border-rose-300 rounded-3xl p-6 mb-5 shadow-sm">
+      <h2 class="cute text-3xl font-extrabold text-rose-700 m-0">先補還沒完成的作業</h2>
+      <p class="text-slate-600 mt-2 text-lg">看班級公告的<b>圖卡</b>：圖卡上有你的<b>號碼</b>，就先補那一份。圖卡上沒有你的號碼，直接做第 2 步。</p>
+    </div>
+    <div class="grid md:grid-cols-2 gap-5 mb-5">
+      <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 shadow-sm">
+        <p class="cute text-2xl font-extrabold text-sky-700 m-0">補「台詞」</p>
+        <ol class="mt-2 space-y-1 text-lg text-slate-700 list-decimal pl-6">
+          <li>填好年級、班級、座號，拿回你的台詞表。</li>
+          <li>台詞要有 <b>5～7 句</b>，缺的補上。</li>
+          <li>做到最後，按「繳交」。</li>
+        </ol>
+        <a href="https://boyinslps.github.io/pcclass/g5/L11/" target="_blank" rel="noopener" class="cute block text-center bg-sky-600 hover:bg-sky-700 text-white text-2xl font-extrabold rounded-2xl px-6 py-4 mt-4">打開「台詞」學習單 ↗</a>
+      </div>
+      <div class="bg-white border-4 border-amber-300 rounded-3xl p-6 shadow-sm">
+        <p class="cute text-2xl font-extrabold text-amber-700 m-0">補「查證報告」</p>
+        <ol class="mt-2 space-y-1 text-lg text-slate-700 list-decimal pl-6">
+          <li>填好年級、班級、座號，拿回上次存的進度。</li>
+          <li>看圖卡上寫的缺項，把<b>每一欄</b>都寫好。</li>
+          <li>全部寫完，按「繳交學習單」。</li>
+        </ol>
+        <a href="https://boyinslps.github.io/pcclass/g5/L05-fri/" target="_blank" rel="noopener" class="cute block text-center bg-amber-600 hover:bg-amber-700 text-white text-2xl font-extrabold rounded-2xl px-6 py-4 mt-4">打開「查證報告」學習單 ↗</a>
+      </div>
+    </div>
+    <div class="bg-rose-50 border-4 border-rose-300 rounded-3xl p-5 mb-5 shadow-sm">
+      <p class="cute text-xl font-extrabold text-rose-700 m-0">哪一班要補什麼</p>
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-3 text-center">
+        <div class="bg-sky-100 border-4 border-sky-300 rounded-2xl p-3"><div class="cute text-xl font-extrabold text-slate-800">5-1</div><div class="text-base text-slate-700">台詞、查證報告</div></div>
+        <div class="bg-sky-100 border-4 border-sky-300 rounded-2xl p-3"><div class="cute text-xl font-extrabold text-slate-800">5-2</div><div class="text-base text-slate-700">台詞</div></div>
+        <div class="bg-amber-100 border-4 border-amber-300 rounded-2xl p-3"><div class="cute text-xl font-extrabold text-slate-800">5-5</div><div class="text-base text-slate-700">查證報告</div></div>
+        <div class="bg-sky-100 border-4 border-sky-300 rounded-2xl p-3"><div class="cute text-xl font-extrabold text-slate-800">5-8</div><div class="text-base text-slate-700">台詞</div></div>
+        <div class="bg-amber-100 border-4 border-amber-300 rounded-2xl p-3"><div class="cute text-xl font-extrabold text-slate-800">5-10</div><div class="text-base text-slate-700">查證報告</div></div>
+      </div>
+      <p class="text-base text-slate-600 mt-3 m-0">其他班級、或圖卡上沒有你的號碼：直接做第 2 步。</p>
+    </div>
+    <div class="stepnav"></div>
+  </section>
+'''
+
+STEP1 = '''
+  <!-- ===== 步驟 2：先檢查 Canva 進度 ===== -->
+  <section class="step hidden" data-step="2">
     <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
       <h2 class="cute text-3xl font-extrabold text-emerald-700 m-0">先檢查 Canva 影片的進度</h2>
-      <p class="text-slate-600 mt-2 text-lg">今天要幫影片加聲音。<b>Canva 影片還沒做完的人，先把它做完</b>，再往下一步。</p>
+      <p class="text-slate-600 mt-2 text-lg"><b>Canva 影片還沒做完的人，先把它做完</b>，再往下一步。</p>
     </div>
     <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm">
       <p class="cute text-xl font-extrabold text-emerald-700 m-0">打開你的 Canva 影片，按播放從頭看到尾</p>
@@ -105,8 +147,8 @@ SHARE_MOCK = '''<div class="mx-auto max-w-[420px] bg-[#FFF8EC] border-4 border-s
       </div>'''
 
 STEP2 = '''
-  <!-- ===== 步驟 2：分享可編輯連結、繳交 ===== -->
-  <section class="step hidden" data-step="2">
+  <!-- ===== 步驟 3：分享可編輯連結、繳交 ===== -->
+  <section class="step hidden" data-step="3">
     <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
       <h2 class="cute text-3xl font-extrabold text-sky-700 m-0">分享「可以編輯」的連結，再繳交</h2>
       <p class="text-slate-600 mt-2 text-lg">老師要用連結打開你的影片、幫你檢查。連結要設成<b>任何人都可以編輯</b>。</p>
@@ -128,13 +170,13 @@ STEP2 = '''
     </div>
     <div class="bg-white border-4 border-indigo-300 rounded-3xl p-5 shadow-sm text-center mt-6">
       <h2 class="cute text-xl font-extrabold text-indigo-700 mb-1">③ 繳交學習單</h2>
-      <p class="text-sm text-slate-500 mb-3">連結貼好了嗎？按下面按鈕交給老師（可以重交，會覆蓋前一次）。交完，繼續做第 3、4 步。</p>
+      <p class="text-sm text-slate-500 mb-3">連結貼好了嗎？按下面按鈕交給老師（可以重交，會覆蓋前一次）。。</p>
       <button id="submitBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white cute text-xl font-extrabold rounded-2xl py-3">繳交學習單</button>
       <p id="submitStat" class="text-sm font-bold mt-3 min-h-[20px]"></p>
     </div>
     <div id="rewardBox" class="hidden text-center bg-gradient-to-b from-indigo-100 to-sky-100 border-4 border-indigo-300 rounded-3xl p-7 mt-6">
       <div class="text-6xl mb-2 pop"></div>
-      <h2 class="cute text-3xl font-extrabold text-indigo-700">已經繳交了！先做第 3、4 步，做完再去玩。</h2>
+      <h2 class="cute text-3xl font-extrabold text-indigo-700">已經繳交了！</h2>
       <div class="flex flex-wrap gap-3 justify-center mt-4">
         <a href="@@PORTAL@@" target="_blank" rel="noopener" class="cute inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-2xl font-extrabold rounded-2xl px-10 py-4">電腦教室遊戲網站</a>
       </div>
@@ -228,12 +270,12 @@ STEP4 = '''
 def renum(s, n):
     return s
 
-ORDER = [STEP1, STEP2, STEP3, STEP4]
-NAMES = ['檢查Canva進度', '分享連結並繳交', '認識AI語音生成', '開工具玩一玩']
+ORDER = [STEP0, STEP1, STEP2]   # STEP3、STEP4（AI 語音）留到下週，改這行就能加回去（記得把它們的 data-step 改成 4、5）
+NAMES = ['補作業', '檢查Canva進度', '分享連結並繳交']
 BODY = re.sub(r'<div class="text-[34]xl">[^<]{0,3}</div>', '', NL + ''.join(ORDER) + NL).replace('bg-white border-4', 'bg-[#FFF8EC] border-4')   # 不用 emoji
 
 CFG = {
-    'ws': 'g5-L12', 'lessonPath': 'g5/L12', 'title': 'AI 語音旁白生成', 'stateKey': 'g5L12flow',
+    'ws': 'g5-L12', 'lessonPath': 'g5/L12', 'title': '補作業與檢查 Canva 進度', 'stateKey': 'g5L12flow',
     'steps': NAMES,
     'reveals': [], 'revealOf': {}, 'autoFb': [], 'textSettings': [],
     'qtypes': {'prog': 'experience', 'canvaLink': 'open'},
@@ -265,7 +307,7 @@ HOOKS = r'''
 '''
 
 SPEC = {
-    'summary': '先檢查並完成 Canva 影片；把 Canva 分享權限設成「任何人都可以編輯」，貼上連結並繳交；認識 AI 語音生成；開啟本機語音工具玩一玩（簡單版、進階版）。',
+    'summary': '先補還沒完成的作業（台詞、查證報告）；檢查並完成 Canva 影片；把 Canva 分享權限設成「任何人都可以編輯」，貼上連結並繳交。',
     'questions': [
         {'qid': 'canvaLink', 'prompt': '我的 Canva 影片連結（任何人都可以編輯）。', 'mode': 'checklist',
          'checks': [{'desc': '連結點得開，看得到影片，而且是可編輯的連結', 'pts': 13}]},
@@ -291,11 +333,11 @@ def sub1(pat, repl, s, flags=re.S):
     return new
 
 
-t = sub1(r'<title>.*?</title>', '<title>AI 語音旁白生成｜L12 教學活動</title>', t)
+t = sub1(r'<title>.*?</title>', '<title>補作業與檢查 Canva 進度｜L12 教學活動</title>', t)
 t = sub1(r'<h1 class="cute text-3xl md:text-5xl font-extrabold text-indigo-600">.*?</h1>',
-         '<h1 class="cute text-3xl md:text-5xl font-extrabold text-indigo-600">AI 語音生成：做出影片旁白</h1>', t)
+         '<h1 class="cute text-3xl md:text-5xl font-extrabold text-indigo-600">補作業、檢查 Canva 進度</h1>', t)
 t = sub1(r'<p class="text-sm text-slate-500 mt-2">L06 Docs[^<]*</p>',
-         '<p class="text-sm text-slate-500 mt-2">L12 AI 語音旁白 · 教學活動流程</p>', t)
+         '<p class="text-sm text-slate-500 mt-2">L12 補作業與 Canva 進度 · 教學活動流程</p>', t)
 i = t.index('  </header>\n') + len('  </header>\n')
 j = t.index('  <footer')
 t = t[:i] + strip_emoji(BODY) + '\n' + t[j:]
