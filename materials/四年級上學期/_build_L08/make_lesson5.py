@@ -194,7 +194,7 @@ sections = (section(1, 'sky', '介紹景點', 'save-photo', b1, hidden=False)
             + section(2, 'teal', '放照片', 'paste-image', b2)
             + section(3, 'orange', '標題與資訊', 'add-text', b3)
             + section(4, 'violet', '寫介紹', 'edit-text', b4)
-            + section(5, 'teal', '再做其他景點', 'page', b5)
+            + section(5, 'teal', '再做其他景點', 'copy-paste', b5)
             + s5)
 
 lesson5 = dict(ws='g4-L08-5', path='g4/L08', wstitle='台南小導遊：Canva 導覽手冊 第 5 課（第 1 站景點頁）', quiz=[],

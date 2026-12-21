@@ -81,6 +81,8 @@ def sync_skills(arr):
         if i in first:
             a['lesson'] = first[i]
             a['tag'] = '第 %d 課' % first[i]
+        elif i in D.BEAUTY:
+            a['tag'], a['lesson'] = '美化小技巧', 0
         elif i in D.LATER:
             a['tag'], lesson = D.LATER[i]
             a['lesson'] = lesson or 0
@@ -95,8 +97,19 @@ def sync_skills(arr):
     return arr
 
 
+BEAUTY_CSS = ('  .c-beauty{--c:#a16207;--cbg:#FEF3C7;--cbd:#FCD34D}\n')
+
+
+def patch_cats(s):
+    if '["beauty"' not in s:
+        s = s.replace('["page", "頁面"], ["done", "完成"]]', '["page", "頁面"], ["beauty", "美化"], ["done", "完成"]]', 1)
+    if '.c-beauty{' not in s:
+        s = s.replace('  .c-done{', BEAUTY_CSS + '  .c-done{', 1)
+    return s
+
+
 def sync_html(path):
-    s = rd(path)
+    s = patch_cats(rd(path))
     m = RE_SK.search(s)
     arr = sync_skills(json.loads(m.group(1)))
     s = s[:m.start(1)] + json.dumps(arr, ensure_ascii=False) + s[m.end(1):]

@@ -91,7 +91,45 @@ NEW_CARDS = [
          media=['big', 'A > B > C'],
          points=['先把輸入法切成<b>英文</b>', '按住 <kbd>Shift</kbd>，再按<b>ㄡ</b>那一顆鍵（逗號、句號旁邊那顆）',
                  '用 <b>&gt;</b> 把一個一個連起來，例：A &gt; B &gt; C']),
+    # ---- 美化技巧（自己看的：沒有哪一課教，學生想讓作品更好看時來查；步驟圖由 工作台/步驟影片工具/build_l08_beautify_imgs.py 畫）----
+    dict(id='recolor', cat='beauty', title='改形狀的顏色',
+         kw=['顏色', '改色', '換色', '色塊', '色碼', '變色', '調色', '美化', '好看', '形狀顏色'],
+         media=['op', '改顏色'],
+         points=['點一下形狀，上面工具列最左邊會出現<b>顏色色塊</b>', '按色塊，左邊打開顏色面板，<b>點一個顏色</b>就換好了',
+                 '想要自己的顏色：按「<b>＋ 新增顏色</b>」，拖色盤或打色碼', '字太淡看不清楚？把<b>字也改成深色</b>（深字配淡底）'],
+         ssrefs=[('改顏色', i, None) for i in range(4)]),
+    dict(id='gradient', cat='beauty', title='漸層色（兩種顏色慢慢變）',
+         kw=['漸層', '漸變', '兩種顏色', '彩虹', '顏色漸漸', '美化', '好看', '色塊', '背景'],
+         media=['op', '漸層色'],
+         points=['點形狀，按工具列的<b>顏色色塊</b>', '顏色面板往下捲，找到「<b>漸層</b>」，點一個現成的',
+                 '自己調：「＋ 新增顏色」→「<b>漸層</b>」分頁→再按「＋」加第二種顏色', '漸層上的字要<b>對比夠</b>，看不清就改字的顏色'],
+         ssrefs=[('漸層色', i, None) for i in range(4)]),
+    dict(id='mask', cat='beauty', title='遮罩：把照片裁成圓形、愛心…',
+         kw=['遮罩', '相框', '邊框', '圓形', '愛心', '星星', '裁切', '裁成', '圖片變形狀', '框', '美化', '好看', '照片'],
+         media=['op', '圖片遮罩'],
+         points=['左邊按「<b>元素</b>」，搜尋「<b>圓形相框</b>」（也可以搜愛心、星星）', '點一個相框，放到頁面上',
+                 '把照片<b>拖到相框上</b>再放開，照片就被裁成相框的形狀', '照片位置不對：<b>連按兩下照片</b>，拖一拖調位置'],
+         ssrefs=[('圖片遮罩', i, None) for i in range(4)]),
+    dict(id='opacity', cat='beauty', title='調透明度（變半透明）',
+         kw=['透明', '透明度', '半透明', '淡一點', '蓋在照片上', '浮水印', '美化', '好看', '滑桿'],
+         media=['op', '調透明度'],
+         points=['點一下要變透明的東西（文字、形狀、圖片都可以）', '按上面工具列的「<b>透明度</b>」（像小格子的按鈕）',
+                 '<b>拖滑桿</b>或打數字：數字越小越透明', '常用：<b>白色方塊放在照片上、調透明</b>，字就看得清楚'],
+         ssrefs=[('調透明度', i, None) for i in range(3)]),
+    dict(id='sticker', cat='beauty', title='加素材圖案，再改顏色',
+         kw=['素材', '貼圖', '圖案', '插圖', '圖形', '花朵', '裝飾', '改素材顏色', '美化', '好看', '元素'],
+         media=['op', '加素材圖案'],
+         points=['左邊按「<b>元素</b>」，搜尋想要的，例如「花朵」「旅遊」「小吃」', '點一個素材放到頁面上，拉<b>四個角的白點</b>調大小',
+                 '點素材，工具列有<b>顏色色塊</b>：有幾個色塊就能改幾種顏色', '沒有色塊的素材不能改色，換一個有色塊的'],
+         ssrefs=[('加素材圖案', i, None) for i in range(4)]),
+    dict(id='page-bg', cat='beauty', title='換整頁的背景顏色',
+         kw=['背景', '背景顏色', '頁面顏色', '底色', '整頁', '淡色', '美化', '好看', '換背景'],
+         media=['op', '背景顏色'],
+         points=['點一下頁面的<b>空白處</b>（不要點到字或圖）', '按工具列最左邊的「<b>顏色色塊</b>」，這個色塊管整頁背景',
+                 '選一個<b>淡淡的顏色</b>，字和圖才看得清楚'],
+         ssrefs=[('背景顏色', i, None) for i in range(3)]),
 ]
+BEAUTY = ['recolor', 'gradient', 'mask', 'opacity', 'sticker', 'page-bg']
 
 
 # ---------- SVG 封面 ----------
@@ -179,6 +217,19 @@ COVERS = {
     'arrow-sign': '<circle cx="20" cy="45" r="10" %s/><circle cx="60" cy="45" r="10" %s/><circle cx="100" cy="45" r="10" %s/>'
                   '<path d="M33 35l8 10-8 10M73 35l8 10-8 10" stroke-width="5"/>' % (P, P, P),
 }
+
+COVERS.update({
+    'recolor': '<path d="M60 12C48 30 36 40 36 54a24 24 0 0 0 48 0C84 40 72 30 60 12z" %s/><path d="M48 56a12 12 0 0 0 10 12" stroke-width="3"/>'
+               '<rect x="16" y="74" width="88" height="8" rx="4" %s/>' % (P, S),
+    'gradient': '<defs><linearGradient id="sbgrad" x1="0" x2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".9"/>'
+                '<stop offset="1" stop-color="currentColor" stop-opacity=".08"/></linearGradient></defs>'
+                '<rect x="14" y="16" width="92" height="58" rx="10" fill="url(#sbgrad)"/>',
+    'mask': '<circle cx="60" cy="44" r="32" %s/><path d="M32 62l16-18 12 12 8-8 18 14a32 32 0 0 1-54 0z" %s/><circle cx="72" cy="30" r="5" %s/>' % (P, T, S),
+    'opacity': '<circle cx="46" cy="44" r="26" %s/><circle cx="74" cy="44" r="26" %s stroke-dasharray="4 5"/>' % (S.replace('"currentColor"', '"currentColor"'), T),
+    'sticker': '<circle cx="60" cy="24" r="12" %s/><circle cx="82" cy="40" r="12" %s/><circle cx="74" cy="64" r="12" %s/><circle cx="46" cy="64" r="12" %s/>'
+               '<circle cx="38" cy="40" r="12" %s/><circle cx="60" cy="46" r="9" %s/>' % (P, P, P, P, P, S),
+    'page-bg': '<rect x="26" y="10" width="68" height="70" rx="4" %s/><rect x="36" y="26" width="48" height="16" rx="6" %s/><path d="M38 56h44M38 66h28" stroke-width="3"/>' % (T, P),
+})
 
 # 其餘沒設定封面的卡，用這個
 GENERIC = '<rect x="26" y="14" width="68" height="62" rx="6" %s/><path d="M38 34h44M38 46h44M38 58h26"/>' % P
