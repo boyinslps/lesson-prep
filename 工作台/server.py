@@ -246,6 +246,11 @@ def fetch_title(url):
     if not url:
         return {"ok": False, "error": "缺 url"}
     try:
+        # 貼進來的網址可能直接帶中文（例：…/第4課_排整齊.html），urllib 只吃 ASCII，先把路徑與查詢編碼
+        _pu = urllib.parse.urlsplit(url.strip())
+        _safe = "/%:@!$&'()*+,;=-._~"
+        url = urllib.parse.urlunsplit((_pu.scheme, _pu.netloc, urllib.parse.quote(_pu.path, safe=_safe),
+                                       urllib.parse.quote(_pu.query, safe=_safe + "?"), ""))
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 beikeCockpit"})
         with urllib.request.urlopen(req, timeout=20) as r:
             raw = r.read(60000).decode("utf-8", "replace")
