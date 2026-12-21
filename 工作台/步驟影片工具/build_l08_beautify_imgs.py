@@ -55,6 +55,7 @@ SIDE = ['範本', '元素', '文字', '品牌', '上傳', '工具', '專案', '�
 def sidebar(im, active):
     d = ImageDraw.Draw(im)
     d.rectangle([0, 46, 76, H], fill=(250, 250, 253))
+    d.line([(76, 46), (76, H)], fill=(215, 219, 232), width=2)
     for i, t in enumerate(SIDE):
         cy = 90 + i * 70
         if t == active:
@@ -163,6 +164,11 @@ def flower(d, cx, cy, r, petal, center=(250, 204, 21)):
     d.ellipse((cx - r * 0.3, cy - r * 0.3, cx + r * 0.3, cy + r * 0.3), fill=center)
 
 
+def thumb(im, box):
+    photo(im, box)
+    ImageDraw.Draw(im).rectangle(box, outline=(170, 175, 195), width=2)
+
+
 def photo(im, box, circle=False):
     x0, y0, x1, y1 = box
     tmp = Image.new('RGB', (x1 - x0, y1 - y0))
@@ -188,7 +194,8 @@ CARD = (980, 210, 1180, 300)
 def page(im, bg=(255, 255, 255)):
     d = ImageDraw.Draw(im)
     d.rectangle([374, 100, W, 640], fill=(235, 238, 245))
-    d.rectangle(PG, fill=bg)
+    d.rectangle([PG[0] + 5, PG[1] + 6, PG[2] + 5, PG[3] + 6], fill=(214, 218, 230))
+    d.rectangle(PG, fill=bg, outline=(190, 195, 212), width=2)
     d.text((PG[0], PG[1] - 16), '第 3 頁', font=F(13), fill=(100, 104, 120), anchor='lm')
     return d
 
@@ -321,7 +328,7 @@ def s_mask(step):
         d.text((104, 82), '上傳', font=F(17), fill=INK, anchor='lm')
         d.text((96, 150), '你的照片', font=F(15), fill=INK, anchor='lm')
         for i in range(3):
-            photo(im, (96 + i * 88, 176, 176 + i * 88, 246))
+            thumb(im, (96 + i * 88, 176, 176 + i * 88, 246))
         d = page(im)
         d.ellipse(FR_BOX, fill=(215, 219, 230)); sel(d, FR_BOX)
         # 拖曳箭頭
@@ -332,7 +339,7 @@ def s_mask(step):
         d = panel_base(im, None)
         d.text((104, 82), '上傳', font=F(17), fill=INK, anchor='lm')
         for i in range(3):
-            photo(im, (96 + i * 88, 176, 176 + i * 88, 246))
+            thumb(im, (96 + i * 88, 176, 176 + i * 88, 246))
         d = page(im)
         photo(im, FR_BOX, circle=True)
         d = ImageDraw.Draw(im); sel(d, FR_BOX, handles=True)
@@ -346,6 +353,7 @@ def s_opacity(step):
 
     def draw_content(alpha):
         photo(im, RB)
+        ImageDraw.Draw(im).rectangle(RB, outline=(170, 175, 195), width=2)
         ov = Image.new('RGBA', (W, H), (0, 0, 0, 0))
         od = ImageDraw.Draw(ov)
         od.rounded_rectangle((985, 250, 1175, 350), 20, fill=(255, 255, 255, int(255 * alpha)))
@@ -393,7 +401,7 @@ def s_sticker(step):
         d.text((96, 186), '圖像', font=F(15), fill=INK, anchor='lm')
         for i in range(6):
             cx, cy = 130 + (i % 3) * 86, 250 + (i // 3) * 92
-            d.rounded_rectangle((cx - 36, cy - 36, cx + 36, cy + 36), 10, fill=(246, 247, 251))
+            d.rounded_rectangle((cx - 36, cy - 36, cx + 36, cy + 36), 10, fill=(246, 247, 251), outline=(200, 205, 220), width=2)
             flower(d, cx, cy, 28, [(244, 114, 182), (251, 146, 60), (167, 139, 250)][i % 3])
         return im, [(216, 129, 270, 52)]
     if step == 2:
@@ -402,7 +410,7 @@ def s_sticker(step):
         search_box(d, 108, '花朵')
         for i in range(6):
             cx, cy = 130 + (i % 3) * 86, 250 + (i // 3) * 92
-            d.rounded_rectangle((cx - 36, cy - 36, cx + 36, cy + 36), 10, fill=(246, 247, 251))
+            d.rounded_rectangle((cx - 36, cy - 36, cx + 36, cy + 36), 10, fill=(246, 247, 251), outline=(200, 205, 220), width=2)
             flower(d, cx, cy, 28, [(244, 114, 182), (251, 146, 60), (167, 139, 250)][i % 3])
         d = page(im)
         flower(d, FC[0], FC[1], 70, (244, 114, 182))
@@ -433,21 +441,21 @@ def s_bg(step):
         ImageDraw.Draw(im).text((104, 82), '元素', font=F(17), fill=INK, anchor='lm')
         d = page(im)
         d.rectangle(PG, outline=(139, 92, 246), width=4)
-        rr(d, CARD, 22, fill=(203, 213, 225)); card_text(d, CARD)
+        rr(d, CARD, 22, fill=(203, 213, 225), outline=(150, 160, 180), w=2); card_text(d, CARD)
         p = toolbar(im, [('sw', (255, 255, 255)), ('sep', ''), ('txt', '動畫'), ('tr', '')], x0=500)
         return im, [(1080, 520, 260, 130)]
     if step == 2:
         pos = color_panel(im)
         d = page(im)
         d.rectangle(PG, outline=(139, 92, 246), width=4)
-        rr(d, CARD, 22, fill=(203, 213, 225)); card_text(d, CARD)
+        rr(d, CARD, 22, fill=(203, 213, 225), outline=(150, 160, 180), w=2); card_text(d, CARD)
         p = toolbar(im, [('sw', (255, 255, 255)), ('sep', ''), ('txt', '動畫'), ('tr', '')], x0=500)
         return im, [(p['sw'][0], p['sw'][1], 40, 40)]
     if step == 3:
         pos = color_panel(im)
         d = page(im, bg=(255, 247, 237))
         d.rectangle(PG, outline=(139, 92, 246), width=4)
-        rr(d, CARD, 22, fill=(203, 213, 225)); card_text(d, CARD)
+        rr(d, CARD, 22, fill=(203, 213, 225), outline=(150, 160, 180), w=2); card_text(d, CARD)
         toolbar(im, [('sw', (255, 247, 237)), ('sep', ''), ('txt', '動畫'), ('tr', '')], x0=500)
         cx, cy = pos['c11']
         return im, [(cx, cy, 50, 50)]
