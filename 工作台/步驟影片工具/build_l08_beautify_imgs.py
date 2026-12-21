@@ -152,6 +152,9 @@ def toolbar(im, items, x0=430, y0=58):
             d.line([(cx, cy - 14), (cx, cy + 14)], fill=(220, 224, 234), width=2)
         elif k == 'ico':
             d.rounded_rectangle((cx - 12, cy - 12, cx + 12, cy + 12), 4, outline=(90, 94, 110), width=3)
+            d.line([(cx - 7, cy - 4), (cx + 7, cy - 4)], fill=(90, 94, 110), width=2)
+            d.line([(cx - 7, cy + 3), (cx + 7, cy + 3)], fill=(90, 94, 110), width=4)
+            pos['ico%d' % sum(1 for q in pos if q.startswith('ico'))] = (cx, cy)
         x += w
     return pos
 
@@ -390,6 +393,53 @@ def s_opacity(step):
         return im, [(x + 105, y + 48, 50, 40)]
 
 
+def s_border(step):
+    im = canvas('元素')
+    base = (255, 247, 237)
+    OR = COLORS[1]
+    panel_base(im)
+    ImageDraw.Draw(im).text((104, 82), '元素', font=F(17), fill=INK, anchor='lm')
+    d = page(im)
+    has = step >= 3
+    col = OR if step == 4 else (30, 41, 59)
+    wd = 6 if has else 0
+    if has:
+        rr(d, CARD, 22, fill=base, outline=col, w=wd)
+        if step == 3:
+            pass
+    else:
+        rr(d, CARD, 22, fill=base)
+    card_text(d, CARD)
+    sel(d, CARD)
+    p = toolbar(im, [('sw', base), ('sep', ''), ('ico', ''), ('ico', ''), ('sep', ''), ('txt', '效果'), ('txt', '動畫'), ('txt', '位置'), ('tr', '')])
+    if step == 1:
+        return im, [(1080, 255, 260, 110)]
+    if step == 2:
+        return im, [(p['ico0'][0], p['ico0'][1], 40, 40)]
+    # 框線樣式面板
+    d = ImageDraw.Draw(im)
+    x, y = p['ico0'][0] - 30, 112
+    rr(d, (x, y, x + 300, y + 190), 14, fill='white', outline=(226, 229, 238), w=2)
+    d.text((x + 18, y + 22), '框線樣式', font=F(15), fill=INK, anchor='lm')
+    for i in range(3):
+        bx = x + 18 + i * 90
+        rr(d, (bx, y + 42, bx + 78, y + 84), 8, fill=(246, 247, 251) if i != 0 else (230, 224, 252), outline=(210, 214, 226), w=2)
+    d.line([(x + 30, y + 63), (x + 84, y + 63)], fill=INK, width=4)
+    for k in range(4):
+        d.line([(x + 120 + k * 14, y + 63), (x + 128 + k * 14, y + 63)], fill=INK, width=4)
+    d.text((x + 18, y + 108), '框線粗細', font=F(14), fill=INK, anchor='lm')
+    d.line([(x + 18, y + 134), (x + 210, y + 134)], fill=(200, 204, 216), width=6)
+    d.line([(x + 18, y + 134), (x + 120, y + 134)], fill=(139, 92, 246), width=6)
+    d.ellipse((x + 110, y + 124, x + 130, y + 144), fill='white', outline=(139, 92, 246), width=3)
+    rr(d, (x + 226, y + 118, x + 272, y + 150), 8, fill=(246, 247, 251), outline=(210, 214, 226))
+    d.text((x + 249, y + 134), '6', font=F(14), fill=INK, anchor='mm')
+    d.text((x + 18, y + 168), '顏色', font=F(14), fill=INK, anchor='lm')
+    d.ellipse((x + 78, y + 156, x + 102, y + 180), fill=col, outline=(190, 194, 210), width=2)
+    if step == 3:
+        return im, [(x + 40, y + 63, 80, 46), (x + 120, y + 134, 36, 36)]
+    return im, [(x + 90, y + 168, 36, 36)]
+
+
 def s_sticker(step):
     im = canvas('元素')
     d = page(im)
@@ -487,6 +537,11 @@ GROUPS = {
         ('點一個素材，放到頁面上', '拉四個角的白點調大小'),
         ('點素材，按工具列的「顏色色塊」', '有幾個色塊就能改幾種顏色；沒有色塊的素材不能改色'),
         ('點一個新顏色，花就換色了', '素材改色，整頁的顏色就能搭配起來')]),
+    '加框線': (s_border, [
+        ('點一下形狀或圖片', '框線可以讓它跟背景分開，更清楚'),
+        ('按上面工具列的「框線樣式」', '長得像幾條粗細不同的線'),
+        ('選實線或虛線，拖滑桿調粗細', '數字越大，框線越粗；文字不能用這個加框'),
+        ('按下面的「顏色」色塊，換框線顏色', '框線顏色和裡面的顏色要分得開')]),
     '背景顏色': (s_bg, [
         ('點一下頁面的空白處', '整張紙外面出現紫色框，工具列變成頁面的'),
         ('按工具列最左邊的「顏色色塊」', '這個色塊管的是整頁的背景'),

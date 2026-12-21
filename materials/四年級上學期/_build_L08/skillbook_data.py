@@ -122,6 +122,12 @@ NEW_CARDS = [
          points=['左邊按「<b>元素</b>」，搜尋想要的，例如「花朵」「旅遊」「小吃」', '點一個素材放到頁面上，拉<b>四個角的白點</b>調大小',
                  '點素材，工具列有<b>顏色色塊</b>：有幾個色塊就能改幾種顏色', '沒有色塊的素材不能改色，換一個有色塊的'],
          ssrefs=[('加素材圖案', i, None) for i in range(4)]),
+    dict(id='border', cat='beauty', title='加框線（形狀、圖片）',
+         kw=['框線', '邊框', '外框', '框框', '線條', '虛線', '實線', '粗細', '描邊', '框起來', '美化', '好看'],
+         media=['op', '加框線'],
+         points=['點一下形狀或圖片，按上面工具列的「<b>框線樣式</b>」', '選<b>實線</b>或<b>虛線</b>，拖滑桿調<b>粗細</b>',
+                 '按下面的「<b>顏色</b>」色塊，換框線的顏色', '文字不能用這個加框線；想框住文字，就在文字後面放一個有框線的形狀'],
+         ssrefs=[('加框線', i, None) for i in range(4)]),
     dict(id='page-bg', cat='beauty', title='換整頁的背景顏色',
          kw=['背景', '背景顏色', '頁面顏色', '底色', '整頁', '淡色', '美化', '好看', '換背景'],
          media=['op', '背景顏色'],
@@ -129,7 +135,7 @@ NEW_CARDS = [
                  '選一個<b>淡淡的顏色</b>，字和圖才看得清楚'],
          ssrefs=[('背景顏色', i, None) for i in range(3)]),
 ]
-BEAUTY = ['recolor', 'gradient', 'mask', 'opacity', 'sticker', 'page-bg']
+BEAUTY = ['recolor', 'gradient', 'mask', 'opacity', 'sticker', 'border', 'page-bg']
 
 
 # ---------- SVG 封面 ----------
@@ -228,6 +234,7 @@ COVERS.update({
     'opacity': '<circle cx="46" cy="44" r="26" %s/><circle cx="74" cy="44" r="26" %s stroke-dasharray="4 5"/>' % (S.replace('"currentColor"', '"currentColor"'), T),
     'sticker': '<circle cx="60" cy="24" r="12" %s/><circle cx="82" cy="40" r="12" %s/><circle cx="74" cy="64" r="12" %s/><circle cx="46" cy="64" r="12" %s/>'
                '<circle cx="38" cy="40" r="12" %s/><circle cx="60" cy="46" r="9" %s/>' % (P, P, P, P, P, S),
+    'border': '<rect x="18" y="22" width="84" height="46" rx="12" %s stroke-width="6"/><rect x="30" y="34" width="60" height="22" rx="6" stroke-dasharray="5 5" stroke-width="2.6"/>' % P,
     'page-bg': '<rect x="26" y="10" width="68" height="70" rx="4" %s/><rect x="36" y="26" width="48" height="16" rx="6" %s/><path d="M38 56h44M38 66h28" stroke-width="3"/>' % (T, P),
 })
 
