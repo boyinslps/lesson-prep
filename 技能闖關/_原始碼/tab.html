@@ -1,33 +1,72 @@
-<main><div class="wrap" style="padding-top:40px;padding-bottom:40px;max-width:560px">
-  <div class="box" style="text-align:center">
-    <h2 id="tabTitle">練習分頁</h2>
-    <div id="tabMsg"><p>連線中…</p></div>
-  </div>
-</div></main>
+<style>
+  .tabcard ol{list-style:decimal;text-align:left;padding-left:1.6em;margin:16px auto;max-width:420px;font-size:20px;line-height:1.9}
+  .tabcard ol li.is-done{color:#475063;text-decoration:line-through}
+  .tabcard ol li.is-now{font-weight:900}
+  .tab-arrow{position:fixed;top:8px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;animation:tab-bob 1s ease-in-out infinite}
+  .tab-arrow span{background:#1e293b;color:#fff8ec;border-radius:8px;padding:6px 12px;font-weight:700;white-space:nowrap}
+  @keyframes tab-bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+  @media (prefers-reduced-motion:reduce){.tab-arrow{animation:none}}
+</style>
+<main class="tabcard" id="tabMain">
+  <h1 id="tabTitle">練習分頁</h1>
+  <div id="tabMsg"><p>連線中……</p></div>
+</main>
+<div id="tabArrow"></div>
 <script>
-/* 給「分頁」類關卡用的另一個分頁：和關卡頁用 BroadcastChannel 溝通（同一個網站才收得到）
+/* 「分頁」類關卡用的另一個分頁：和關卡頁用 BroadcastChannel 溝通（同一個網站才收得到）
    網址 #後面是關卡給的 sid；hello → 關卡回 code；切到這頁時送 seen；關掉時送 bye */
 (function(){
-  var sid=(location.hash||'').slice(1), msg=document.getElementById('tabMsg');
-  if(!sid||!window.BroadcastChannel){msg.innerHTML='<p>請從「電腦急救站」的關卡打開這一頁。</p>';return;}
-  var ch=new BroadcastChannel('skillquest-tab'), got=false;
-  function send(type){ch.postMessage({sid:sid,type:type});}
+  var sid=(location.hash||'').slice(1), msg=document.getElementById('tabMsg'), title=document.getElementById('tabTitle');
+  var arrowBox=document.getElementById('tabArrow');
+  function fail(t){msg.innerHTML='<p>'+t+'</p>';}
+  if(!sid||!window.BroadcastChannel){fail('請從「電腦快手」的關卡打開這一頁。');return;}
+  var ch=new BroadcastChannel('skillquest-tab'), got=false, guide=false, mode='';
+  var me=Math.random().toString(36).slice(2,8);   // 每開一次分頁一個編號
+  function send(type){ch.postMessage({sid:sid,type:type,tab:me});}
+  function name(t){title.textContent=t;document.title=t;}
+  // 箭頭指向畫面上方（分頁列、網址列在網頁外面）
+  function arrow(text,left){
+    arrowBox.innerHTML=text?'<div class="tab-arrow" style="left:'+left+'"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4L58 32H43v28H21V32H6z" style="fill:var(--ghost,#C46A00)" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/></svg><span>'+text+'</span></div>':'';
+  }
+  function list(items,now){return '<ol>'+items.map(function(t,i){return '<li class="'+(i<now?'is-done':i===now?'is-now':'')+'">'+t+'</li>';}).join('')+'</ol>';}
+
+  var urlStep=0;
+  function paintUrl(){
+    var items=['點畫面最上面的<b>網址列</b>，整串會變藍色','按住 <kbd>Ctrl</kbd>，再按 <kbd>C</kbd>','點「電腦快手」分頁回去'];
+    msg.innerHTML='<p>把這一頁的網址複製起來。</p>'+(guide?list(items,urlStep):'');
+    ch.postMessage({sid:sid,type:'urlstep',n:urlStep,tab:me});
+    if(guide)arrow(urlStep===0?'網址列在上面':urlStep===1?'按 Ctrl＋C':'點上面的分頁回去',urlStep===2?'8%':'30%');
+  }
   ch.onmessage=function(e){
     var d=e.data||{};if(d.sid!==sid)return;
     if(d.type==='ping'){send('pong');return;}
     if(d.type!=='code')return;
-    got=true;
-    if(d.mode==='url'){msg.innerHTML='<p style="font-size:20px;font-weight:700">把這一頁的網址複製下來</p><p style="color:var(--sub)">① 點一下最上面的<b>網址列</b>（網址會整個變藍）<br>② 按 <kbd>Ctrl</kbd>＋<kbd>C</kbd> 複製<br>③ 切回「電腦急救站」的分頁，貼到框框裡</p>';return;}
-    if(d.mode==='close'){msg.innerHTML='<p style="font-size:20px;font-weight:700">這是要練習「關掉」的分頁</p><p style="color:var(--sub)">按 <kbd>Ctrl</kbd>＋<kbd>W</kbd> 把它關掉（或按分頁上的 ×）。</p>';if(document.visibilityState==='visible')send('seen');return;}
-    if(d.mode==='back'){msg.innerHTML='<p style="font-size:22px;font-weight:900;color:var(--green)">救回來了！</p><p style="color:var(--sub)">切回「電腦急救站」的分頁看看。</p>';return;}
-    document.getElementById('tabTitle').textContent='密碼小卡';document.title='密碼小卡｜電腦急救站';
-    msg.innerHTML='<p>密碼是</p><p style="font-size:56px;font-weight:900;letter-spacing:10px;margin:0;color:var(--navy)">'+Quest.esc(d.code)+'</p>'+
-      '<p style="color:var(--sub)">記住它，切回「電腦急救站」的分頁輸入。<br>切換方法：點上面的分頁，或按 <kbd>Ctrl</kbd>＋<kbd>Tab</kbd>。</p>';
+    got=true;guide=!!d.guide;mode=d.mode||'pass';
+    if(mode==='url'){name('景點介紹');urlStep=0;paintUrl();}
+    else if(mode==='close'){
+      name('我的學習筆記');
+      msg.innerHTML='<p>這是要練習「關掉」的分頁。</p>'+(guide?'<p><b>按住 <kbd>Ctrl</kbd>，再按 <kbd>W</kbd></b>，或按「×」關掉。</p>':'<p>把這個分頁關掉。</p>');
+      if(guide)arrow('分頁在上面','30%');
+    }else if(mode==='back'){
+      name('救回來了');
+      msg.innerHTML='<p><b>分頁救回來了！</b></p><p>點「電腦快手」分頁回去看看。</p>';arrow('');
+    }else{
+      name('密碼小卡');
+      msg.innerHTML='<p>記住這 4 個數字。</p><div class="tabcard-code">'+String(d.code).replace(/\D/g,'')+'</div>'+
+        (guide?list(['記住上面的 4 個數字','點畫面最上面的「電腦快手」分頁回去'],1):'<p>記住以後，回到原本的分頁打上去。</p>');
+      if(guide)arrow('點「電腦快手」分頁','8%');
+    }
     if(document.visibilityState==='visible')send('seen');
   };
+  // 點網址列時，網頁會失去焦點：換成下一個提示
+  window.addEventListener('blur',function(){if(mode==='url'&&urlStep===0&&document.visibilityState==='visible'){urlStep=1;paintUrl();}});
+  document.addEventListener('keydown',function(e){if(mode==='url'&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'){urlStep=2;paintUrl();}});
+  // 複製網址列時網頁收不到按鍵，回到網頁上就當作複製好了
+  window.addEventListener('focus',function(){if(mode==='url'&&urlStep===1){urlStep=2;paintUrl();}});
   document.addEventListener('visibilitychange',function(){if(got&&document.visibilityState==='visible')send('seen');});
   window.addEventListener('pagehide',function(){send('bye');});
   send('hello');
-  setTimeout(function(){if(!got)msg.innerHTML='<p>找不到關卡頁。請從「電腦急救站」的關卡重新打開這一頁。</p>';},2000);
+  setTimeout(function(){if(!got)fail('找不到關卡頁。請從「電腦快手」的關卡重新打開這一頁。');},2500);
 })();
 </script>
+<!--scripts-->

@@ -4,7 +4,7 @@
   "category": "A",
   "core": false,
   "prereq": [],
-  "order": 3,
+  "order": 4,
   "enabled": true,
   "summary": "打英文、數字、網址時，要切成英文和半形，不然帳號密碼都會錯",
   "learn": {
@@ -15,20 +15,113 @@
       "<b>大寫</b>：按住 <kbd>Shift</kbd> 再按字母；如果<b>全部</b>都變大寫，是 <kbd>Caps Lock</kbd> 開著，按一下關掉",
       "帳號、密碼、網址、Email 一定要用<b>英文半形</b>"
     ],
-    "tips": ["密碼一直錯？先看看是不是全形或 Caps Lock 開著。"]
+    "tips": [
+      "密碼一直錯？先看看是不是全形或 Caps Lock 開著。"
+    ]
   },
   "practice": {
     "checker": "keyTask",
     "params": {
       "text": "",
       "bad": [
-        {"re": "[０-９Ａ-Ｚａ-ｚ]", "msg": "變成<b>全形</b>字了（字比較寬）。按 <kbd>Shift</kbd>＋<kbd>空白鍵</kbd> 切回半形，把全形字刪掉重打。"},
-        {"re": "HELLO", "msg": "全部變大寫了，是不是 <kbd>Caps Lock</kbd> 開著？按一下關掉，再重打。"}
+        {
+          "re": "[０-９Ａ-Ｚａ-ｚ]",
+          "msg": "變成<b>全形</b>字了，字比較寬。按 <kbd>Shift</kbd>＋<kbd>空白鍵</kbd> 切回半形，把全形字刪掉重打。"
+        },
+        {
+          "re": "HELLO",
+          "msg": "全部變大寫了，是不是 <kbd>Caps Lock</kbd> 開著？按一下關掉，再重打。"
+        }
       ],
       "tasks": [
-        {"say": "在框框裡打出英文 <b>Hello</b>（只有 H 大寫）", "cond": {"contains": "Hello"}, "hint": "先切成英文：按一下 <kbd>Shift</kbd>。大寫 H：按住 <kbd>Shift</kbd> 再按 H。"},
-        {"say": "接著打出半形數字 <b>2026</b>", "cond": {"contains": "2026"}, "hint": "數字要窄窄的半形。如果變寬了，按 <kbd>Shift</kbd>＋<kbd>空白鍵</kbd>。"},
-        {"say": "切回中文，打出「<b>你好</b>」", "cond": {"contains": "你好"}, "hint": "按一下 <kbd>Shift</kbd> 切回中文，用注音打「你好」。"}
+        {
+          "say": "在框框裡打出英文 <b>Hello</b>，只有 H 是大寫",
+          "cond": {
+            "contains": "Hello"
+          },
+          "hint": "先切成英文：按一下 <kbd>Shift</kbd>。大寫 H：按住 <kbd>Shift</kbd> 再按 H。",
+          "steps": [
+            {
+              "say": "點一下打字的框框",
+              "do": "focus"
+            },
+            {
+              "say": "看螢幕最右下角。是「中」就按一下 <kbd>Shift</kbd>",
+              "why": "已經是「英」就不要按，直接打下一步。",
+              "do": "shift",
+              "until": "H"
+            },
+            {
+              "say": "按住 <kbd>Shift</kbd>，再按 <kbd>H</kbd>",
+              "why": "這樣打出大寫的 H。",
+              "do": "type",
+              "text": "H",
+              "keys": [
+                "Shift",
+                "H"
+              ]
+            },
+            {
+              "say": "接著打小寫的 ello",
+              "do": "type",
+              "text": "ello",
+              "until": "Hello"
+            }
+          ]
+        },
+        {
+          "say": "接著打出半形數字 <b>2026</b>",
+          "cond": {
+            "contains": "2026"
+          },
+          "hint": "數字要窄窄的半形。如果變寬了，按 <kbd>Shift</kbd>＋<kbd>空白鍵</kbd>。",
+          "steps": [
+            {
+              "say": "打數字 2026",
+              "why": "數字要窄窄的半形。",
+              "do": "type",
+              "text": "2026"
+            }
+          ]
+        },
+        {
+          "say": "切回中文，打出「<b>你好</b>」",
+          "cond": {
+            "contains": "你好"
+          },
+          "hint": "按一下 <kbd>Shift</kbd> 切回中文，用注音打「你好」。",
+          "steps": [
+            {
+              "say": "看螢幕最右下角。是「英」就按一下 <kbd>Shift</kbd>",
+              "why": "已經是「中」就不要按，直接打下一步。",
+              "do": "shift",
+              "until": "你"
+            },
+            {
+              "say": "照著打：ㄋㄧˇ ㄏㄠˇ",
+              "why": "鍵盤依序按 S、U、3，再按 C、L、3。",
+              "do": "zhuyin",
+              "text": "ㄋㄧˇㄏㄠˇ",
+              "until": "你好",
+              "keys": [
+                "S ㄋ",
+                "U ㄧ",
+                "3 ˇ",
+                "C ㄏ",
+                "L ㄠ",
+                "3 ˇ"
+              ]
+            },
+            {
+              "say": "看到「你好」，按 <kbd>Enter</kbd>",
+              "do": "commit",
+              "text": "你好",
+              "keys": [
+                "Enter"
+              ]
+            }
+          ]
+        }
       ]
     }
   },
@@ -37,14 +130,39 @@
     "params": {
       "text": "",
       "bad": [
-        {"re": "[０-９Ａ-Ｚａ-ｚ＠．]", "msg": "有<b>全形</b>字（字比較寬）。按 <kbd>Shift</kbd>＋<kbd>空白鍵</kbd> 切回半形，刪掉重打。"},
-        {"re": "STUDENT|SLPS", "msg": "全部變大寫了，檢查 <kbd>Caps Lock</kbd>。"}
+        {
+          "re": "[０-９Ａ-Ｚａ-ｚ＠．]",
+          "msg": "有<b>全形</b>字，字比較寬。按 <kbd>Shift</kbd>＋<kbd>空白鍵</kbd> 切回半形，刪掉重打。"
+        },
+        {
+          "re": "CAT",
+          "msg": "全部變大寫了，檢查 <kbd>Caps Lock</kbd>。"
+        }
       ],
       "tasks": [
-        {"say": "打出學校 Email：<b>student01@slps.tn.edu.tw</b>", "cond": {"contains": "student01@slps.tn.edu.tw"}},
-        {"say": "換一行，打出「<b>我是○○國小的學生</b>」", "cond": {"contains": "我是○○國小的學生"}}
+        {
+          "say": "打出 <b>Cat2026</b>",
+          "cond": {
+            "contains": "Cat2026"
+          }
+        },
+        {
+          "say": "接著打出「<b>我喜歡上學</b>」",
+          "cond": {
+            "contains": "我喜歡上學"
+          }
+        }
+      ],
+      "splitNames": [
+        "打出 Cat2026",
+        "打出中文"
       ]
     }
   },
-  "production": {"video": "todo", "videoKind": "desktop", "note": "要拍右下角輸入法圖示「中／英」切換"}
+  "production": {
+    "video": "todo",
+    "videoKind": "desktop",
+    "note": "要拍右下角輸入法圖示「中／英」切換"
+  },
+  "learned": "切換中文和英文，打出半形的字和數字。"
 }

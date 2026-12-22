@@ -15,9 +15,27 @@
       "<b>還原 100%</b>：按 <kbd>Ctrl</kbd>＋<kbd>0</kbd>（數字零）",
       "網址列右邊出現放大鏡圖示，代表這個網頁有被縮放過"
     ],
-    "tips": ["畫面突然變很大或很小，通常是不小心按著 Ctrl 滾了滾輪，按 <kbd>Ctrl</kbd>＋<kbd>0</kbd> 就好。"]
+    "tips": [
+      "畫面突然變很大或很小，通常是不小心按著 Ctrl 滾了滾輪，按 <kbd>Ctrl</kbd>＋<kbd>0</kbd> 就好。"
+    ]
   },
-  "practice": {"checker": "zoom", "params": {}},
-  "challenge": {"checker": "zoom", "params": {"bigger": 1.4}},
-  "production": {"video": "todo", "videoKind": "web"}
+  "practice": {
+    "checker": "zoom",
+    "params": {}
+  },
+  "challenge": {
+    "checker": "zoom",
+    "params": {
+      "bigger": 1.4,
+      "splitNames": [
+        "放大網頁",
+        "恢復大小"
+      ]
+    }
+  },
+  "production": {
+    "video": "todo",
+    "videoKind": "web"
+  },
+  "learned": "把網頁放大，再用 Ctrl＋0 變回原本大小。"
 }

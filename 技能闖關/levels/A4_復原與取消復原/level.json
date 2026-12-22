@@ -3,8 +3,10 @@
   "title": "復原與取消復原",
   "category": "A",
   "core": false,
-  "prereq": ["A1"],
-  "order": 4,
+  "prereq": [
+    "A1"
+  ],
+  "order": 3,
   "enabled": true,
   "summary": "不小心刪掉、貼錯了？Ctrl+Z 一鍵救回來，Ctrl+Y 再改回去",
   "learn": {
@@ -15,16 +17,90 @@
       "退太多了？按 <kbd>Ctrl</kbd>＋<kbd>Y</kbd> 再做一次（取消復原）",
       "Word、Google 文件、簡報、Canva、小畫家幾乎都能用"
     ],
-    "tips": ["記法：Z 是最後一個字母，代表「回到前面」。"]
+    "tips": [
+      "記法：Z 是最後一個字母，代表「回到前面」。"
+    ]
   },
   "practice": {
     "checker": "keyTask",
     "params": {
       "text": "早上起床刷牙。今天下雨了。我帶了雨傘出門。",
       "tasks": [
-        {"say": "把「今天下雨了。」這一句選起來刪掉", "cond": {"notContains": "今天下雨了。", "contains": "我帶了雨傘出門。"}, "hint": "拖曳選取「今天下雨了。」，按 <kbd>Delete</kbd> 或 <kbd>Backspace</kbd>。"},
-        {"say": "糟糕刪錯了！按 <kbd>Ctrl</kbd>＋<kbd>Z</kbd> 把它救回來", "key": "ctrl+z", "cond": {"equals": "@original"}, "hint": "按住 <kbd>Ctrl</kbd> 再按 <kbd>Z</kbd>，一次不夠就再按一次。"},
-        {"say": "其實真的要刪。按 <kbd>Ctrl</kbd>＋<kbd>Y</kbd> 再刪一次", "key": "ctrl+y|ctrl+shift+z", "cond": {"notContains": "今天下雨了。"}, "hint": "按住 <kbd>Ctrl</kbd> 再按 <kbd>Y</kbd>。"}
+        {
+          "say": "把「今天下雨了。」這一句選起來刪掉",
+          "cond": {
+            "notContains": "今天下雨了。",
+            "contains": "我帶了雨傘出門。"
+          },
+          "hint": "拖曳選取「今天下雨了。」，按 <kbd>Delete</kbd> 或 <kbd>Backspace</kbd>。",
+          "steps": [
+            {
+              "say": "在「今」的前面，按住左鍵不放",
+              "do": "press",
+              "text": "今天下雨了。"
+            },
+            {
+              "say": "拖到「了。」的後面再放開",
+              "do": "drag",
+              "text": "今天下雨了。",
+              "back": "放開的地方不對，回到「今」前面重新按住。"
+            },
+            {
+              "say": "按 <kbd>Delete</kbd> 把它刪掉",
+              "do": "key",
+              "keys": [
+                "Delete"
+              ],
+              "back": "藍色的選取不見了，重新把那一句選起來。"
+            }
+          ]
+        },
+        {
+          "say": "糟糕刪錯了！按 <kbd>Ctrl</kbd>＋<kbd>Z</kbd> 把它救回來",
+          "key": "ctrl+z",
+          "cond": {
+            "equals": "@original"
+          },
+          "hint": "按住 <kbd>Ctrl</kbd> 再按 <kbd>Z</kbd>，一次不夠就再按一次。",
+          "steps": [
+            {
+              "say": "點一下打字的框框",
+              "do": "focus"
+            },
+            {
+              "say": "按住 <kbd>Ctrl</kbd>，再按 <kbd>Z</kbd>",
+              "why": "刪掉的字會回來。",
+              "do": "key",
+              "keys": [
+                "Ctrl",
+                "Z"
+              ]
+            }
+          ]
+        },
+        {
+          "say": "其實真的要刪。按 <kbd>Ctrl</kbd>＋<kbd>Y</kbd> 再刪一次",
+          "key": "ctrl+y|ctrl+shift+z",
+          "cond": {
+            "notContains": "今天下雨了。"
+          },
+          "hint": "按住 <kbd>Ctrl</kbd> 再按 <kbd>Y</kbd>。",
+          "steps": [
+            {
+              "say": "點一下打字的框框",
+              "do": "focus"
+            },
+            {
+              "say": "按住 <kbd>Ctrl</kbd>，再按 <kbd>Y</kbd>",
+              "why": "剛剛的刪除又做一次。",
+              "do": "key",
+              "keys": [
+                "Ctrl",
+                "Y"
+              ]
+            }
+          ]
+        }
       ]
     }
   },
@@ -33,11 +109,40 @@
     "params": {
       "text": "電腦教室規則：不能吃東西。下課要關機。椅子要靠好。",
       "tasks": [
-        {"say": "把「下課要關機。」刪掉", "cond": {"notContains": "下課要關機。", "contains": "椅子要靠好。"}},
-        {"say": "用快速鍵把它救回來", "key": "ctrl+z", "cond": {"equals": "@original"}},
-        {"say": "用快速鍵再刪一次", "key": "ctrl+y|ctrl+shift+z", "cond": {"notContains": "下課要關機。"}}
+        {
+          "say": "把「下課要關機。」刪掉",
+          "cond": {
+            "notContains": "下課要關機。",
+            "contains": "椅子要靠好。"
+          }
+        },
+        {
+          "say": "用鍵盤把它救回來",
+          "key": "ctrl+z",
+          "cond": {
+            "equals": "@original"
+          },
+          "miss": "要用鍵盤救回來：按住 <kbd>Ctrl</kbd> 再按 <kbd>Z</kbd>。"
+        },
+        {
+          "say": "再用鍵盤讓那句話消失",
+          "key": "ctrl+y|ctrl+shift+z",
+          "cond": {
+            "notContains": "下課要關機。"
+          },
+          "miss": "要用鍵盤：按住 <kbd>Ctrl</kbd> 再按 <kbd>Y</kbd>。"
+        }
+      ],
+      "splitNames": [
+        "刪掉句子",
+        "復原回來",
+        "再刪一次"
       ]
     }
   },
-  "production": {"video": "todo", "videoKind": "web"}
+  "production": {
+    "video": "todo",
+    "videoKind": "web"
+  },
+  "learned": "用 Ctrl＋Z 救回刪掉的字，用 Ctrl＋Y 再做一次。"
 }

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300">
+<style>
+.arr{animation:arr 3.0s ease-in infinite;}@keyframes arr{0%{opacity:0;transform:translate(0px,-22px)}10%{opacity:1;transform:translate(0px,-18px)}32%{opacity:1;transform:translate(0px,-10px)}56%{opacity:1;transform:translate(0px,80px)}57%{opacity:0;transform:translate(0px,80px)}64%{opacity:0;transform:translate(0px,-22px)}76%{opacity:1;transform:translate(0px,0px)}92%{opacity:1;transform:translate(0px,0px)}100%{opacity:0;transform:translate(0px,-22px)}}
+.fd{animation:fd 3.0s ease-in-out infinite;}@keyframes fd{0%,54%{transform:translate(0px,0px)}60%{transform:translate(0px,9px)}68%{transform:translate(0px,-5px)}76%,100%{transform:translate(0px,0px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="480" height="300" fill="#F8E0B8"/>
+<g transform="translate(120 138)" ><g class="fd" ><path d="M0 14Q0 0 14 0H86.39999999999999 L110.4 22H226 Q240 22 240 36V126 Q240 140 226 140 H14Q0 140 0 126Z" fill="#8F4B00" stroke="#1E293B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><rect x="0" y="44" width="240" height="96" rx="14" fill="#F9AA60" stroke="#1E293B" stroke-width="6" /></g></g><g transform="translate(240 22)" ><g class="arr" ><path d="M-30 0H30V58H62L0 120L-62 58H-30Z" fill="#8F4B00" stroke="#1E293B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /></g></g><rect x="120" y="182" width="240" height="96" rx="14" fill="#F9AA60" stroke="#1E293B" stroke-width="6" class="fd"/><rect x="208" y="222" width="64" height="16" rx="8.0" fill="#FFF8EC"  />
+</svg>

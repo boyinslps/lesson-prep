@@ -3,7 +3,9 @@
   "title": "複製貼上",
   "category": "B",
   "core": true,
-  "prereq": ["A1"],
+  "prereq": [
+    "A1"
+  ],
   "order": 1,
   "enabled": true,
   "summary": "把一段文字複製下來，貼到另一個地方，不用自己重打",
@@ -23,21 +25,40 @@
   "practice": {
     "checker": "copyPaste",
     "params": {
-      "passage": "今天的自學網址是 pcclass-skills-2026，請把它複製到下面的框框裡。",
+      "passage": "今天的班級代碼是 star-2026，請把它複製到下面的框框裡。",
       "tasks": [
-        {"target": "pcclass-skills-2026", "label": "自學網址", "say": "複製「pcclass-skills-2026」，貼到「自學網址」框"}
+        {
+          "target": "star-2026",
+          "label": "班級代碼",
+          "say": "複製「star-2026」，貼到「班級代碼」框"
+        }
       ]
     }
   },
   "challenge": {
     "checker": "copyPaste",
     "params": {
-      "passage": "臺南市東區○○國小位在○○路 119 號。學校的英文名字是 Tainan Municipal Sheng-Li Elementary School。",
+      "passage": "快樂國小位在幸福路 119 號。學校的英文名字是 Happy Elementary School。",
       "tasks": [
-        {"target": "Tainan Municipal Sheng-Li Elementary School", "label": "學校英文名字"},
-        {"target": "○○路 119 號", "label": "學校地址（只要路名和號碼）"}
+        {
+          "target": "Happy Elementary School",
+          "label": "學校英文名字"
+        },
+        {
+          "target": "幸福路 119 號",
+          "label": "路名和門牌號碼"
+        }
+      ],
+      "splitNames": [
+        "貼上校名",
+        "貼上地址"
       ]
     }
   },
-  "production": {"video": "todo", "videoKind": "web", "note": "可參考 四上 L04 已做好的「複製資料」步驟影片 specs/四上L04_複製資料.json"}
+  "production": {
+    "video": "todo",
+    "videoKind": "web",
+    "note": "可參考 四上 L04 已做好的「複製資料」步驟影片 specs/四上L04_複製資料.json"
+  },
+  "learned": "用 Ctrl＋C 複製、Ctrl＋V 貼上。"
 }

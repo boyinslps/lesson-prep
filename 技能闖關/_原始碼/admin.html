@@ -1,118 +1,168 @@
-<header class="topbar"><div class="wrap">
-  <a class="back" href="../"><svg class="ico"><use href="#i-back"/></svg>技能地圖</a>
-  <span class="lvname">教師後台</span>
-  <div class="who"><span id="who"></span><button class="pill" id="login" style="border:0;cursor:pointer">Google 登入</button></div>
-</div></header>
-<main><div class="wrap" style="padding-top:20px;padding-bottom:40px">
-  <div class="box">
-    <div class="ad-bar">
-      <label>年級 <input id="aG" inputmode="numeric" maxlength="1"></label>
-      <label>班級 <input id="aC" inputmode="numeric" maxlength="2"></label>
-      <button class="go" id="loadBtn">讀取全班</button>
-      <span class="ad-sep"></span>
-      <label>證書編號 <input id="aCode" style="width:130px"></label>
-      <button class="go ghost" id="findBtn">查驗</button>
-    </div>
-    <p id="aMsg" class="ad-msg"></p>
+<main class="wrap is-wide admin">
+  <div class="me-head"><h1 class="page-title">教師後台</h1><p id="who"></p><button type="button" class="btn btn-primary" id="login">用 Google 登入</button></div>
+  <div class="toolbar">
+    <label class="lbl">年級<select class="field" id="aG"></select></label>
+    <label class="lbl">班級<select class="field" id="aC"></select></label>
+    <label class="lbl">看哪個競速項目<select class="field" id="aK"></select></label>
+    <button type="button" class="btn" id="reload">讀取全班</button>
   </div>
-  <div class="box ad-wrap" id="aTable" style="margin-top:14px;display:none"></div>
-</div></main>
+  <p class="msg is-info" id="aMsg" role="status"></p>
+  <div class="table-wrap" id="aTable" hidden></div>
+</main>
 <style>
-.ad-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.ad-bar input{width:54px;border:1.5px solid #c9cfdc;border-radius:8px;padding:5px 8px;text-align:center}
-.ad-bar .go{padding:7px 16px;font-size:15px}
-.ad-sep{flex:1}
-.ad-msg{margin:10px 0 0;color:var(--sub);font-size:15px}
-.ad-wrap{overflow-x:auto;padding:12px}
-.ad{border-collapse:collapse;font-size:14px;min-width:100%}
-.ad th,.ad td{border:1px solid var(--line);padding:5px 7px;text-align:center;white-space:nowrap}
-.ad thead th{background:#f1f4fa;position:sticky;top:0}
-.ad th.lv{writing-mode:vertical-rl;padding:8px 4px;font-weight:700}
-.ad td.p{background:var(--green-soft);color:var(--green);font-weight:700;cursor:pointer}
-.ad td.p:hover{background:#d3efdd}
-.ad td.c{background:var(--gold-soft);color:#8a5a0c;font-weight:700}
-.ad tr.sum td{background:#f7f8fb;font-weight:700}
-.ad td.left{text-align:left}
+.admin .grid th,.admin .grid td{padding:5px 5px;white-space:nowrap}
+/* 兩層表頭：類別一列、關名一列（直排），往下捲時都固定住 */
+.admin .grid thead th{vertical-align:middle}
+.admin .grid thead tr.cat-row th[data-cat]{height:32px;padding:2px 0;background:var(--tint);color:var(--ac);font-size:15px;font-weight:900}
+.admin .grid thead tr.lv-row th{top:32px;background:var(--ac-soft);color:#1E293B;padding:6px 2px}
+.admin .grid .lv-name{display:inline-block;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:1px;font-size:15px;line-height:1.2;white-space:nowrap}
+.admin .grid .cat-first{border-left:2px solid var(--line-2)}
 </style>
+<!--scripts-->
 <script>
-/* 教師後台：Google 登入（只有 firestore.rules 裡的老師帳號能列出全班）。?demo=1 用假資料看畫面。 */
+/* 教師後台：老師用 Google 登入（只有 firestore.rules 裡的老師帳號讀得到全班）。?demo=1 用假資料。 */
 (function(){
-  var Q=Quest, CFG=Q.config, L=Q.levels, demo=/demo=1/.test(location.search), FB=null, rows=[];
-  function $(id){return document.getElementById(id);}
-  function msg(t){$('aMsg').innerHTML=t;}
-  function d2(ms){var d=new Date(ms);return (d.getMonth()+1)+'/'+d.getDate();}
-
-  Q.firebase().then(function(fb){
-    FB=fb;
-    if(demo){$('who').textContent='示範資料模式';$('login').style.display='none';$('aG').value=4;$('aC').value=1;load();return;}
-    if(!fb){msg('Firebase 載入失敗（或用 file:// 開啟），無法讀取資料。');return;}
-    fb.auth.onAuthStateChanged(function(u){
-      $('who').textContent=u&&!u.isAnonymous?u.email:'';
-      $('login').textContent=u&&!u.isAnonymous?'登出':'Google 登入';
-    });
-  });
-  $('login').addEventListener('click',function(){
-    if(!FB)return;
-    var u=FB.auth.currentUser;
-    if(u&&!u.isAnonymous){FB.auth.signOut();return;}
-    FB.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){msg('登入失敗：'+Q.esc(e.code||e.message)+'（Firebase Console → Authentication 要啟用 Google 登入）');});
-  });
-
-  function fake(g,c){
-    var out=[];for(var s=1;s<=28;s++){var lv={},n=Math.floor(Math.random()*(L.length+1));
-      L.slice(0,n).forEach(function(l,k){lv[l.code]={passedAt:Date.now()-k*86400000,tries:1+Math.floor(Math.random()*3),seconds:20+Math.floor(Math.random()*200)};});
-      var certs=n===L.length?{T1:{awardedAt:Date.now(),code:'T1-DEMO'+s}}:{};
-      out.push({id:g+'-'+c+'-'+s,grade:g,className:c,studentId:s,levels:lv,certs:certs});}
-    return Promise.resolve(out);
+  'use strict';
+  var KQ = window.KQ, L = KQ.levels, $ = function(id){ return document.getElementById(id); };
+  var demo = /[?&]demo=1/.test(location.search), F = null, user = null;
+  var data = null;   // {g, c, key, players:{座號:紀錄}, times:{座號:{ms,uid}}}
+  var SEATS = 30;
+  // 表頭用的短關名（最多 4 個字）；沒列到的關卡用原本的關名
+  var SHORT = {A1:'選取文字', A2:'拖曳', A3:'中英切換', A4:'復原', B1:'複製貼上', B2:'剪下移動', B3:'純文字貼', B4:'複製網址',
+    C1:'下載檔案', C2:'重新命名', C4:'副檔名', D1:'另存圖片', E1:'切換分頁', E2:'救回分頁', E3:'彈出視窗', E4:'網頁縮放', E5:'網頁找字', F3:'網頁卡住'};
+  function first(i){ return !i || L[i - 1].category !== L[i].category ? ' class="cat-first"' : ''; }
+  function head(){
+    var cats = KQ.config.categories.filter(function(c){ return KQ.inCat(c.id).length; });
+    return '<thead><tr class="cat-row"><th rowspan="2">座號</th>' + cats.map(function(c){
+        return '<th scope="colgroup" class="cat-first" data-cat="' + KQ.esc(c.id) + '" colspan="' + KQ.inCat(c.id).length + '" title="' + KQ.esc(c.name) + '">' + KQ.esc(String(c.name).replace(/技能$/, '')) + '</th>';
+      }).join('') + '<th rowspan="2">過關</th><th rowspan="2">證書</th><th rowspan="2">競速時間</th><th rowspan="2">操作</th></tr><tr class="lv-row">' +
+      L.map(function(l, i){
+        return '<th scope="col"' + first(i) + ' data-cat="' + KQ.esc(l.category) + '" title="' + KQ.esc(l.code + ' ' + l.title) + '"><span class="lv-name">' + KQ.esc(SHORT[l.code] || l.title) + '</span></th>';
+      }).join('') + '</tr></thead>';
   }
-  function fetchClass(g,c){
-    if(demo)return fake(g,c);
-    return FB.coll().where('grade','==',g).where('className','==',c).get().then(function(snap){
-      var out=[];snap.forEach(function(d){var o=d.data();o.id=d.id;out.push(o);});return out;});
+
+  function msg(t, bad){ $('aMsg').textContent = t; $('aMsg').className = 'msg ' + (bad ? 'is-bad' : 'is-info'); }
+  function opt(v, t){ return '<option value="' + KQ.esc(v) + '">' + KQ.esc(t) + '</option>'; }
+  function date(ms){ var d = new Date(ms); return (d.getMonth() + 1) + '/' + d.getDate(); }
+  (function(){
+    var i, h = '';
+    for(i = 3; i <= 6; i++) h += opt(i, i + ' 年');
+    $('aG').innerHTML = h; h = '';
+    for(i = 1; i <= 20; i++) h += opt(i, i + ' 班');
+    $('aC').innerHTML = h;
+    h = L.filter(function(l){ return KQ.raceable(l.code); }).map(function(l){ return opt(l.code, l.code + ' ' + l.title); }).join('');
+    KQ.config.categories.forEach(function(c){ if(KQ.raceCodes('cat-' + c.id).length >= 2) h += opt('cat-' + c.id, c.name + ' 整類連跑'); });
+    $('aK').innerHTML = h;
+    try{ var last = JSON.parse(localStorage.getItem('kq_admin') || '{}'); if(last.g) $('aG').value = last.g; if(last.c) $('aC').value = last.c; }catch(e){}
+  })();
+
+  /* ---------- 讀資料 ---------- */
+  function fake(g, c, key){
+    var players = {}, times = {}, i;
+    function rnd(n){ var x = Math.sin(n * 91.7 + g * 13 + c) * 10000; return x - Math.floor(x); }
+    for(i = 1; i <= 28; i++){
+      var n = Math.floor(rnd(i) * (L.length + 1)), lv = {};
+      L.slice(0, n).forEach(function(l, k){ lv[l.code] = Date.now() - (k % 9) * 86400000; });
+      players[i] = {levels:lv, cert:n === L.length ? {at:Date.now(), id:'KQ-DEMO' + i} : null};
+      var need = /^cat-/.test(key) ? KQ.inCat(key.slice(4)).every(function(l){ return lv[l.code]; }) : lv[key];
+      if(need && rnd(i + 50) > .3) times[i] = {ms:Math.round(5000 + rnd(i + 7) * 30000), uid:'demo' + i};
+    }
+    return {g:g, c:c, key:key, players:players, times:times};
   }
   function load(){
-    var g=+$('aG').value, c=+$('aC').value;
-    if(!g||!c){msg('請填年級和班級。');return;}
-    if(!demo&&!(FB&&FB.auth.currentUser&&!FB.auth.currentUser.isAnonymous)){msg('請先用老師的 Google 帳號登入。');return;}
+    var g = +$('aG').value, c = +$('aC').value, key = $('aK').value;
+    try{ localStorage.setItem('kq_admin', JSON.stringify({g:g, c:c})); }catch(e){}
+    if(demo){ data = fake(g, c, key); draw(); return; }
+    if(!user){ msg('請先用老師的 Google 帳號登入。'); return; }
     msg('讀取中…');
-    fetchClass(g,c).then(function(r){rows=r.sort(function(a,b){return a.studentId-b.studentId;});draw(g,c);})
-      .catch(function(e){msg('讀取失敗：'+Q.esc(e.code||e.message)+'（確認登入的是老師帳號，且 firestore.rules 已發布）');});
+    Promise.all([
+      F.db.collection('kqPlayers').where('g', '==', g).where('c', '==', c).get(),
+      F.db.collection('kqClass').doc(key).collection('times').where('ck', '==', g + '-' + c).get()
+    ]).then(function(r){
+      data = {g:g, c:c, key:key, players:{}, times:{}};
+      r[0].forEach(function(d){ var o = d.data(); if(o.s >= 1 && o.s <= 40) data.players[+o.s] = o; });
+      r[1].forEach(function(d){ var o = d.data(); if(o.s >= 1 && o.s <= 40) data.times[+o.s] = o; });
+      draw();
+    }).catch(function(e){ msg('讀取失敗（' + (e.code || e.message) + '）。請確認登入的是老師帳號，而且規則已經發布。', true); $('aTable').hidden = true; });
   }
-  function draw(g,c){
-    if(!rows.length){msg(g+' 年 '+c+' 班還沒有人留下紀錄。');$('aTable').style.display='none';return;}
-    var h='<table class="ad"><thead><tr><th>座號</th><th>過關</th>'+L.map(function(l){return '<th class="lv" title="'+Q.esc(l.title)+'">'+l.code+' '+Q.esc(l.title)+'</th>';}).join('')+
-      CFG.certs.map(function(ct){return '<th class="lv">'+Q.esc(ct.name)+'</th>';}).join('')+'</tr></thead><tbody>';
-    rows.forEach(function(r){
-      var lv=r.levels||{}, n=L.filter(function(l){return lv[l.code];}).length;
-      h+='<tr><td>'+r.studentId+'</td><td>'+n+'</td>'+L.map(function(l){var x=lv[l.code];
-        return x?'<td class="p" data-id="'+r.id+'" data-lv="'+l.code+'" title="'+d2(x.passedAt)+' 過關，嘗試 '+(x.tries||1)+' 次，'+Math.round(x.seconds||0)+' 秒（點一下可重設）">'+d2(x.passedAt)+'</td>':'<td></td>';}).join('')+
-        CFG.certs.map(function(ct){var x=(r.certs||{})[ct.id];return x?'<td class="c" title="'+Q.esc(x.code)+'">'+d2(x.awardedAt)+'</td>':'<td></td>';}).join('')+'</tr>';
+  function draw(){
+    var seats = [], i, max = SEATS, ids = Object.keys(data.players).concat(Object.keys(data.times));
+    ids.forEach(function(s){ if(+s > max) max = +s; });
+    for(i = 1; i <= max; i++) seats.push(i);
+    var withRec = Object.keys(data.players);
+    var h = '<table class="grid">' + head() + '<tbody>';
+    seats.forEach(function(s){
+      var p = data.players[s] || {}, lv = p.levels || {}, t = data.times[s];
+      var n = L.filter(function(l){ return lv[l.code]; }).length;
+      h += '<tr><th scope="row">' + s + '</th>' + L.map(function(l, i){
+          return lv[l.code] ? '<td class="is-pass' + (first(i) ? ' cat-first' : '') + '" title="' + KQ.esc(l.code + ' ' + l.title) + '：' + date(lv[l.code]) + ' 過關">' + '<svg class="ico" role="img" aria-label="已過關"><use href="#i-check"/></svg></td>' : '<td' + first(i) + '></td>';
+        }).join('') + '<td>' + (data.players[s] ? n + '／' + L.length : '') + '</td>' +
+        '<td>' + (p.cert && p.cert.at ? '<span title="' + KQ.esc(p.cert.id) + '">' + date(p.cert.at) + '</span>' : '') + '</td>' +
+        '<td class="time">' + (t ? KQ.fmt(+t.ms) : '') + '</td>' +
+        '<td><button type="button" class="btn btn-sm" data-reset="' + s + '">重設密碼</button> ' +
+        (t ? '<button type="button" class="btn btn-sm btn-danger" data-del="' + s + '">刪成績</button>' : '') + '</td></tr>';
     });
-    h+='<tr class="sum"><td>通過率</td><td></td>'+L.map(function(l){var k=rows.filter(function(r){return (r.levels||{})[l.code];}).length;return '<td>'+Math.round(k/rows.length*100)+'%</td>';}).join('')+
-      CFG.certs.map(function(ct){var k=rows.filter(function(r){return (r.certs||{})[ct.id];}).length;return '<td>'+k+' 人</td>';}).join('')+'</tr></tbody></table>';
-    $('aTable').innerHTML=h;$('aTable').style.display='block';
-    msg(g+' 年 '+c+' 班，共 '+rows.length+' 人有紀錄。日期上滑鼠可看嘗試次數與秒數；點日期可以重設該關。'+(demo?'（示範資料）':''));
+    h += '</tbody><tfoot><tr><th scope="row">通過率</th>' + L.map(function(l){
+        var k = withRec.filter(function(s){ return (data.players[s].levels || {})[l.code]; }).length;
+        return '<td>' + (withRec.length ? Math.round(k / withRec.length * 100) + '%' : '') + '</td>';
+      }).join('') + '<td></td><td></td><td></td><td></td></tr></tfoot></table>';
+    $('aTable').innerHTML = h; $('aTable').hidden = false;
+    msg((demo ? '示範資料。' : '') + data.g + ' 年 ' + data.c + ' 班：' + withRec.length + ' 人有過關紀錄。通過率用有紀錄的人數來算。');
   }
-  $('aTable').addEventListener('click',function(e){
-    var td=e.target.closest('td.p');if(!td)return;
-    var id=td.dataset.id, code=td.dataset.lv;
-    if(!confirm('確定要重設 '+id+' 的 '+code+'？學生要重新挑戰這一關。（已頒發的證書不會收回）'))return;
-    var done=function(){rows.forEach(function(r){if(r.id===id&&r.levels)delete r.levels[code];});draw(+$('aG').value,+$('aC').value);};
-    if(demo){done();return;}
-    var up={};up['levels.'+code]=firebase.firestore.FieldValue.delete();
-    FB.coll().doc(id).update(up).then(done).catch(function(e){msg('重設失敗：'+Q.esc(e.code||e.message));});
+
+  /* ---------- 操作 ---------- */
+  function resetPw(s){
+    var sid = data.g + '-' + data.c + '-' + s, def = KQ.defaultPw(data.c, s);
+    if(!confirm('要重設 ' + data.g + ' 年 ' + data.c + ' 班 ' + s + ' 號的密碼嗎？\n密碼會回到 ' + def + '，過關紀錄不會不見。')) return;
+    if(demo){ msg(s + ' 號的密碼已重設成 ' + def + '（示範，沒有真的改）。'); return; }
+    F.db.collection('kqReset').doc(sid).set({rev:F.fb.firestore.FieldValue.increment(1), at:F.fb.firestore.FieldValue.serverTimestamp()}, {merge:true})
+      .then(function(){ msg(s + ' 號的密碼已重設成 ' + def + '。'); })
+      .catch(function(e){ msg('重設失敗（' + (e.code || e.message) + '）。', true); });
+  }
+  function delTime(s){
+    var t = data.times[s], key = data.key;
+    if(!t || !confirm('要刪掉 ' + s + ' 號在「' + KQ.raceTitle(key) + '」的競速成績（' + KQ.fmt(+t.ms) + '）嗎？\n刪掉就不能復原。過關紀錄不受影響。')) return;
+    var done = function(){ delete data.times[s]; draw(); msg(s + ' 號的成績已刪除。' + (demo ? '（示範，沒有真的刪）' : '')); };
+    if(demo){ done(); return; }
+    var school = F.db.collection('kqSchool').doc(key).collection('times');
+    // 全校榜：除了目前帳號那筆，重設密碼前留下的同一筆時間也一起刪
+    school.where('ms', '==', t.ms).get().then(function(snap){
+      var b = F.db.batch();
+      snap.forEach(function(d){ if(d.data().ck === data.g + '-' + data.c && d.id !== t.uid) b.delete(d.ref); });
+      b.delete(school.doc(String(t.uid)));
+      b.delete(F.db.collection('kqClass').doc(key).collection('times').doc(data.g + '-' + data.c + '-' + s));
+      return b.commit();
+    }).then(done).catch(function(e){ msg('刪除失敗（' + (e.code || e.message) + '）。', true); });
+  }
+  $('aTable').addEventListener('click', function(e){
+    var r = e.target.closest('[data-reset]'), d = e.target.closest('[data-del]');
+    if(r) resetPw(+r.getAttribute('data-reset'));
+    if(d) delTime(+d.getAttribute('data-del'));
   });
-  $('loadBtn').addEventListener('click',load);
-  $('findBtn').addEventListener('click',function(){
-    var code=$('aCode').value.trim().toUpperCase();if(!code)return;
-    var hit=function(list){for(var i=0;i<list.length;i++){var cs=list[i].certs||{};for(var k in cs)if(cs[k].code===code)return {r:list[i],c:k,x:cs[k]};}return null;};
-    var show=function(f){if(!f){msg('查無證書編號 '+Q.esc(code)+'。');return;}
-      var ct=CFG.certs.filter(function(c){return c.id===f.c;})[0];
-      msg('證書編號 <b>'+Q.esc(code)+'</b>：'+f.r.grade+' 年 '+f.r.className+' 班 '+f.r.studentId+' 號，「'+Q.esc(ct?ct.name:f.c)+'」，'+new Date(f.x.awardedAt).toLocaleDateString('zh-TW')+' 頒發。');};
-    if(demo){show(hit(rows));return;}
-    if(!(FB&&FB.auth.currentUser&&!FB.auth.currentUser.isAnonymous)){msg('請先用老師的 Google 帳號登入。');return;}
-    FB.coll().get().then(function(snap){var all=[];snap.forEach(function(d){var o=d.data();o.id=d.id;all.push(o);});show(hit(all));})
-      .catch(function(e){msg('查驗失敗：'+Q.esc(e.code||e.message));});
+  $('reload').addEventListener('click', load);
+  ['aG','aC','aK'].forEach(function(id){ $(id).addEventListener('change', function(){ if(demo || user) load(); }); });
+
+  /* ---------- 登入 ---------- */
+  if(demo){ $('who').textContent = '示範資料模式'; $('login').hidden = true; load(); return; }
+  if(KQ.cloud.noCloud){ msg('這個網頁沒有接上雲端，不能讀資料。可以在網址後面加 ?demo=1 看示範。', true); $('login').disabled = true; return; }
+  msg('讀取中…');
+  KQ.cloud.open('kqadmin').then(function(f){
+    F = f;
+    f.auth.onAuthStateChanged(function(u){
+      user = u || null;
+      $('who').textContent = user ? user.email : '';
+      $('login').textContent = user ? '登出' : '用 Google 登入';
+      $('login').classList.toggle('btn-primary', !user);
+      if(user) load(); else { $('aTable').hidden = true; msg('請用老師的 Google 帳號登入。'); }
+    });
+  }).catch(function(){ msg('網路連不上雲端，請重新整理再試一次。', true); });
+  $('login').addEventListener('click', function(){
+    if(!F) return;
+    if(user){ F.auth.signOut(); return; }
+    // 電腦教室的電腦大家共用：關掉瀏覽器就登出
+    F.auth.setPersistence(F.fb.auth.Auth.Persistence.SESSION).then(function(){
+      return F.auth.signInWithPopup(new F.fb.auth.GoogleAuthProvider());
+    }).catch(function(e){ msg('登入失敗（' + (e.code || e.message) + '）。', true); });
   });
 })();
 </script>

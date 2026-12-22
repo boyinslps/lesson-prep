@@ -1,0 +1,298 @@
+<header class="top" data-kqnav="learn"></header>
+<div id="home"></div>
+<!--scripts-->
+<script>
+/* 主畫面：沒登入＝登入畫面；登入或訪客＝一類一面，每關一張預覽圖卡片（規格 §2.2） */
+(function(){
+  'use strict';
+  var KQ = window.KQ, box = document.getElementById('home'), wantLogin = /[?&]login=1/.test(location.search), view = '';
+  var nav = document.querySelector('header[data-kqnav]');
+
+  function idleMsg(){
+    var m = document.getElementById('lmsg'), t = KQ.idleNote();
+    if(m && t){ m.className = 'msg is-info'; m.textContent = t; m.hidden = false; }
+  }
+  function showLogin(){
+    if(view === 'login') return idleMsg();
+    view = 'login'; nav.hidden = true; S.cat(''); document.body.classList.remove('has-status');
+    box.innerHTML =
+      '<main class="login"><div class="login-intro">' +
+        '<svg class="login-mark" aria-hidden="true"><use href="#i-logo"/></svg>' +
+        '<h1>' + KQ.esc(KQ.config.siteTitle) + '</h1></div>' +
+      '<form class="panel login-form" id="lf" novalidate>' +
+        '<div class="field-row">' +
+          '<label class="lbl">年級<input class="field" id="fg" inputmode="numeric" maxlength="1" autocomplete="off"></label>' +
+          '<label class="lbl">班級<input class="field" id="fc" inputmode="numeric" maxlength="2" autocomplete="off"></label>' +
+          '<label class="lbl">座號<input class="field" id="fs" inputmode="numeric" maxlength="2" autocomplete="off"></label></div>' +
+        '<label class="lbl">密碼<span class="pw"><input class="field" id="fp" type="password" maxlength="20" autocomplete="off">' +
+          '<button type="button" class="pw-eye" id="eye" aria-label="顯示密碼" aria-pressed="false">' + KQ.icon('eye') + '</button></span></label>' +
+        '<p class="help" id="pwhelp" style="white-space:pre-line"></p>' +
+        '<p class="msg is-bad" id="lmsg" role="alert" hidden></p>' +
+        '<button class="btn btn-primary btn-lg btn-block" id="lbtn">登入</button>' +
+        '<button type="button" class="btn btn-quiet btn-block" id="gbtn">先不登入，直接練習</button>' +
+      '</form></main>';
+    var $ = function(id){ return document.getElementById(id); };
+    var GENERIC = '第一次的密碼：班級 2 個數字＋座號 2 個數字。\n1 班 5 號打 0105';
+    function pwHelp(){
+      var g = +$('fg').value, c = +$('fc').value, s = +$('fs').value;
+      var mine = g >= 3 && g <= 6 && c >= 1 && c <= 20 && s >= 1 && s <= 40 && KQ.cloud.defaultPwKnown(g + '-' + c + '-' + s);
+      $('pwhelp').textContent = mine ? '你的第一次密碼是 ' + KQ.defaultPw(c, s) : GENERIC;
+    }
+    pwHelp();
+    ['fg','fc','fs'].forEach(function(id){
+      $(id).addEventListener('input', function(){ setTimeout(pwHelp, 0); });
+      $(id).addEventListener('input', function(){
+        var v = this.value.replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/\D/g, '');
+        if(v !== this.value) this.value = v;
+      });
+    });
+    $('eye').addEventListener('click', function(){
+      var p = $('fp'), show = p.type === 'password';
+      p.type = show ? 'text' : 'password';
+      this.innerHTML = KQ.icon(show ? 'eye-off' : 'eye');
+      this.setAttribute('aria-label', show ? '隱藏密碼' : '顯示密碼');
+      this.setAttribute('aria-pressed', String(show));
+    });
+    $('lf').addEventListener('submit', function(e){
+      e.preventDefault();
+      var m = $('lmsg'), b = $('lbtn');
+      function fail(t){ m.className = 'msg is-bad'; m.textContent = t; m.hidden = false; }
+      var g = +$('fg').value, c = +$('fc').value, s = +$('fs').value;
+      if(!(g >= 3 && g <= 6)) return fail('年級請填 3 到 6。');
+      if(!(c >= 1 && c <= 20)) return fail('班級請填 1 到 20。');
+      if(!(s >= 1 && s <= 40)) return fail('座號請填 1 到 40。');
+      m.hidden = true; b.disabled = true; b.textContent = '登入中…';
+      // 手機或中文輸入法常打出全形數字
+      var pw = $('fp').value.replace(/[０-９]/g, function(ch){ return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); });
+      KQ.login(g, c, s, pw).then(function(){
+        wantLogin = false;
+        try{ history.replaceState(null, '', location.pathname); }catch(x){}
+        render(); window.scrollTo(0, 0);
+      }).catch(function(err){
+        b.disabled = false; b.textContent = '登入';
+        fail(err && err.code ? err.message : '登入沒有成功。請再試一次。');
+      });
+    });
+    $('gbtn').addEventListener('click', function(){
+      wantLogin = false; KQ.guest();
+      try{ history.replaceState(null, '', location.pathname); }catch(x){}
+      render();
+    });
+    idleMsg();
+  }
+
+  var sel = '', justTimer = 0, resizeTimer = 0, parts = {};
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+
+  // 剛過關的關卡代碼，只拿一次
+  function takeJust(){
+    var code = null;
+    try{ code = sessionStorage.getItem('kq-just'); sessionStorage.removeItem('kq-just'); }catch(e){}
+    return code && KQ.byCode[code] && KQ.passed(code) ? code : null;
+  }
+  function cats(){ return KQ.config.categories.filter(function(c){ return KQ.inCat(c.id).length; }); }
+  var S = window.Shell;
+
+  /* ---------- 預覽圖：assets/previews/{代碼}.svg；沒有圖的關卡用暫代圖 ---------- */
+  function placeholder(){
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" fill="#FBF1DE"/>' +
+      '<path d="M140 62v70l17-16 11 27 15-7-11-25h24z" fill="#FFF8EC" stroke="#1E293B" stroke-width="6" stroke-linejoin="round"/></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function src(code, anim){ return KQ.root + 'assets/previews/' + code + (anim ? '.anim' : '') + '.svg'; }
+  function setImg(img, anim){
+    var code = img.getAttribute('data-code');
+    anim = anim && !(still && still.matches);
+    img.onerror = function(){
+      // 動態版沒有就用靜態版，靜態版也沒有就用暫代圖
+      if(img.getAttribute('src') === src(code, true)) img.src = src(code, false);
+      else { img.onerror = null; img.src = placeholder(); }
+    };
+    if(img.getAttribute('src') !== src(code, anim)) img.src = src(code, anim);
+  }
+  // 先把圖載好，換類別時才有得消解
+  var warm = KQ.levels.map(function(l){ var i = new Image(); i.src = src(l.code, false); return i; });
+  if(window.Dissolve) window.Dissolve.prepare(warm);
+
+  function card(l, st){
+    var name = S.title(l);
+    return '<li><a class="card is-' + st + '" data-code="' + l.code + '" href="' + KQ.root + l.code + '/"' + (st === 'next' ? ' aria-current="step"' : '') +
+      ' aria-label="' + KQ.esc(name + (st === 'passed' ? '，已過關' : st === 'next' ? '，執行' : '')) + '">' +
+      '<span class="card-pic"><img alt="" data-code="' + l.code + '">' +
+        (st === 'passed' ? '<span class="card-check">' + KQ.icon('check') + '</span>' : '') + '</span>' +
+      '<span class="card-name"><span class="card-type">' + KQ.esc(name) + '</span>' +
+        (st === 'next' ? '<span class="card-run">' + KQ.icon('play') + '執行</span>' : '') + '</span></a></li>';
+  }
+  function cardList(nx){
+    var ls = KQ.inCat(sel), n = ls.length;
+    var perRow = n <= 1 ? 1 : n <= 3 ? n : n === 4 ? 2 : 3;
+    // 寬版型（3 張、5 張）佔分頁的 6 欄，其他佔中間 4 欄；左右邊界都落在分頁的邊界上
+    return '<ul class="cards' + (n === 3 || n >= 5 ? ' is-wide' : '') + (n === 1 ? ' is-one' : '') + '" style="--rows:' + Math.ceil(n / perRow) + '">' + ls.map(function(l){
+      return card(l, KQ.passed(l.code) ? 'passed' : (nx && nx.code === l.code ? 'next' : 'todo'));
+    }).join('') + '</ul>';
+  }
+
+  // 外框只建一次，之後只換裡面的內容（底色才能平滑過渡）
+  function skeleton(){
+    parts = {};
+    box.innerHTML = '<p class="phone-note">請用電腦操作。</p><main class="ide">' +
+      '<div class="tabs" role="tablist" aria-label="技能類別">' + cats().map(function(c){
+        return '<button type="button" role="tab" class="tab" data-cat="' + c.id + '"></button>';
+      }).join('') + '</div>' +
+      '<div class="face" role="tabpanel"><pre class="bg-code" aria-hidden="true" hidden></pre>' +
+        '<button type="button" class="turn" data-turn="-1" aria-label="上一類">' + KQ.icon('arrow-right') + '</button>' +
+        '<div class="deck"></div>' +
+        '<button type="button" class="turn" data-turn="1" aria-label="下一類">' + KQ.icon('arrow-right') + '</button></div>' +
+      '<footer class="statusbar"></footer></main>';
+  }
+  function patch(key, el, html){
+    if(parts[key] === html) return false;
+    parts[key] = html; el.innerHTML = html;
+    return true;
+  }
+  function paint(){
+    var P = KQ.progress(), nx = KQ.next();
+    cats().forEach(function(c){
+      var t = box.querySelector('.tab[data-cat="' + c.id + '"]'), on = c.id === sel;
+      patch('tab' + c.id, t, KQ.badge(c.id, !P.badges[c.id]) + '<span>' + KQ.esc(S.short(c)) + '</span>');
+      t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+    });
+    box.querySelector('.face').setAttribute('data-cat', sel);
+    S.cat(sel);
+    if(patch('cards', box.querySelector('.deck'), cardList(nx))){
+      Array.prototype.forEach.call(box.querySelectorAll('.card img'), function(img){
+        var a = img.closest('.card');
+        setImg(img, false);
+        // 下一關那張一直動（等轉場畫完再換成動態版）
+        if(a.classList.contains('is-next')) setTimeout(function(){ if(img.isConnected) setImg(img, true); }, 650);
+      });
+    }
+    patch('status', box.querySelector('.statusbar'), S.statusHTML(sel, nx ? '' :
+      '<a class="sb-cert" href="' + KQ.root + 'me/">我的證書<span class="card-run">' + KQ.icon('play') + '執行</span></a>'));
+    document.body.classList.add('has-status');
+    fitCode();
+  }
+
+  function showMain(){
+    var fresh = view !== 'main';
+    view = 'main'; nav.hidden = false;
+    var nx = KQ.next(), just = null;
+    if(fresh){
+      just = takeJust();
+      sel = just ? KQ.byCode[just].category : (nx ? nx.category : cats()[0].id);
+      skeleton();
+    }
+    paint();
+    if(just) playJust(just, nx);
+  }
+
+  // 背景程式碼：這一類真正的判定程式（build 時從原始碼擷取）。只放在卡片左邊的空白，放不下就不放
+  function fitCode(){
+    var pre = box.querySelector('.bg-code');
+    if(!pre) return;
+    var text = (window.SITE.show || {})[sel], turnBtn = box.querySelector('.turn'), cards = box.querySelectorAll('.cards li');
+    pre.hidden = true; pre.textContent = '';
+    if(!text || !turnBtn || !cards.length || window.innerWidth <= 860) return;
+    var f = pre.parentNode.getBoundingClientRect();
+    var left = turnBtn.getBoundingClientRect().right + 8;
+    var right = Math.min.apply(null, Array.prototype.map.call(cards, function(c){ return c.getBoundingClientRect().left; })) - 16;
+    if(right - left < 160) return;
+    pre.textContent = text;
+    pre.style.left = (left - f.left) + 'px';
+    pre.style.width = (right - left) + 'px';
+    pre.hidden = false;
+  }
+  window.addEventListener('resize', function(){ clearTimeout(resizeTimer); resizeTimer = setTimeout(fitCode, 100); });
+
+  // 剛拿到徽章：暗剪影上，彩色徽章像文字聚合一樣由方塊拼起來，再亮一圈。約 1 秒，不擋操作
+  function celebrate(tab){
+    var badge = tab && tab.querySelector('.badge');
+    if(!badge || !badge.animate || (still && still.matches)) return;
+    var id = tab.getAttribute('data-cat'), w = badge.getBoundingClientRect().width, N = 6, wait = 450;
+    var fx = document.createElement('span');
+    fx.className = 'earn'; fx.setAttribute('aria-hidden', 'true');
+    var at = badge.getBoundingClientRect(), tb = tab.getBoundingClientRect();
+    fx.style.cssText = 'left:' + (at.left - tb.left) + 'px;top:' + (at.top - tb.top) + 'px;width:' + w + 'px;height:' + w + 'px';
+    var off = document.createElement('span'); off.className = 'earn-off'; off.innerHTML = KQ.badge(id, true); fx.appendChild(off);
+    var c = w / N;
+    for(var x = 0; x < N; x++) for(var y = 0; y < N; y++){
+      var cell = document.createElement('i'), n = Math.abs(Math.sin(x * 12.9 + y * 78.2)) % 1;
+      cell.style.cssText = 'left:' + x * c + 'px;top:' + y * c + 'px;width:' + (c + .5) + 'px;height:' + (c + .5) + 'px';
+      cell.innerHTML = KQ.badge(id);
+      cell.firstChild.style.cssText = 'width:' + w + 'px;height:' + w + 'px;left:' + (-x * c) + 'px;top:' + (-y * c) + 'px';
+      fx.appendChild(cell);
+      cell.animate([{opacity:0, transform:'translate(' + (-18 - n * 26) + 'px,' + ((n - .5) * 40) + 'px) scale(.3)'}, {opacity:1, transform:'none'}],
+        {duration:360, delay:wait + x * 45 + n * 80, easing:'cubic-bezier(.22,.61,.36,1)', fill:'both'});
+    }
+    var ring = document.createElement('b'); fx.appendChild(ring);
+    badge.style.visibility = 'hidden';
+    tab.appendChild(fx);
+    fx.animate([{transform:'scale(1)'}, {transform:'scale(1.28)', offset:.55}, {transform:'scale(1)'}], {duration:1000, delay:wait, easing:'ease-out'});
+    var last = ring.animate([{opacity:0, transform:'scale(.7)'}, {opacity:1, transform:'scale(1)', offset:.25}, {opacity:0, transform:'scale(1.7)'}],
+      {duration:380, delay:wait + 620, easing:'ease-out', fill:'both'});
+    last.onfinish = function(){ badge.style.visibility = ''; if(fx.parentNode) fx.parentNode.removeChild(fx); };
+  }
+
+  // 剛過關回來：那張卡的名稱聚合亮起；下一關在別類的話，播完翻過去
+  function playJust(code, nx){
+    var l = KQ.byCode[code], a = box.querySelector('.card[data-code="' + code + '"]');
+    if(!a) return;
+    a.classList.add('is-just');
+    var P = KQ.progress();
+    if(P.badges[l.category] && Math.abs(P.badges[l.category] - P.levels[code]) < 1000){
+      celebrate(box.querySelector('.tab[data-cat="' + l.category + '"]'));
+    }
+    a.scrollIntoView({block:'nearest'});
+    if(window.Dissolve) window.Dissolve.reveal(a.querySelector('.card-type'), {ms:800, delay:350});
+    if(nx && nx.category !== l.category) justTimer = setTimeout(function(){ pick(nx.category, 1); }, 2600);
+  }
+
+  function pick(id, dir, focus){
+    clearTimeout(justTimer);
+    if(id !== sel){
+      var ids = cats().map(function(c){ return c.id; });
+      dir = dir || (ids.indexOf(id) > ids.indexOf(sel) ? 1 : -1);
+      sel = id;
+      if(window.Dissolve) window.Dissolve.swap(box.querySelector('.face'), paint, {dir:dir});
+      else paint();
+    }
+    if(focus){ var t = box.querySelector('.tab[data-cat="' + sel + '"]'); if(t) t.focus({preventScroll:true}); }
+  }
+  function turn(d, focus){
+    var ids = cats().map(function(c){ return c.id; });
+    pick(ids[(ids.indexOf(sel) + d + ids.length) % ids.length], d, focus);
+  }
+  box.addEventListener('click', function(e){
+    var t = e.target.closest('.tab'), a = e.target.closest('[data-turn]');
+    if(t) pick(t.getAttribute('data-cat'), 0, true);
+    else if(a) turn(+a.getAttribute('data-turn'));
+  });
+  document.addEventListener('keydown', function(e){
+    if(view !== 'main' || e.altKey || e.ctrlKey || e.metaKey) return;
+    if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    turn(e.key === 'ArrowRight' ? 1 : -1, !!(document.activeElement && document.activeElement.closest('.tabs')));
+  });
+  // 滑鼠移入或鍵盤聚焦時，預覽圖動起來（下一關那張一直動）
+  function hover(e, on){
+    var a = e.target.closest('.card');
+    if(!a || a.classList.contains('is-next') || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+    var img = a.querySelector('img'); if(img) setImg(img, on);
+  }
+  box.addEventListener('mouseover', function(e){ hover(e, true); });
+  box.addEventListener('mouseout', function(e){ hover(e, false); });
+  box.addEventListener('focusin', function(e){ hover(e, true); });
+  box.addEventListener('focusout', function(e){ hover(e, false); });
+
+  function render(){
+    var s = KQ.session();
+    if(!s || (wantLogin && s.guest)) showLogin();
+    else showMain();
+    KQ.renderNav();
+  }
+  KQ._showIdle = function(){ wantLogin = true; clearTimeout(justTimer); render(); };
+  KQ.onChange(render);
+  // 按「上一頁」回來時重新讀紀錄
+  window.addEventListener('pageshow', function(e){ if(e.persisted) location.reload(); });
+})();
+</script>

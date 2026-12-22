@@ -3,35 +3,243 @@
   "title": "另存圖片",
   "category": "D",
   "core": true,
-  "prereq": ["C1"],
+  "prereq": [
+    "C1"
+  ],
   "order": 1,
   "enabled": true,
-  "summary": "把網頁上的圖片存到電腦裡，之後才能放進簡報、文件或上傳",
+  "summary": "把網頁上的圖片存到電腦裡，再找到它打開",
   "learn": {
     "video": "",
     "steps": [
-      "把滑鼠移到圖片上，按<b>右鍵</b>",
-      "選「<b>另存圖片</b>」（有的電腦寫「圖片另存為」）",
-      "跳出來的視窗會告訴你要存在哪裡，通常是<b>「下載」</b>資料夾；可以順便改檔名",
-      "按「存檔」，圖片就在電腦裡了"
+      "把滑鼠移到圖片上，按右鍵",
+      "點「另存圖片為...」",
+      "打開檔案總管，點左邊的「下載」",
+      "在圖片上快速按兩下，把它打開"
     ],
     "tips": [
-      "存之前看一下<b>存到哪個資料夾</b>，等一下才找得到。",
-      "網路上的圖片大多有著作權，做作業要註明出處，不能拿去賣或說是自己畫的。"
+      "有的電腦會先跳出視窗問你要存哪裡，通常選「下載」，再按「存檔」。",
+      "網路上的圖片大多有著作權，做作業要寫出是從哪裡來的。"
     ]
   },
   "practice": {
-    "checker": "fileUpload",
+    "checker": "sim",
     "params": {
-      "file": {"src": "assets/練習_小貓.png", "name": "練習_小貓.png", "alt": "小貓圖片"}
+      "scene": {
+        "user": {
+          "name": "學生"
+        },
+        "clock": "2026-10-12T09:30:00",
+        "taskbarPins": [
+          "start",
+          "explorer",
+          "edge"
+        ],
+        "desktopSystemIcons": [
+          "recycle"
+        ],
+        "files": [],
+        "sites": {
+          "https://pictures.example/": {
+            "title": "圖片小站",
+            "description": "圖片小站",
+            "html": "<html><head><style>body{margin:0;padding:16px 34px;background:#FFF8EC;color:#1e293b;font:18px/1.7 \"Microsoft JhengHei\",sans-serif}h2{margin:0 0 4px}p{margin:8px 0}a.dl{display:inline-block;padding:10px 24px;background:#1D4E89;color:#FFF8EC;border-radius:6px;text-decoration:none;font-weight:700}img{border:2px solid #A8946A;border-radius:6px}</style></head><body><h2>圖片小站</h2><p>這張小貓圖片可以存回家做簡報。</p><img data-kq=\"img\" src=\"../D1/assets/練習_小貓.png\" alt=\"小貓\" width=\"200\"></body></html>"
+          }
+        },
+        "windows": [
+          {
+            "app": "edge",
+            "args": {
+              "url": "https://pictures.example/"
+            },
+            "rect": [
+              20,
+              8,
+              760,
+              440
+            ]
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "say": "把網頁上的小貓圖片存到電腦裡",
+          "on": [
+            "app:edge:saveimage"
+          ],
+          "check": {
+            "type": "exists",
+            "path": "~/下載/練習_小貓.png"
+          },
+          "steps": [
+            {
+              "say": "在圖片上面按右鍵",
+              "why": "會跑出一個選單。",
+              "do": "web-ctx",
+              "target": "web:img",
+              "done": {
+                "menu": "另存圖片為..."
+              }
+            },
+            {
+              "say": "點「另存圖片為...」",
+              "why": "圖片會存到「下載」資料夾。",
+              "back": "選單關掉了，再按一次右鍵。",
+              "do": "click",
+              "target": "ctx:另存圖片為..."
+            }
+          ]
+        },
+        {
+          "say": "到「下載」資料夾，打開存好的圖片",
+          "on": [
+            "file:open"
+          ],
+          "check": {
+            "type": "opened",
+            "path": "~/下載/練習_小貓.png"
+          },
+          "steps": [
+            {
+              "say": "點下面工作列的「檔案總管」",
+              "do": "click",
+              "target": "taskbar:app:explorer",
+              "done": {
+                "win": "explorer"
+              }
+            },
+            {
+              "say": "點左邊的「下載」",
+              "do": "click",
+              "target": "explorer:*:nav:下載",
+              "done": {
+                "at": "~/下載"
+              }
+            },
+            {
+              "say": "在圖片檔上面快速按兩下",
+              "why": "圖片打開就成功了。",
+              "do": "dblclick",
+              "target": "explorer:*:item:練習_小貓.png"
+            }
+          ]
+        }
+      ]
     }
   },
   "challenge": {
-    "checker": "fileUpload",
+    "checker": "sim",
     "params": {
-      "file": {"src": "assets/挑戰_火箭.png", "name": "挑戰_火箭.png", "alt": "火箭圖片"},
-      "say": ["把上面這張火箭圖片存到電腦裡", "把存好的圖片上傳回來"]
+      "scene": {
+        "user": {
+          "name": "學生"
+        },
+        "clock": "2026-10-12T09:30:00",
+        "taskbarPins": [
+          "start",
+          "explorer",
+          "edge"
+        ],
+        "desktopSystemIcons": [
+          "recycle"
+        ],
+        "files": [],
+        "sites": {
+          "https://pictures.example/": {
+            "title": "圖片小站",
+            "description": "圖片小站",
+            "html": "<html><head><style>body{margin:0;padding:16px 34px;background:#FFF8EC;color:#1e293b;font:18px/1.7 \"Microsoft JhengHei\",sans-serif}h2{margin:0 0 4px}p{margin:8px 0}a.dl{display:inline-block;padding:10px 24px;background:#1D4E89;color:#FFF8EC;border-radius:6px;text-decoration:none;font-weight:700}img{border:2px solid #A8946A;border-radius:6px}</style></head><body><h2>圖片小站</h2><p>這張火箭圖片可以存回家做簡報。</p><img data-kq=\"img\" src=\"../D1/assets/挑戰_火箭.png\" alt=\"火箭\" width=\"200\"></body></html>"
+          }
+        },
+        "windows": [
+          {
+            "app": "edge",
+            "args": {
+              "url": "https://pictures.example/"
+            },
+            "rect": [
+              20,
+              8,
+              760,
+              440
+            ]
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "say": "把網頁上的火箭圖片存到電腦裡",
+          "on": [
+            "app:edge:saveimage"
+          ],
+          "check": {
+            "type": "exists",
+            "path": "~/下載/挑戰_火箭.png"
+          },
+          "steps": [
+            {
+              "say": "在圖片上面按右鍵",
+              "why": "會跑出一個選單。",
+              "do": "web-ctx",
+              "target": "web:img",
+              "done": {
+                "menu": "另存圖片為..."
+              }
+            },
+            {
+              "say": "點「另存圖片為...」",
+              "why": "圖片會存到「下載」資料夾。",
+              "back": "選單關掉了，再按一次右鍵。",
+              "do": "click",
+              "target": "ctx:另存圖片為..."
+            }
+          ]
+        },
+        {
+          "say": "到「下載」資料夾，打開存好的圖片",
+          "on": [
+            "file:open"
+          ],
+          "check": {
+            "type": "opened",
+            "path": "~/下載/挑戰_火箭.png"
+          },
+          "steps": [
+            {
+              "say": "點下面工作列的「檔案總管」",
+              "do": "click",
+              "target": "taskbar:app:explorer",
+              "done": {
+                "win": "explorer"
+              }
+            },
+            {
+              "say": "點左邊的「下載」",
+              "do": "click",
+              "target": "explorer:*:nav:下載",
+              "done": {
+                "at": "~/下載"
+              }
+            },
+            {
+              "say": "在圖片檔上面快速按兩下",
+              "why": "圖片打開就成功了。",
+              "do": "dblclick",
+              "target": "explorer:*:item:挑戰_火箭.png"
+            }
+          ]
+        }
+      ],
+      "splitNames": [
+        "存下圖片",
+        "打開圖片"
+      ]
     }
   },
-  "production": {"video": "todo", "videoKind": "desktop", "note": "右鍵選單＋另存新檔視窗，需 computer use"}
+  "production": {
+    "video": "todo",
+    "videoKind": "desktop",
+    "note": "右鍵選單＋另存新檔視窗，需 computer use"
+  },
+  "learned": "把網頁上的圖片存到電腦，再找到它打開。"
 }

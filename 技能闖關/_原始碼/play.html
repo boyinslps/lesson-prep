@@ -1,0 +1,264 @@
+<main class="run" id="run">
+  <section class="work">
+    <div class="cmd" id="cmd"><span class="cmd-no" id="cmdNo">1</span><p class="cmd-say" id="cmdSay">準備好就按開始</p></div>
+    <div class="stage" id="stage"><div class="stage-in" id="stageIn"></div><div class="stage-over" id="over"><div class="stage-over-box" id="overBox"><p>讀取中…</p></div></div></div>
+    <div class="feedback" id="feedback" role="status"></div>
+  </section>
+  <aside class="run-side">
+    <p class="run-name" id="runName"></p>
+    <p class="timer" id="timer">00:00.00</p>
+    <table class="splits"><thead><tr><th>任務</th><th>累計時間</th><th>和最佳比</th></tr></thead><tbody id="splits"></tbody></table>
+    <button type="button" class="btn btn-block" id="again" disabled><svg class="ico" aria-hidden="true"><use href="#i-replay"/></svg>重來 <kbd>Esc</kbd></button>
+    <a class="btn btn-quiet btn-block" id="leave">離開</a>
+  </aside>
+</main>
+<!--scripts-->
+<script>
+/* 競速進行：倒數 → 計時（performance.now）→ 分段和個人最佳比 → 結果 */
+(function(){
+  'use strict';
+  var KQ = window.KQ, CH = window.KQ_CHALLENGES || {};
+  var $ = function(id){ return document.getElementById(id); };
+  var q = location.search, mC = /[?&]c=([A-Za-z0-9]+)/.exec(q), mCat = /[?&]cat=([A-Za-z])/.exec(q);
+  var key = mCat ? 'cat-' + mCat[1].toUpperCase() : mC ? mC[1].toUpperCase() : '';
+  var S = window.Shell;
+  var chain = /^cat-/.test(key), codes = KQ.raceCodes(key).filter(function(c){ return CH[c]; });
+  var state = 'load', gen = 0, idx = 0, t0 = 0, raf = 0, timers = [], handle = null;
+  var best = null, splits = [], labels = [], rows = 0;
+
+  $('leave').href = KQ.root + 'race/' + (key ? '?k=' + key : '');
+  if(chain) $('run').setAttribute('data-cat', key.slice(4));
+  else if(KQ.byCode[key]) $('run').setAttribute('data-cat', KQ.byCode[key].category);
+
+  function plain(t){ var d = new DOMParser().parseFromString(String(t || ''), 'text/html'); return d.body.textContent; }
+  function delta(ms){
+    var sign = ms < 0 ? '−' : ms > 0 ? '＋' : '±', a = Math.abs(ms);
+    return sign + (a >= 60000 ? KQ.fmt(a) : (a / 1000).toFixed(2));
+  }
+  function over(html){ $('over').hidden = html == null; $('overBox').innerHTML = html || ''; $('overBox').className = 'stage-over-box'; }
+  function feedback(t, cls){
+    var f = $('feedback');
+    f.className = 'feedback' + (t ? ' ' + cls : '');
+    f.innerHTML = t ? (cls === 'is-bad' ? KQ.icon('warn') : KQ.icon('bulb')) + '<p>' + t + '</p>' : '';
+  }
+  // 關卡資料裡的 assets/… 是相對關卡資料夾，搬到競速頁要改路徑
+  function rebase(v, code){
+    if(typeof v === 'string') return v.replace(/(^|["'(=])assets\//g, '$1' + KQ.root + code + '/assets/');
+    if(Array.isArray(v)) return v.map(function(x){ return rebase(x, code); });
+    if(v && typeof v === 'object'){ var o = {}; Object.keys(v).forEach(function(k){ o[k] = rebase(v[k], code); }); return o; }
+    return v;
+  }
+  function destroy(){
+    gen++;
+    cancelAnimationFrame(raf);
+    timers.forEach(clearTimeout); timers = [];
+    try{ if(typeof handle === 'function') handle(); else if(handle && handle.destroy) handle.destroy(); }catch(e){ console.error(e); }
+    handle = null;
+    var sel = window.getSelection && window.getSelection(); if(sel) sel.removeAllRanges();
+    // 換一個新的容器，上一關掛在元素上的事件不會留下來
+    var old = $('stageIn'), nu = old.cloneNode(false);
+    old.parentNode.replaceChild(nu, old);
+  }
+
+  /* ---------- 分段表 ---------- */
+  function guessRows(){
+    if(chain) return codes.length;
+    var p = (CH[key] || {}).params || {};
+    var n = (p.tasks || p.popups || p.questions || p.items || []).length;
+    return Math.max(best && best.splits.length || 0, n, 1);
+  }
+  // 分段名稱：整類連跑用關卡名；單關用 level.json 的短名
+  function splitName(i){
+    if(chain) return S.title(KQ.byCode[codes[i]]);
+    var p = (CH[key] || {}).params || {}, t = (p.tasks || p.questions || p.items || [])[i];
+    return (p.splitNames || [])[i] || (t && (t.short || t.label)) || (rows <= 1 ? S.title(KQ.byCode[key]) : '任務 ' + (i + 1));
+  }
+  function drawSplits(){
+    var h = '';
+    for(var i = 0; i < rows; i++){
+      var t = splits[i], done = t != null, d = '', cls = '';
+      if(done && best && best.splits[i] != null){ var diff = t - best.splits[i]; d = delta(diff); cls = diff < 0 ? ' is-fast' : diff > 0 ? ' is-slow' : ''; }
+      var name = splitName(i);
+      var now = !done && state === 'run' && i === (chain ? idx : splits.filter(function(x){ return x != null; }).length);
+      h += '<tr class="' + (done ? 'is-done' : now ? 'is-now' : '') + '"><th scope="row">' + KQ.esc(name) + '</th><td class="time">' + (done ? KQ.fmt(t) : '—') + '</td><td class="delta' + cls + '">' + d + '</td></tr>';
+    }
+    $('splits').innerHTML = h;
+  }
+  function tick(){
+    if(state !== 'run') return;
+    $('timer').textContent = KQ.fmt(performance.now() - t0);
+    raf = requestAnimationFrame(tick);
+  }
+
+  /* ---------- 掛關卡 ---------- */
+  function setCmd(i){
+    var code = codes[i], lv = KQ.byCode[code], p = (CH[code] || {}).params || {};
+    $('cmdNo').textContent = chain ? i + 1 : 1;
+    $('cmdSay').textContent = chain ? S.title(lv) + '：' + lv.summary : lv.summary;
+    if(typeof p.say === 'string') $('cmdSay').textContent = (chain ? S.title(lv) + '：' : '') + plain(p.say);
+    $('run').setAttribute('data-cat', lv.category);
+  }
+  function mount(i){
+    var code = codes[i], spec = CH[code], my = gen, el = $('stageIn'), passed = false;
+    setCmd(i); feedback('');
+    function live(){ return my === gen && idx === i && !passed; }
+    var ctx = {mode:'race',
+      hint:function(t){ if(live()) feedback(t, 'is-info'); },
+      miss:function(t){ if(live()) feedback(t, 'is-bad'); },
+      split:function(n, label){
+        if(!live() || chain || state !== 'run') return;
+        n = +n || 0;
+        if(splits[n] != null) return;
+        splits[n] = performance.now() - t0;
+        if(label) labels[n] = plain(label);
+        if(n + 1 > rows) rows = n + 1;
+        drawSplits();
+      },
+      pass:function(){
+        if(!live() || state !== 'run') return;
+        passed = true;
+        next();
+      }};
+    var fn = window.Checkers && window.Checkers[spec.checker];
+    if(!fn){ feedback('這一關現在不能競速（找不到判定器）。', 'is-bad'); return; }
+    try{ handle = fn(el, rebase(JSON.parse(JSON.stringify(spec.params || {})), code), ctx); }
+    catch(e){ console.error(e); feedback('這一關載入失敗，請重新整理。', 'is-bad'); }
+    // 下面已經有任務清單時，上面的題目列就收起來
+    $('cmd').hidden = !!el.querySelector('.task');
+  }
+  function next(){
+    var now = performance.now() - t0;
+    if(chain){
+      splits[idx] = now;
+      if(idx + 1 < codes.length){
+        destroy(); idx++;
+        raf = requestAnimationFrame(tick);
+        mount(idx); drawSplits();
+        KQ.toast('下一關：' + S.title(KQ.byCode[codes[idx]]));
+        holdClock();
+        return;
+      }
+    }
+    finish(now);
+  }
+
+  /* ---------- 模擬桌面要載完才算時間 ---------- */
+  function loading(){ return !!(handle && typeof handle.ready === 'function' && !handle.ready()); }
+  function whenReady(fn){
+    var my = gen, t = performance.now();
+    (function poll(){
+      if(my !== gen) return;
+      if(!loading()) return fn(performance.now() - t);
+      if(performance.now() - t > 30000){ feedback('題目一直載不出來，請按重新整理。', 'is-bad'); return; }
+      timers.push(setTimeout(poll, 100));
+    })();
+  }
+  // 整類連跑換到下一關時，載入的時間不算
+  function holdClock(){
+    if(!loading()) return;
+    cancelAnimationFrame(raf);
+    whenReady(function(wait){ t0 += wait; cancelAnimationFrame(raf); tick(); });
+  }
+
+  /* ---------- 流程 ---------- */
+  function title(){ return chain ? S.short(KQ.category(key.slice(4))) + ' 整類連跑' : KQ.byCode[key] ? S.title(KQ.byCode[key]) : '競速'; }
+  function idle(){
+    state = 'idle'; idx = 0; splits = []; labels = []; best = KQ.best(key); rows = guessRows();
+    $('timer').textContent = KQ.fmt(0); $('again').disabled = true; drawSplits();
+    over('<h2>' + KQ.esc(title()) + '</h2>' +
+      '<p>' + (best ? '你的最佳 <b class="time">' + KQ.fmt(best.ms) + '</b>' : '這是你第一次跑這個項目。') + '</p>' +
+      '<p>按開始以後倒數 3 秒。做錯不加時間，改對就好。</p>' +
+      '<button type="button" class="btn btn-primary btn-lg" id="start">開始</button>');
+    $('start').addEventListener('click', start);
+    $('start').focus({preventScroll:true});
+  }
+  function start(){
+    destroy();
+    state = 'count'; idx = 0; splits = []; labels = []; best = KQ.best(key); rows = guessRows();
+    $('timer').textContent = KQ.fmt(0); $('again').disabled = false; feedback(''); drawSplits();
+    over(null);
+    if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    // 倒數時先把題目放好但不給看
+    $('stageIn').style.visibility = 'hidden';
+    mount(0);
+    var cd = document.createElement('div'); cd.className = 'countdown'; cd.setAttribute('aria-live', 'assertive');
+    var old = $('stage').querySelector('.countdown'); if(old) old.remove();
+    $('stage').appendChild(cd);
+    var my = gen;
+    if(loading()){ cd.classList.add('is-loading'); cd.textContent = '題目載入中…'; }
+    whenReady(function(){
+      cd.classList.remove('is-loading'); cd.textContent = '3';
+      [2, 1].forEach(function(n, i){ timers.push(setTimeout(function(){ if(my === gen) cd.textContent = n; }, (i + 1) * 1000)); });
+      timers.push(setTimeout(function(){
+        if(my !== gen) return;
+        cd.remove();
+        $('stageIn').style.visibility = '';
+        state = 'run'; t0 = performance.now(); drawSplits(); tick();
+      }, 3000));
+    });
+  }
+  function finish(ms){
+    state = 'done'; cancelAnimationFrame(raf);
+    ms = Math.round(ms);
+    $('timer').textContent = KQ.fmt(ms);
+    var out = [], i;
+    for(i = 0; i < rows; i++) if(splits[i] != null) out[i] = Math.round(splits[i]);
+    if(!chain){
+      if(!out.length) out = [ms];
+      for(i = 0; i < out.length; i++) if(out[i] == null) out[i] = i ? out[i - 1] : ms;
+      for(i = 0; i < out.length; i++) splits[i] = out[i];
+      rows = out.length;
+    }
+    drawSplits();
+    var my = gen, prev = best ? best.ms : null;
+    var line = ms < KQ.MIN_MS ? '時間太短了，這次不記錄。' :
+      prev == null ? '第一次完成，這就是你的最佳紀錄！' :
+      ms < prev ? '新的個人最佳！快了 ' + ((prev - ms) / 1000).toFixed(2) + ' 秒' :
+      ms === prev ? '和你的最佳一樣快！' : '比你的最佳慢 ' + ((ms - prev) / 1000).toFixed(2) + ' 秒';
+    over('<p>你的成績</p><p class="result-time time">' + KQ.fmt(ms) + '</p><p class="result-pb">' + line + '</p>' +
+      '<p class="result-rank" id="rank">' + (ms < KQ.MIN_MS ? '' : '名次計算中…') + '</p>' +
+      '<div class="done-actions"><button type="button" class="btn btn-primary btn-lg" id="re">再跑一次</button>' +
+      '<a class="btn btn-lg" href="' + KQ.root + 'race/?k=' + key + '">看排行榜</a></div>');
+    $('overBox').classList.add('result');
+    $('re').addEventListener('click', start);
+    $('re').focus({preventScroll:true});
+    KQ.saveRace(key, ms, out).then(function(r){
+      if(my !== gen || state !== 'done' || !$('rank')) return;
+      if(r.rejected){ $('rank').textContent = ''; return; }
+      var k = r.rank;
+      $('rank').textContent = k && (k.klass || k.school) ?
+        (k.klass ? '班級第 ' + k.klass + ' 名' : '') + (k.school && !KQ.isLocal() ? '　你們班全校第 ' + k.school + ' 名' : '') :
+        '名次現在讀不到，成績已先存在這台電腦。';
+      if(KQ.isLocal() && k) $('rank').insertAdjacentHTML('beforeend', ' <span class="tag">這台電腦</span>');
+    });
+  }
+
+  $('again').addEventListener('click', function(){ if(state === 'count' || state === 'run' || state === 'done') start(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && !e.repeat && (state === 'count' || state === 'run' || state === 'done')){ e.preventDefault(); start(); }
+  }, true);
+  window.addEventListener('pagehide', function(){ if(handle) destroy(); });
+
+  KQ.ready.then(function(){
+    $('runName').textContent = title();
+    // 題目腳本沒載到：和「還沒過關」分開講
+    if(codes.length < KQ.raceCodes(key).length){
+      over('<h2>題目沒有載入，請重新整理</h2><button type="button" class="btn btn-primary btn-lg" id="reload">重新整理</button>');
+      $('reload').addEventListener('click', function(){ location.reload(); });
+      $('cmdSay').textContent = '題目沒有載入';
+      return;
+    }
+    if(!codes.length || !KQ.canRace(key)){
+      var s = KQ.session(), lv = KQ.byCode[key];
+      var login = !s || s.guest;
+      var href = login ? KQ.root + '?login=1' : lv ? KQ.root + key + '/' : KQ.root + 'race/';
+      over('<h2>' + (login ? '請先登入' : lv && !KQ.raceable(key) ? '這一關不能競速' : '先過關才能競速') + '</h2>' +
+        '<a class="btn btn-primary btn-lg" href="' + href + '">' + (login ? '登入' : lv ? '去學這一關' : '回到競速') + '</a>');
+      $('cmdSay').textContent = '現在還不能競速';
+      return;
+    }
+    setCmd(0);
+    KQ.syncBests([key]).then(idle);
+  });
+})();
+</script>

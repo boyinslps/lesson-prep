@@ -1,0 +1,162 @@
+<header class="top" data-kqnav="me"></header>
+<main class="wrap me" id="me"></main>
+<!--scripts-->
+<script>
+/* 我的：進度、徽章、證書（姓名只在這台電腦畫上去，不上傳也不儲存）、改密碼、登出 */
+(function(){
+  'use strict';
+  var KQ = window.KQ, box = document.getElementById('me'), $ = function(id){ return document.getElementById(id); };
+  var built = '', name = '', imgs = null;
+
+  /* ---------- 證書 ---------- */
+  function badgeImage(cat){
+    var sym = document.getElementById('b-' + cat);
+    if(!sym) return Promise.resolve(null);
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="' + (sym.getAttribute('viewBox') || '0 0 96 96') + '">' + sym.innerHTML + '</svg>';
+    return new Promise(function(res){
+      var im = new Image();
+      im.onload = function(){ res(im); };
+      im.onerror = function(){ res(null); };
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+  }
+  function loadImgs(){
+    var fonts = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('900 60px "Noto Sans TC"', '電腦快手結業證書'), document.fonts.load('500 30px "Noto Sans TC"', '特此證明')]).catch(function(){}) : Promise.resolve();
+    return fonts.then(function(){ return Promise.all(KQ.config.categories.map(function(c){ return badgeImage(c.id); })); });
+  }
+  function draw(){
+    var cv = $('cv'), cert = KQ.progress().cert;
+    if(!cv || !cert) return;
+    var g = cv.getContext('2d'), W = 1600, H = 1131, F = '"Noto Sans TC","Microsoft JhengHei",sans-serif';
+    var ink = '#1e293b', navy = '#1F4E79', gold = '#B08A3C', sub = '#4b5563';
+    var s = KQ.session();
+    function text(t, x, y, font, color, align){ g.font = font + ' ' + F; g.fillStyle = color; g.textAlign = align || 'center'; g.fillText(t, x, y); }
+    function line(x1, y, x2, color, w){ g.strokeStyle = color; g.lineWidth = w || 1.5; g.beginPath(); g.moveTo(x1, y); g.lineTo(x2, y); g.stroke(); }
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = '#FFF8EC'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = navy; g.lineWidth = 14; g.strokeRect(40, 40, W - 80, H - 80);
+    g.strokeStyle = gold; g.lineWidth = 2; g.strokeRect(62, 62, W - 124, H - 124);
+    g.strokeRect(72, 72, W - 144, H - 144);
+    // 四角小方塊
+    g.fillStyle = gold;
+    [[62, 62], [W - 72, 62], [62, H - 72], [W - 72, H - 72]].forEach(function(p){ g.fillRect(p[0], p[1], 10, 10); });
+    text(KQ.config.siteTitle, W / 2, 182, '700 38px', navy);
+    text('結 業 證 書', W / 2, 308, '900 92px', ink);
+    line(W / 2 - 90, 345, W / 2 + 90, gold, 5);
+    var who = s.g + ' 年 ' + s.c + ' 班 ' + s.s + ' 號';
+    if(name){
+      text(who, W / 2, 425, '500 32px', sub);
+      g.font = '900 84px ' + F;
+      var size = g.measureText(name).width > 900 ? 56 : 84;
+      text(name, W / 2, 525, '900 ' + size + 'px', ink);
+    }else text(who, W / 2, 510, '900 66px', ink);
+    line(W / 2 - 420, 555, W / 2 + 420, '#cbbd98');
+    text('完成「' + KQ.config.siteTitle + '」全部 ' + KQ.levels.length + ' 關電腦操作練習，', W / 2, 625, '500 36px', ink);
+    text('每一項都是親手操作過關，特此證明。', W / 2, 682, '500 36px', ink);
+    var cats = KQ.config.categories, gap = 170, x0 = W / 2 - gap * (cats.length - 1) / 2;
+    cats.forEach(function(c, i){
+      var x = x0 + gap * i;
+      if(imgs && imgs[i]) g.drawImage(imgs[i], x - 62, 735, 124, 124);
+      text(c.name.replace(/技能$/, ''), x, 895, '500 24px', sub);
+    });
+    var d = new Date(cert.at);
+    text('中華民國 ' + (d.getFullYear() - 1911) + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日', 130, 1010, '500 30px', ink, 'left');
+    text('證書編號 ' + cert.id, 130, 1045, '500 22px', sub, 'left');
+    text('made by 資訊老師黃博胤', W - 130, 1045, '500 22px', sub, 'right');
+  }
+  function printCert(){
+    var cv = $('cv'), img = $('printImg');
+    if(!cv) return;
+    if(!img){ img = document.createElement('img'); img.id = 'printImg'; img.alt = '證書'; document.body.appendChild(img); }
+    img.onload = function(){ window.print(); };
+    img.src = cv.toDataURL('image/png');
+  }
+
+  /* ---------- 畫面 ---------- */
+  var S = window.Shell;
+  function build(){
+    var s = KQ.session();
+    if(!s || s.guest){
+      built = 'guest';
+      box.innerHTML = '<div class="me-head"><h1 class="page-title">我的</h1></div><div class="cert-todo"><span>登入以後才有徽章和證書。</span>' +
+        '<a class="btn btn-primary btn-lg" href="' + KQ.root + '?login=1">登入</a></div>';
+      return;
+    }
+    built = KQ.sid();
+    box.innerHTML = '<div class="me-head"><h1 class="page-title">我的徽章</h1>' +
+        '<button type="button" class="btn btn-sm" id="pwopen" aria-expanded="false" aria-controls="pwf">改密碼</button><button type="button" class="btn btn-sm" id="out">登出</button></div>' +
+      '<form class="panel" id="pwf" novalidate hidden>' +
+        '<label class="lbl">舊密碼<input class="field" id="pw0" type="password" maxlength="20" autocomplete="off"></label>' +
+        '<label class="lbl">新密碼，4 到 20 個字<input class="field" id="pw1" type="password" maxlength="20" autocomplete="off"></label>' +
+        '<label class="lbl">再打一次新密碼<input class="field" id="pw2" type="password" maxlength="20" autocomplete="off"></label>' +
+        '<p class="msg" id="pwmsg" role="alert" hidden></p><button class="btn btn-primary" id="pwbtn">改密碼</button></form>' +
+      '<ul class="badges" id="badges"></ul><section id="certSec"></section>';
+    $('out').addEventListener('click', function(){ KQ.logout().then(function(){ location.href = KQ.root; }); });
+    $('pwopen').addEventListener('click', function(){
+      var f = $('pwf'); f.hidden = !f.hidden;
+      this.setAttribute('aria-expanded', String(!f.hidden));
+      if(!f.hidden) $('pw0').focus();
+    });
+    $('pwf').addEventListener('submit', function(e){
+      e.preventDefault();
+      var m = $('pwmsg'), b = $('pwbtn'), o = $('pw0').value, n = $('pw1').value;
+      function say(t, ok){ m.textContent = t; m.className = 'msg ' + (ok ? 'is-ok' : 'is-bad'); m.hidden = false; }
+      if(!o) return say('請輸入舊密碼。');
+      if(n.length < 4) return say('新密碼要 4 到 20 個字。');
+      if(n !== $('pw2').value) return say('兩次打的新密碼不一樣。');
+      b.disabled = true; m.hidden = true;
+      KQ.changePw(o, n).then(function(){ $('pwf').reset(); say('密碼改好了，下次用新密碼登入。', true); })
+        .catch(function(err){ say(err && err.code ? err.message : '密碼沒有改成功，請再試一次。'); })
+        .then(function(){ b.disabled = false; });
+    });
+    fill();
+  }
+  function fill(){
+    var P = KQ.progress();
+    $('badges').innerHTML = KQ.config.categories.filter(function(c){ return KQ.inCat(c.id).length; }).map(function(c){
+      var got = !!P.badges[c.id];
+      var left = KQ.inCat(c.id).filter(function(l){ return !KQ.passed(l.code); });
+      return '<li class="badge-cell" data-cat="' + c.id + '">' + KQ.badge(c.id, !got) + '<b>' + KQ.esc(S.short(c)) + '</b>' +
+        (got ? '<span class="got">已拿到</span>' : '<a href="' + KQ.root + left[0].code + '/">還差 ' + left.length + ' 關</a>') + '</li>';
+    }).join('');
+    var sec = $('certSec');
+    if(!P.cert){
+      var left = KQ.levels.filter(function(l){ return !KQ.passed(l.code); }), nx = KQ.next() || left[0];
+      sec.innerHTML = '<div class="next-row">' + (nx ? '<img class="next-pic" alt="" src="' + KQ.root + 'assets/previews/' + nx.code + '.svg">' : '') +
+        '<div class="next-text"><p>再過 <b>' + left.length + '</b> 關就有證書</p>' +
+        (nx ? '<p class="next-name">下一關：' + KQ.esc(S.title(nx)) + '</p><a class="btn btn-primary btn-lg" href="' + KQ.root + nx.code + '/">' + KQ.icon('play') + '執行</a>' : '') + '</div></div>';
+      return;
+    }
+    if(!$('cv')){
+      sec.innerHTML = '<div class="cert-row"><canvas class="cert-canvas" id="cv" width="1600" height="1131" role="img" aria-label="' + KQ.esc(KQ.config.siteTitle) + '結業證書"></canvas>' +
+        '<div class="cert-side"><button type="button" class="btn btn-primary btn-lg" id="dl">' + KQ.icon('download') + '下載圖片</button><button type="button" class="btn" id="pr">' + KQ.icon('print') + '列印</button>' +
+        '<label class="lbl">證書上的姓名，可以不填，不會上傳<input class="field" id="nm" maxlength="10" autocomplete="off"></label></div></div>';
+      $('nm').value = name;
+      $('nm').addEventListener('input', function(){ name = this.value.trim(); draw(); });
+      $('dl').addEventListener('click', function(){
+        $('cv').toBlob(function(b){
+          var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = KQ.config.siteTitle + '證書_' + KQ.sid() + '.png';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function(){ URL.revokeObjectURL(a.href); }, 10000);
+        });
+      });
+      $('pr').addEventListener('click', printCert);
+    }
+    draw();
+    if(!imgs) loadImgs().then(function(r){ imgs = r; draw(); });
+  }
+  function render(){
+    var s = KQ.session(), id = s && !s.guest ? KQ.sid() : 'guest';
+    if(built !== id) build(); else if(id !== 'guest') fill();
+  }
+  KQ.ready.then(function(){ KQ.onChange(render); });
+})();
+</script>
+<style>
+#printImg{display:none}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  body>*{display:none !important}
+  body>#printImg{display:block !important;width:100%;height:auto}
+}
+</style>

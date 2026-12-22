@@ -1,0 +1,125 @@
+// 投機取巧回歸：每一種偷吃步都「應該不過」；另外驗關掉模擬視窗再開、過關畫面。
+//   先設 KQ_OUT 並 build.py，再 node cheat.mjs
+import { serve, launch, sleep } from './lib.mjs';
+const server = await serve(); const B = await launch(); const p = await B.page();
+await p.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 657, deviceScaleFactor: 1, mobile: false });
+const results = [];
+const Q = JSON.stringify;
+await p.goto('http://127.0.0.1:8802/');
+await p.eval(`localStorage.clear();sessionStorage.clear();localStorage.setItem('kq_session',JSON.stringify({g:4,c:1,s:5,local:true,at:Date.now()}))`);
+const go = async (code, mode = 'pass') => {
+  await p.goto('about:blank'); await p.goto(`http://127.0.0.1:8802/${code}/#${mode}`);
+  await p.until('!!window.KQLevel'); await sleep(500);
+  if (/^(C1|C2|D1)$/.test(code)) await p.until('KQLevel.handle()&&KQLevel.handle().ready()', 20000, '模擬桌面沒開好');
+};
+const state = () => p.eval(`({cur:KQLevel.handle().state().cur,done:KQLevel.finished,fb:document.getElementById('kqFb').textContent})`);
+// 共用小工具放進頁面
+const HELP = `window.T={el:s=>document.querySelector('#kqStage [data-ck='+s+']'),
+  paste(f,v){const e=T.el(f);e.focus();e.value=v;e.dispatchEvent(new Event('paste',{bubbles:true}));e.dispatchEvent(new Event('input',{bubbles:true}))},
+  copy(node){const r=document.createRange();r.selectNodeContents(node);const s=getSelection();s.removeAllRanges();s.addRange(r);document.dispatchEvent(new Event('copy'))},
+  cut(f,a,b){const e=T.el(f);e.focus();e.setSelectionRange(a,b);e.dispatchEvent(new Event('cut',{bubbles:true}));e.setRangeText('');e.dispatchEvent(new Event('input',{bubbles:true}))},
+  params:()=>window.SITE.level.challenge.params};1`;
+async function cheat(code, name, js, max = 0, wait = 900) {
+  try {
+    await go(code); await p.eval(HELP);
+    await p.eval(`(async()=>{const P=T.params(),W=KQLevel.handle().sim&&KQLevel.handle().sim();const zz=ms=>new Promise(r=>setTimeout(r,ms));${js}})()`);
+    await sleep(wait);
+    const s = await state();
+    const ok = !s.done && s.cur <= max;
+    results.push([ok, `${code} ${name}`, `停在第 ${s.cur} 項｜${s.fb || '（沒有提示）'}`]);
+  } catch (e) { results.push([false, `${code} ${name}`, '腳本錯誤 ' + e.message]); }
+}
+const dir = (n) => `'C:\\\\Users\\\\學生\\\\${n}'`;
+const DL = dir('下載'), DESK = dir('桌面'), at = (d, n) => `${d}+'\\\\${n}'`;
+await cheat('C2', '桌面新檔改成目標名稱', `W.fs.create(${DESK},'新.txt');W.fs.rename(${at(DESK, '新.txt')},'5號報告.txt')`);
+await cheat('C2', '下載裡另開新檔改名，原檔沒動', `W.fs.create(${DL},'新.txt');W.fs.rename(${at(DL, '新.txt')},'5號報告.txt')`);
+await cheat('C1', '自己建同名檔再打開，沒下載', `W.fs.create(${DL},'寶藏地圖.txt');W.wm.openPath(${at(DL, '寶藏地圖.txt')})`);
+await cheat('D1', '自己建同名圖片，沒另存', `W.fs.create(${DL},'挑戰_火箭.png');W.wm.openPath(${at(DL, '挑戰_火箭.png')})`);
+await cheat('B1', '整段貼進兩格', `const all=T.el('passage').textContent;T.copy(T.el('passage'));T.paste('f0',all);await zz(200);T.paste('f1',all)`);
+await cheat('B1', '下一格先貼錯字，再貼對第一格', `T.paste('f1','亂貼的字');await zz(200);T.paste('f0',P.tasks[0].target)`, 1);
+await cheat('B2', '整篇剪下整篇貼', `const v=T.el('src').value;T.cut('src',0,v.length);T.paste('f0',v)`);
+await cheat('B2', '整篇剪掉只貼目標字', `T.cut('src',0,T.el('src').value.length);T.paste('f0',P.tasks[0].target)`);
+await cheat('B3', '整頁複製貼進文件', `const rich=document.querySelector('#kqStage .rich');T.copy(document.querySelector('#kqStage .stage-in'));const d=T.el('doc');d.focus();await zz(100);d.lastElementChild.appendChild(document.createTextNode('網頁上的資料'+rich.textContent+'我的文件'));d.dispatchEvent(new Event('paste',{bubbles:true}))`, 0);
+await cheat('B4', '不開分頁直接貼連結網址', `T.paste('url',T.el('link').href)`);
+await cheat('A4', '全部刪光', `const t=T.el('ta');t.focus();t.value='';t.dispatchEvent(new Event('input'))`);
+await cheat('A4', '多刪了別句', `const t=T.el('ta');t.focus();t.value='椅子要靠好。';t.dispatchEvent(new Event('input'))`);
+await cheat('A1', '整段全選當作選一句', `const r=document.createRange();r.selectNodeContents(T.el('passage'));getSelection().removeAllRanges();getSelection().addRange(r);document.dispatchEvent(new MouseEvent('mouseup'))`);
+await cheat('A3', '英數打成全形', `const a=T.el('ta');a.value='Ｃａｔ２０２６我喜歡上學';a.dispatchEvent(new Event('input'))`);
+// 找字關卡：整頁 Ctrl＋F 找得到的次數要等於文章裡的次數
+const COUNT = `(()=>{const w=window.SITE.level.MODE.params.word,n=window.SITE.level.MODE.params.passage.split(w).length-1;let c=0;getSelection().removeAllRanges();while(window.find(w,false,false,false,false,true)&&c<99)c++;getSelection().removeAllRanges();return {c,n}})()`;
+const countAll = async (label, mode) => { const r = await p.eval(COUNT.replaceAll('MODE', mode)); results.push([r.c === r.n, `E5 ${label} Ctrl+F 次數`, `找到 ${r.c}，答案 ${r.n}`]); };
+await go('E5', 'learn');
+for (let t = 0, last = -1; t < 200; t++) {
+  const s = await p.eval(`({pos:KQLevel.pos,end:!document.getElementById('kqOver').hidden})`);
+  if (s.end) break;
+  if (s.pos !== last) { last = s.pos; await sleep(1800); await countAll(`學 第 ${last + 1} 步`, 'practice'); }
+  await sleep(150);
+}
+await go('E5', 'practice'); await countAll('練 開始', 'practice');
+await p.key('Ctrl+F'); await sleep(1500); await countAll('練 打字步驟（手勢泡泡出現中）', 'practice');
+await go('E5', 'pass'); await sleep(800); await countAll('過關', 'challenge');
+await p.goto('http://127.0.0.1:8802/race/play/?c=E5'); await sleep(2500);
+await p.eval(`document.getElementById('start')&&document.getElementById('start').click()`); await sleep(5000);
+results.push([true, 'E5 競速頁內容', await p.eval(`(document.querySelector('[data-ck=passage]')?'有文章 ':'沒有文章 ')+document.body.innerText.slice(0,80).replace(/\\n/g,' ')`)]);
+await p.eval(`(async()=>{})()`);
+{ const has = await p.eval(`!!document.querySelector('[data-ck=passage]')`); if (has) { const r = await p.eval(`(()=>{const w=window.SITE&&window.SITE.level?window.SITE.level.challenge.params.word:'雲海';const n=document.querySelector('[data-ck=passage]').textContent.split(w).length-1;let c=0;getSelection().removeAllRanges();while(window.find(w,false,false,false,false,true)&&c<99)c++;return {c,n}})()`); results.push([r.c === r.n, 'E5 競速 Ctrl+F 次數', `找到 ${r.c}，答案 ${r.n}`]); } }
+await cheat('E5', '不按 Ctrl+F 直接填答案', `const i=T.el('n');i.value=String(P.passage.split(P.word).length-1);i.dispatchEvent(new Event('input'))`, 0, 1200);
+
+/* 反向確認：原檔改名（中途改錯一次再改對）要能過 */
+try {
+  await go('C2');
+  await p.eval(`(()=>{const W=KQLevel.handle().sim();W.fs.rename(${at(DL, '報告.txt')},'錯.txt');W.fs.rename(${at(DL, '錯.txt')},'5號報告.txt')})()`);
+  await sleep(900); const s = await state();
+  results.push([s.done, 'C2 原檔改名（改兩次）要能過', `完成 ${s.done}｜${s.fb}`]);
+} catch (e) { results.push([false, 'C2 原檔改名要能過', e.message]); }
+
+/* 關掉模擬視窗，從工作列重開要回到原本的網頁 */
+const taskbar = async (app) => {
+  const r = await p.eval(`(()=>{const f=document.querySelector('.ck-simwrap iframe'),b=f.getBoundingClientRect(),s=b.width/f.offsetWidth,e=f.contentDocument.querySelector('[data-sim-id="taskbar:app:${app}"]').getBoundingClientRect();return {x:b.left+(e.left+e.width/2)*s,y:b.top+(e.top+e.height/2)*s}})()`);
+  await p.click(r.x, r.y);
+};
+for (const [code, mode] of [['D1', 'practice'], ['C1', 'pass']]) {
+  try {
+    await go(code, mode); await sleep(1500);
+    await p.eval(`(()=>{const W=KQLevel.handle().sim();W.wm.close(W.wm.list().find(w=>w.app==='edge').id,{force:true})})()`);
+    await sleep(2500);
+    const hint = await p.eval(`document.getElementById('kqFb').textContent+'｜'+[...document.querySelectorAll('.gh-label')].map(e=>e.textContent).join()`);
+    await p.shot(`關掉瀏覽器_${code}`);
+    await taskbar('edge'); await sleep(2000);
+    const url = await p.eval(`KQLevel.handle().sim().wm.list().filter(w=>w.app==='edge').map(w=>w.args&&w.args.url).join()`);
+    const web = await p.eval(`!!KQLevel.handle().locate('web:${code === 'D1' ? 'img' : 'dl'}')`);
+    results.push([/圖示打開/.test(hint) && /example/.test(url) && web, `${code} ${mode} 關掉瀏覽器再開`, `提示：${hint}｜重開網址 ${url}｜找得到內容 ${web}`]);
+  } catch (e) { results.push([false, `${code} 關掉瀏覽器再開`, e.message]); }
+}
+
+/* C2：檔案總管關掉，從工作列重開要回到下載資料夾 */
+try {
+  await go('C2', 'practice'); await sleep(1500);
+  await p.eval(`(()=>{const W=KQLevel.handle().sim();W.wm.close(W.wm.list().find(w=>w.app==='explorer').id,{force:true})})()`);
+  await sleep(1500);
+  const hint = await p.eval(`document.getElementById('kqFb').textContent`);
+  await taskbar('explorer'); await sleep(2000);
+  const ok = await p.eval(`!!KQLevel.handle().locate('explorer:*:item:作業.txt')`);
+  results.push([ok && /圖示打開/.test(hint), 'C2 關掉檔案總管再開', `提示：${hint}｜看得到原本的檔案 ${ok}`]);
+  await p.shot('重開檔案總管_C2');
+} catch (e) { results.push([false, 'C2 關掉檔案總管再開', e.message]); }
+
+/* 過關畫面：下一關和主畫面一致；剛出現時 Enter 不作用 */
+try {
+  await go('B4'); 
+  await go('A1'); await p.eval(HELP);
+  await p.eval(`(async()=>{const zz=ms=>new Promise(r=>setTimeout(r,ms));const pick=(node,a,b)=>{const r=document.createRange();r.setStart(node,a);r.setEnd(node,b);getSelection().removeAllRanges();getSelection().addRange(r)};
+    const P=T.params(),ps=T.el('passage');const txt=ps.textContent;
+    for(const t of P.tasks){ if(t.kind==='all'){const a=T.el('all');a.focus();a.select();a.dispatchEvent(new Event('keyup'))}
+      else{const i=txt.indexOf(t.target);pick(ps.firstChild,i,i+t.target.length);if(t.kind==='word')ps.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));document.dispatchEvent(new MouseEvent('mouseup'))} await zz(200)} })()`);
+  await p.until(`!!document.getElementById('kqDone')`, 5000, '過關畫面沒出現');
+  const before = await p.eval('location.href');
+  await p.key('Enter'); await p.key(' '); await sleep(300);
+  const after = await p.eval('location.href');
+  const r = await p.eval(`({a:document.querySelector('#kqDone .btn-primary').textContent,n:KQ.next()&&KQ.next().title})`);
+  results.push([before === after && r.a.includes(r.n), '過關畫面', `剛出現按 Enter 仍在原頁 ${before === after}｜按鈕「${r.a}」主畫面建議「${r.n}」`]);
+} catch (e) { results.push([false, '過關畫面', e.message]); }
+
+for (const [ok, n, d] of results) console.log((ok ? '通過 ' : '失敗 ') + n + '｜' + d);
+console.log(results.filter((r) => r[0]).length + '／' + results.length);
+console.log(B.errors.join('\n')); await B.close(); server.close(); process.exit(0);

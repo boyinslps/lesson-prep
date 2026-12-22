@@ -1,12 +1,13 @@
 rules_version = '2';
-// worksheet-f47f3 的完整 Firestore 規則（賀卡創作營＋電腦急救站共用同一個專案）。
+// worksheet-f47f3 的完整 Firestore 規則（賀卡創作營＋電腦快手共用同一個專案）。
 // 這份與 materials/競賽專區/C00_賀卡創作營/firestore.rules、技能闖關/firestore.rules 內容相同，
 // 改任何一邊都要兩邊一起改；貼到 Firebase Console → Firestore Database → 規則 → 發布（整份覆蓋）。
 //
 // 資料一：cardWork/{年級-班級-座號}（賀卡創作營）
 //   欄位：grade、className、studentId（數字）、updatedAt、L1～L5（每一節的作答，map）。
-// 資料二：skillQuest/{年級-班級-座號}（電腦急救站）
-//   欄位：grade、className、studentId、updatedAt、levels（過關紀錄 map）、certs（證書 map）。
+// 資料二：kqPlayers、kqReset、kqClass、kqSchool（電腦快手）
+//   學生帳號是電子郵件 kq-{年}-{班}-{座}-r{rev}@kq.example；rev 在 kqReset/{年-班-座}，老師重設密碼就加 1。
+// 資料三：aiHistory/{年級-班級-座號}（C04「我的對話紀錄」）
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -40,23 +41,118 @@ service cloud.firestore {
       allow list, delete: if isTeacher();
     }
 
-    // 電腦急救站：過關紀錄與證書
-    function okQuest(wid) {
-      let d = request.resource.data;
-      return d.keys().hasOnly(['grade', 'className', 'studentId', 'updatedAt', 'levels', 'certs'])
-        && d.grade is int && d.grade >= 3 && d.grade <= 6
-        && d.className is int && d.className >= 1 && d.className <= 20
-        && d.studentId is int && d.studentId >= 1 && d.studentId <= 40
-        && wid == string(d.grade) + '-' + string(d.className) + '-' + string(d.studentId)
-        && (!('levels' in d) || (d.levels is map && d.levels.size() <= 200))
-        && (!('certs' in d) || (d.certs is map && d.certs.size() <= 10));
+    /* ---------- 電腦快手 ---------- */
+
+    function kqRev(sid) {
+      return exists(/databases/$(database)/documents/kqReset/$(sid))
+        ? get(/databases/$(database)/documents/kqReset/$(sid)).data.rev
+        : 0;
+    }
+    // 登入的是不是電腦快手的學生帳號
+    function kqStudent() {
+      return request.auth != null
+        && 'email' in request.auth.token
+        && request.auth.token.email.matches('^kq-[3-6]-[0-9]{1,2}-[0-9]{1,2}-r[0-9]+@kq[.]example$');
+    }
+    // 帳號切開：['kq', 年, 班, 座, 'r{rev}@kq.example']
+    function kqMe() {
+      return request.auth.token.email.split('-');
+    }
+    function kqMySid() {
+      return kqMe()[1] + '-' + kqMe()[2] + '-' + kqMe()[3];
+    }
+    function kqMyClass() {
+      return kqMe()[1] + '-' + kqMe()[2];
+    }
+    // 是目前版本的帳號（老師重設密碼之後，舊帳號就不算數）
+    function kqCurrent() {
+      return kqStudent()
+        && request.auth.token.email == 'kq-' + kqMySid() + '-r' + string(kqRev(kqMySid())) + '@kq.example';
+    }
+    // 是不是 sid 本人
+    function kqOwner(sid) {
+      return kqCurrent() && kqMySid() == sid;
     }
 
-    match /skillQuest/{wid} {
-      allow get: if request.auth != null;
-      allow create, update: if request.auth != null && okQuest(wid);
-      allow list, delete: if isTeacher();
+    function kqPlayerOk(sid) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['g', 'c', 's', 'levels', 'badges', 'cert', 'updatedAt'])
+        && d.keys().hasAll(['g', 'c', 's', 'levels', 'badges', 'updatedAt'])
+        && d.g is int && d.g >= 3 && d.g <= 6
+        && d.c is int && d.c >= 1 && d.c <= 20
+        && d.s is int && d.s >= 1 && d.s <= 40
+        && sid == string(d.g) + '-' + string(d.c) + '-' + string(d.s)
+        && d.levels is map && d.levels.size() <= 100
+        && d.badges is map && d.badges.size() <= 6
+        && d.badges.keys().hasOnly(['A', 'B', 'C', 'D', 'E', 'F'])
+        && (!('cert' in d) || (d.cert is map && d.cert.keys().hasOnly(['at', 'id'])
+            && d.cert.at is number && d.cert.id is string && d.cert.id.size() <= 20))
+        && d.updatedAt == request.time;
     }
+
+    match /kqPlayers/{sid} {
+      allow get: if isTeacher() || kqOwner(sid);
+      allow list, delete: if isTeacher();
+      allow create, update: if kqOwner(sid) && kqPlayerOk(sid);
+    }
+
+    // 重設密碼的版本號：登入前就要讀得到，只有老師能改
+    match /kqReset/{sid} {
+      allow get: if true;
+      allow list: if isTeacher();
+      allow create, update: if isTeacher()
+        && request.resource.data.keys().hasOnly(['rev', 'at'])
+        && request.resource.data.rev is int && request.resource.data.rev >= 1;
+      allow delete: if isTeacher();
+    }
+
+    // 競速項目：關卡代碼（已經過關）或整類 cat-X（已經有該類徽章）
+    function kqPassed(key) {
+      let p = get(/databases/$(database)/documents/kqPlayers/$(kqMySid())).data;
+      return key.matches('^cat-[A-F]$')
+        ? key.split('-')[1] in p.badges
+        : (key.matches('^[A-F][0-9]{1,2}$') && key in p.levels);
+    }
+    function kqMsOk(ms) {
+      return ms is int && ms >= 1500 && ms <= 3600000;
+    }
+
+    // 班級榜（看得到座號）：只有同班和老師能讀
+    match /kqClass/{key}/times/{sid} {
+      allow get: if isTeacher() || (kqCurrent() && sid.split('-')[0] + '-' + sid.split('-')[1] == kqMyClass());
+      allow list: if isTeacher() || (kqCurrent() && resource.data.ck == kqMyClass());
+      allow delete: if isTeacher();
+      // 只能寫自己的；只能寫得比原本快（不會越寫越慢，也不能洗掉紀錄）
+      allow create, update: if kqOwner(sid)
+        && request.resource.data.keys().hasOnly(['ck', 's', 'ms', 'splits', 'uid', 'at'])
+        && request.resource.data.keys().hasAll(['ck', 's', 'ms', 'splits', 'uid', 'at'])
+        && request.resource.data.ck == kqMyClass()
+        && request.resource.data.s is int && string(request.resource.data.s) == kqMe()[3]
+        && kqMsOk(request.resource.data.ms)
+        && request.resource.data.splits is list && request.resource.data.splits.size() <= 30
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at == request.time
+        && (resource == null || request.resource.data.ms <= resource.data.ms)
+        && kqPassed(key);
+    }
+
+    // 全校榜（只有班級，不能放座號）：文件名是帳號 uid
+    match /kqSchool/{key}/times/{uid} {
+      allow get, list: if request.auth != null && (isTeacher() || kqStudent());
+      allow delete: if isTeacher();
+      allow create, update: if kqCurrent()
+        && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['ck', 'ms', 'at'])
+        && request.resource.data.keys().hasAll(['ck', 'ms', 'at'])
+        && request.resource.data.ck == kqMyClass()
+        && kqMsOk(request.resource.data.ms)
+        && request.resource.data.at == request.time
+        // 時間要和同一批寫進班級榜的一樣
+        && getAfter(/databases/$(database)/documents/kqClass/$(key)/times/$(kqMySid())).data.ms == request.resource.data.ms
+        && kqPassed(key);
+    }
+
+    /* ---------- C04 ---------- */
 
     // 資料三：aiHistory/{年級-班級-座號}（C04「我的對話紀錄」）
     //   老師用 C04 網頁加 ?admin 匯入：grade、className、studentId、sessions（對話）、marks（老師標記）、guide（說明書提示）、modes（用過的模式次數）、importedAt、marksEdited。

@@ -13,7 +13,7 @@
       "想讓連結在<b>新分頁</b>打開：按住 <kbd>Ctrl</kbd> 再點連結（或在連結上按右鍵 →「在新分頁中開啟連結」）",
       "Chrome 最上面一格一格的就是<b>分頁</b>，點一下就能切過去",
       "用鍵盤切換：<kbd>Ctrl</kbd>＋<kbd>Tab</kbd> 到下一個分頁；<kbd>Ctrl</kbd>＋<kbd>1</kbd>～<kbd>8</kbd> 直接跳到第幾個",
-      "用完的分頁要關掉：分頁上的 ×，或按 <kbd>Ctrl</kbd>＋<kbd>W</kbd>"
+      "用完的分頁要關掉：按「×」關掉，或按 <kbd>Ctrl</kbd>＋<kbd>W</kbd>"
     ],
     "tips": [
       "上課做作業時，把「作業說明」和「要用的網站」開在不同分頁，切來切去就不會迷路。",
@@ -22,11 +22,28 @@
   },
   "practice": {
     "checker": "tabPair",
-    "params": {"linkText": "打開密碼小卡", "closeTab": false}
+    "params": {
+      "linkText": "打開密碼小卡",
+      "closeTab": false
+    }
   },
   "challenge": {
     "checker": "tabPair",
-    "params": {"linkText": "打開今天的密碼小卡", "closeTab": true}
+    "params": {
+      "linkText": "打開今天的密碼小卡",
+      "closeTab": true,
+      "splitNames": [
+        "開新分頁",
+        "查看密碼",
+        "輸入密碼",
+        "關掉分頁"
+      ]
+    }
   },
-  "production": {"video": "todo", "videoKind": "web", "note": "cdp.ps1 拍兩個分頁切換；步驟影片工具 chrome 參數可畫分頁列"}
+  "production": {
+    "video": "todo",
+    "videoKind": "web",
+    "note": "cdp.ps1 拍兩個分頁切換；步驟影片工具 chrome 參數可畫分頁列"
+  },
+  "learned": "開新分頁、切換分頁、關掉分頁。"
 }

@@ -6,31 +6,222 @@
   "prereq": [],
   "order": 1,
   "enabled": true,
-  "summary": "下載的檔案跑去哪裡了？學會在「下載」資料夾找到它，再上傳回網站",
+  "summary": "下載的檔案跑去哪裡了？學會在「下載」資料夾找到它、打開它",
   "learn": {
     "video": "",
     "steps": [
-      "在網頁上按「下載」，Chrome 右上角會出現一個<b>向下箭頭</b>，代表下載好了",
-      "下載的檔案通常都在<b>「下載」資料夾</b>（英文 Downloads）",
-      "要上傳時，按網頁上的「選擇檔案」，在跳出來的視窗<b>左邊點「下載」</b>",
-      "找到檔案，點一下再按「開啟」（或直接連點兩下）"
+      "在網頁上按「下載」，檔案會存到電腦裡",
+      "下載的檔案通常都在「下載」資料夾",
+      "打開檔案總管，點左邊的「下載」",
+      "在檔案上快速按兩下，把它打開"
     ],
     "tips": [
-      "同一個檔案下載兩次，第二個會變成「檔名 (1)」，要看清楚是哪一個。",
-      "找不到？按 Chrome 右上角的向下箭頭 → 在檔案旁邊的資料夾圖示，就會打開它所在的位置。"
+      "同一個檔案下載兩次，第二個名字後面會多一個 (1)。",
+      "也可以按瀏覽器右上角的下載按鈕找到它。"
     ]
   },
   "practice": {
-    "checker": "fileUpload",
+    "checker": "sim",
     "params": {
-      "file": {"name": "任務卡.txt", "lines": ["電腦急救站｜C1 練習任務卡", "恭喜你找到這個檔案了！"]}
+      "scene": {
+        "user": {
+          "name": "學生"
+        },
+        "clock": "2026-10-12T09:30:00",
+        "taskbarPins": [
+          "start",
+          "explorer",
+          "edge"
+        ],
+        "desktopSystemIcons": [
+          "recycle"
+        ],
+        "files": [],
+        "sites": {
+          "https://school.example/": {
+            "title": "班級公告",
+            "description": "班級公告",
+            "html": "<html><head><style>body{margin:0;padding:16px 34px;background:#FFF8EC;color:#1e293b;font:18px/1.7 \"Microsoft JhengHei\",sans-serif}h2{margin:0 0 4px}p{margin:8px 0}a.dl{display:inline-block;padding:10px 24px;background:#1D4E89;color:#FFF8EC;border-radius:6px;text-decoration:none;font-weight:700}img{border:2px solid #A8946A;border-radius:6px}</style></head><body><h2>班級公告</h2><p>今天的任務卡放在這裡，請下載下來看。</p><p><a href=\"#\" class=\"dl\" data-kq=\"dl\" data-sim-download=\"任務卡.txt\" data-content=\"你找到我了！任務卡\">下載任務卡</a></p></body></html>"
+          }
+        },
+        "windows": [
+          {
+            "app": "edge",
+            "args": {
+              "url": "https://school.example/"
+            },
+            "rect": [
+              20,
+              8,
+              760,
+              440
+            ]
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "say": "按網頁上的「下載任務卡」按鈕",
+          "on": [
+            "app:edge:download"
+          ],
+          "check": {
+            "type": "exists",
+            "path": "~/下載/任務卡.txt"
+          },
+          "steps": [
+            {
+              "say": "點網頁上的「下載任務卡」按鈕",
+              "why": "檔案會存到「下載」資料夾。",
+              "do": "web-click",
+              "target": "web:dl"
+            }
+          ]
+        },
+        {
+          "say": "到「下載」資料夾，打開「任務卡」",
+          "on": [
+            "file:open"
+          ],
+          "check": {
+            "type": "opened",
+            "path": "~/下載/任務卡.txt"
+          },
+          "steps": [
+            {
+              "say": "點下面工作列的「檔案總管」",
+              "why": "圖示是一個資料夾。",
+              "do": "click",
+              "target": "taskbar:app:explorer",
+              "done": {
+                "win": "explorer"
+              }
+            },
+            {
+              "say": "點左邊的「下載」",
+              "why": "下載的檔案都在這裡。",
+              "do": "click",
+              "target": "explorer:*:nav:下載",
+              "done": {
+                "at": "~/下載"
+              }
+            },
+            {
+              "say": "在「任務卡」上面快速按兩下",
+              "why": "這樣就打開檔案了。",
+              "do": "dblclick",
+              "target": "explorer:*:item:任務卡.txt"
+            }
+          ]
+        }
+      ]
     }
   },
   "challenge": {
-    "checker": "fileUpload",
+    "checker": "sim",
     "params": {
-      "file": {"name": "寶藏地圖.txt", "lines": ["電腦急救站｜C1 挑戰", "寶藏藏在「下載」資料夾裡。"]}
+      "scene": {
+        "user": {
+          "name": "學生"
+        },
+        "clock": "2026-10-12T09:30:00",
+        "taskbarPins": [
+          "start",
+          "explorer",
+          "edge"
+        ],
+        "desktopSystemIcons": [
+          "recycle"
+        ],
+        "files": [],
+        "sites": {
+          "https://school.example/": {
+            "title": "班級公告",
+            "description": "班級公告",
+            "html": "<html><head><style>body{margin:0;padding:16px 34px;background:#FFF8EC;color:#1e293b;font:18px/1.7 \"Microsoft JhengHei\",sans-serif}h2{margin:0 0 4px}p{margin:8px 0}a.dl{display:inline-block;padding:10px 24px;background:#1D4E89;color:#FFF8EC;border-radius:6px;text-decoration:none;font-weight:700}img{border:2px solid #A8946A;border-radius:6px}</style></head><body><h2>班級公告</h2><p>今天的寶藏地圖放在這裡，請下載下來看。</p><p><a href=\"#\" class=\"dl\" data-kq=\"dl\" data-sim-download=\"寶藏地圖.txt\" data-content=\"你找到我了！寶藏地圖\">下載寶藏地圖</a></p></body></html>"
+          }
+        },
+        "windows": [
+          {
+            "app": "edge",
+            "args": {
+              "url": "https://school.example/"
+            },
+            "rect": [
+              20,
+              8,
+              760,
+              440
+            ]
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "say": "按網頁上的「下載寶藏地圖」按鈕",
+          "on": [
+            "app:edge:download"
+          ],
+          "check": {
+            "type": "exists",
+            "path": "~/下載/寶藏地圖.txt"
+          },
+          "steps": [
+            {
+              "say": "點網頁上的「下載寶藏地圖」按鈕",
+              "why": "檔案會存到「下載」資料夾。",
+              "do": "web-click",
+              "target": "web:dl"
+            }
+          ]
+        },
+        {
+          "say": "到「下載」資料夾，打開「寶藏地圖」",
+          "on": [
+            "file:open"
+          ],
+          "check": {
+            "type": "opened",
+            "path": "~/下載/寶藏地圖.txt"
+          },
+          "steps": [
+            {
+              "say": "點下面工作列的「檔案總管」",
+              "why": "圖示是一個資料夾。",
+              "do": "click",
+              "target": "taskbar:app:explorer",
+              "done": {
+                "win": "explorer"
+              }
+            },
+            {
+              "say": "點左邊的「下載」",
+              "why": "下載的檔案都在這裡。",
+              "do": "click",
+              "target": "explorer:*:nav:下載",
+              "done": {
+                "at": "~/下載"
+              }
+            },
+            {
+              "say": "在「寶藏地圖」上面快速按兩下",
+              "why": "這樣就打開檔案了。",
+              "do": "dblclick",
+              "target": "explorer:*:item:寶藏地圖.txt"
+            }
+          ]
+        }
+      ],
+      "splitNames": [
+        "下載地圖",
+        "打開地圖"
+      ]
     }
   },
-  "production": {"video": "todo", "videoKind": "desktop", "note": "要拍檔案選擇視窗與 Chrome 下載列，需 computer use"}
+  "production": {
+    "video": "todo",
+    "videoKind": "desktop",
+    "note": "要拍檔案選擇視窗與 Chrome 下載列，需 computer use"
+  },
+  "learned": "到「下載」資料夾找到下載的檔案，把它打開。"
 }
