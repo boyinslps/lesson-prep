@@ -237,65 +237,6 @@
     return { destroy: B.destroy, state: function () { return T.state({ clip: clip }); } };
   };
 
-  /* ---------- popup：處理彈出視窗（網頁內模擬） ---------- */
-  var POPS = {
-    cookie: {
-      name: 'Cookie 同意視窗', hint: 'Cookie 是網站記下你看過什麼，只選必要的。',
-      html: function () { return '<div class="pp pp-cookie"><b>這個網站使用 Cookie</b><p>我們和合作夥伴會使用 Cookie 來提供廣告與分析。</p><div class="pp-row"><button type="button" data-bad="全部接受">全部接受</button><button type="button" data-ok class="pp-plain">只接受必要的</button></div></div>'; },
-      bad: { '全部接受': '按「全部接受」，廣告商會記錄你看了什麼。要按「只接受必要的」。' }
-    },
-    notify: {
-      name: '通知視窗', hint: '不認識的網站想傳通知給你，按「封鎖」。',
-      html: function (o) { return '<div class="pp pp-notify"><b>' + esc(o.host) + ' 想要</b><p>顯示通知</p><div class="pp-row"><button type="button" data-bad="允許">允許</button><button type="button" data-ok class="pp-plain">封鎖</button></div></div>'; },
-      bad: { '允許': '按了「允許」，這個網站會一直跳通知給你，很多是廣告或詐騙。要按「封鎖」。' }
-    },
-    ad: {
-      name: '廣告視窗', hint: '大大的按鈕是陷阱。要按角落的小「×」關掉。',
-      html: function (o) { var left = o.shuffle && Math.random() < .5; return '<div class="pp-mask"><div class="pp pp-ad"><span class="pp-x' + (left ? ' l' : '') + '" data-ok' + (o.adWait ? ' hidden' : '') + ' title="關閉">×</span>' + (o.adWait ? '<span class="pp-wait">' + o.adWait + ' 秒後可以關閉</span>' : '') + '<div class="pp-adart">超好玩手機遊戲<br><small>限時免費</small></div><button type="button" data-bad="下載" class="pp-big">立即免費下載</button><button type="button" data-bad="關閉廣告" class="pp-fake">關閉廣告</button></div></div>'; },
-      bad: { '下載': '這是廣告按鈕！按了會跑到別的網站，還可能下載奇怪的程式。要按角落的小「×」關掉。', '關閉廣告': '這個「關閉廣告」是假的，按了一樣會跳到廣告網站。要按角落的小 ×。' }
-    },
-    prize: {
-      name: '假中獎視窗', hint: '「恭喜中獎」幾乎都是騙人的。按「關閉」。',
-      html: function () { return '<div class="pp-mask"><div class="pp pp-prize"><div class="pp-trophy">恭喜你！</div><p>你是今天第 <b>1,000,000</b> 位訪客，可以領一台平板電腦！</p><p class="pp-red">只剩 59 秒，快領取！</p><div class="pp-row"><button type="button" data-bad="領獎" class="pp-big">立即領獎</button><button type="button" data-ok class="pp-plain">關閉</button></div></div></div>'; },
-      bad: { '領獎': '這種「中獎」是詐騙，會要你填資料、電話或付錢。要按「關閉」。' }
-    },
-    subscribe: {
-      name: '訂閱視窗', hint: '不需要的東西不要留 Email。按「不用了，謝謝」。',
-      html: function () { return '<div class="pp-mask"><div class="pp pp-sub"><b>訂閱我們的電子報！</b><p>輸入 Email 就送你 100 元折價券</p><input class="field" data-bad-input aria-label="Email"><div class="pp-row"><button type="button" data-bad="訂閱" class="pp-big">訂閱</button></div><a href="#" data-ok class="pp-no">不用了，謝謝</a></div></div>'; },
-      bad: { '訂閱': '不需要的東西不要留 Email，留了會收到很多廣告信。要按「不用了，謝謝」。' }
-    }
-  };
-  C.popups = POPS;
-  C.popup = function (el, p, ctx) {
-    var B = bag(), help = isHelp(ctx), list = (p.popups || []).slice();
-    if (p.shuffle) list.sort(function () { return Math.random() - .5; });
-    var pg = p.page || {};
-    var T = tasks(el, list.map(function (k, n) { return help ? '關掉「' + POPS[k].name + '」' : '安全地關掉第 ' + (n + 1) + ' 個跳出來的視窗'; }), ctx);
-    var wrap = document.createElement('div');
-    wrap.innerHTML = '<div class="fb"><div class="fb-tabs"><span class="fb-tab">' + esc(pg.tab || '小學生線上字典') + '</span></div><div class="fb-url">' + esc(pg.url || 'dict.example.tw') + '</div><div class="fb-page">' + (pg.html || '<h3>小學生線上字典</h3><p>搜尋：<b>電腦</b></p><p>英文：computer</p>') + '</div><div class="fb-layer"></div></div>';
-    el.appendChild(wrap);
-    var layer = wrap.querySelector('.fb-layer'), i = 0, showing = -1, timer = null;
-    function showNext() {
-      layer.innerHTML = '';
-      if (i >= list.length) { ctx.hint(''); ctx.pass(); return; }
-      var k = list[i], P = POPS[k];
-      layer.innerHTML = P.html({ host: pg.url || 'dict.example.tw', shuffle: p.shuffle, adWait: p.adWait || 0 });
-      showing = i;
-      var x = layer.querySelector('.pp-x[hidden]');
-      if (x) { var n = p.adWait, w = layer.querySelector('.pp-wait'); timer = B.every(function () { n--; if (n > 0) { w.textContent = n + ' 秒後可以關閉'; } else { clearInterval(timer); w.remove(); x.hidden = false; } }, 1000); }
-    }
-    B.on(layer, 'click', function (e) {
-      var t = e.target.closest('[data-ok],[data-bad]'); if (!t) return;
-      e.preventDefault();
-      if (t.hasAttribute('data-ok')) { clearInterval(timer); layer.innerHTML = ''; showing = -1; i++; T.next(); ctx.hint(''); if (ctx.mode !== 'learn') B.later(showNext, 500); return; }
-      ctx.miss(POPS[list[i]].bad[t.getAttribute('data-bad')] || '這個按鈕不對。');
-    });
-    B.on(layer, 'focusin', function (e) { if (e.target.hasAttribute('data-bad-input')) ctx.miss('先停一下！不需要的東西，不要在跳出來的視窗裡填資料。'); });
-    // 「學」由步驟叫出視窗，指令和視窗才會同時換
-    if (ctx.mode !== 'learn') B.later(showNext, 600);
-    return { destroy: B.destroy, show: function () { if (showing < 0 && i < list.length) showNext(); }, state: function () { return T.state({ list: list, showing: showing }); } };
-  };
-
   /* ---------- 分頁類共用 ---------- */
   function tabChannel(B, ctx) {
     if (!window.BroadcastChannel) { ctx.hint('這個瀏覽器太舊了，請改用新的瀏覽器。'); return null; }
@@ -600,7 +541,7 @@
     }
     // @end
     try { sessionStorage.setItem(key, String(Date.now())); } catch (e) { /* 忽略 */ }
-    el.insertAdjacentHTML('beforeend', '<div class="fb"><div class="fb-tabs"><span class="fb-tab">' + esc(p.tab || '載入中…') + '</span></div><div class="fb-url">' + esc(p.url || 'school.example.tw') + '</div><div class="fb-page ck-loading"><div class="spin"></div><p>載入中，請稍候……</p></div></div>');
+    el.insertAdjacentHTML('beforeend', '<div class="fb"><div class="fb-page ck-loading"><b>' + esc(p.tab || '班級網頁') + '</b><div class="spin"></div><p>載入中，請稍候……</p></div></div>');
     // 離開關卡或換模式時把記號清掉；重新整理（pagehide）時要留著
     var leaving = false;
     B.on(window, 'pagehide', function () { leaving = true; });

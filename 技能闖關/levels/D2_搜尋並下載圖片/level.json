@@ -7,6 +7,8 @@
     "D1"
   ],
   "order": 2,
+  "wide": true,
+  "credits": "D2/assets/credits.html",
   "enabled": true,
   "race": false,
   "raceNote": "這一關要到真的 Google 做，不能競速。",
@@ -20,60 +22,21 @@
       "點搜尋框，打要找的東西，按 Enter",
       "點「圖片」",
       "點一張圖看大圖",
-      "在大圖上按右鍵，選「另存圖片為...」",
+      "在大圖上按右鍵，選「另存圖片...」",
       "按「存檔」"
     ],
     "tips": [
       "找不到的時候，先看看字有沒有打錯。",
-      "標「廣告」的是別人付錢放的，不是你要找的結果。",
+      "標「贊助商」的是別人付錢放的廣告，不是你要找的結果。",
       "網路上的圖片大多有著作權，做作業要寫出是從哪裡來的。"
     ]
   },
   "practice": {
-    "checker": "sim",
+    "checker": "gsearch",
     "params": {
-      "scene": {
-        "user": {
-          "name": "學生"
-        },
-        "clock": "2026-10-12T09:30:00",
-        "taskbarPins": [
-          "start",
-          "explorer",
-          "edge"
-        ],
-        "desktopSystemIcons": [
-          "recycle"
-        ],
-        "files": [],
-        "sites": {
-          "https://search.example/": {
-            "title": "搜尋",
-            "description": "搜尋圖片",
-            "search": true
-          }
-        },
-        "windows": [
-          {
-            "app": "edge",
-            "args": {
-              "url": "https://search.example/"
-            },
-            "rect": [
-              20,
-              8,
-              860,
-              460
-            ]
-          }
-        ]
-      },
       "tasks": [
         {
           "say": "搜尋「小貓」的圖片，存一張大圖",
-          "on": [
-            "app:edge:saveimage"
-          ],
           "check": {
             "type": "saveas",
             "kw": "小貓"
@@ -82,7 +45,7 @@
             {
               "say": "點一下搜尋框",
               "short": "點搜尋框",
-              "why": "框框亮起來，就可以打字了。",
+              "why": "框框裡有直線在閃，就可以打字了。",
               "do": "web-click",
               "target": "web:box",
               "done": {
@@ -121,7 +84,7 @@
             {
               "say": "點一張小貓的圖，看大圖",
               "short": "看大圖",
-              "why": "要存大圖，才會清楚。標「廣告」的不要點。",
+              "why": "要存大圖，才會清楚。",
               "do": "web-click",
               "target": "web:thumb1",
               "done": {
@@ -138,15 +101,15 @@
               "do": "web-ctx",
               "target": "web:big",
               "done": {
-                "menu": "另存圖片為..."
+                "menu": "另存圖片..."
               }
             },
             {
-              "say": "點「另存圖片為...」",
+              "say": "點「另存圖片...」",
               "short": "另存圖片",
               "back": "選單關掉了，在大圖上再按一次右鍵。",
               "do": "click",
-              "target": "ctx:另存圖片為...",
+              "target": "ctx:另存圖片...",
               "done": {
                 "dialog": true
               }

@@ -7,6 +7,7 @@
     "E1"
   ],
   "order": 2,
+  "wide": ["learn"],
   "enabled": true,
   "summary": "不小心把分頁關掉了？Ctrl+Shift+T 一秒救回來",
   "learn": {

@@ -269,7 +269,7 @@
   };
   steps.popup = function (el, p, api) {
     return api.state().list.map(function (kind, k) {
-      var ok = function () { return api.state().showing === k ? el.querySelector('.fb-layer [data-ok]:not([hidden])') : null; };
+      var ok = function () { return api.state().showing === k && api.handle ? api.handle.find('[data-ok]:not([hidden])') : null; };
       return {
         say: POP_SAY[kind][0],
         why: POP_SAY[kind][1],

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="資訊老師黃博胤">
+<meta name="description" content="一步一步學會電腦操作，練熟了再比速度。">
+<title>電腦快手｜存到指定資料夾</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/style.css?v=57420f24">
+</head>
+<body data-root="../" class="page-level">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v5"/><path d="M11 15.5V8.6a1.6 1.6 0 0 1 3.2 0v4.6l4.6 1a2 2 0 0 1 1.5 2.3L19.6 21.5h-6.2l-3.7-4.3a1.45 1.45 0 0 1 1.3-2.3z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l12 7-12 7z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-9 6 9 6z" fill="currentColor"/><path d="M6 5v14"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l9 6-9 6z" fill="currentColor"/><path d="M18 5v14"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 8.9"/><path d="M4.5 3.8v5.1h5.1"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11M12 15v2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5M19 6l-1.5 1.5"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a4 4 0 0 0 3.5 4M17 6h3v1a4 4 0 0 1-3.5 4M12 14v4M8 20h8M9.5 18h5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 6.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21.5l5-2.8 5 2.8L15.5 14M9.6 9l1.7 1.7 3.1-3.2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5M7 17H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-3"/><path d="M7 14h10v7H7z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.8A9 9 0 0 1 12 5.5c6 0 9.500 6.500 9.500 6.500a17 17 0 0 1-2.400 3.200M6.300 7.100C3.800 8.800 2.500 12 2.500 12S6 18.500 12 18.500a9 9 0 0 0 4.200-1M9.900 9.900a3 3 0 0 0 4.200 4.200M3.500 3.500l17 17"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21.500h4M12 2.500a6.500 6.500 0 0 0-3.800 11.800c.5.4.8 1 .8 1.700h6c0-.7.3-1.3.8-1.700A6.500 6.500 0 0 0 12 2.500z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.300 4L2.500 18a2 2 0 0 0 1.700 3h15.600a2 2 0 0 0 1.700-3L13.700 4a2 2 0 0 0-3.400 0zM12 9v5M12 17.500v.01"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13.500 5.500L20 12l-6.500 6.500"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-mouse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.500" width="12" height="19" rx="6"/><path d="M12 6.500v4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.500" y="8.500" width="12" height="12" rx="2"/><path d="M15.500 8.500v-3a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.500a2 2 0 0 1 2-2h4l2.500 3H19a2 2 0 0 1 2 2v8.500a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.800"/><path d="M21 16l-5-5-9 9"/></symbol>
+  <symbol id="i-browser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.500 6.500h.01M9.500 6.500h.01"/></symbol>
+  <symbol id="i-aid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><path d="M16 16l5.500 5.500"/><g stroke-width="1.400"><ellipse cx="10" cy="11" rx="2.200" ry="2.800" fill="currentColor"/><path d="M9 7.300L8 5.800M11 7.300l1-1.500M7.800 9.800L5.500 9M7.700 11.500H5.200M7.800 13l-2 1.300M12.200 9.800l2.300-.8M12.300 11.500h2.500M12.200 13l2 1.300"/></g></symbol>
+</svg>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="b-A" viewBox="0 0 96 96">
+    <path d="M48 3L87 16V50C87 71 70 85 48 93C26 85 9 71 9 50V16Z" fill="#1F5FAD"/>
+    <path d="M13 67H83C76 80 63 87.5 48 93C33 87.5 20 80 13 67Z" fill="#174A88"/>
+    <path d="M48 8.5L82 20V50C82 68 67 80.5 48 87.5C29 80.5 14 68 14 50V20Z" fill="none" stroke="#F2D593" stroke-width="1.6"/>
+    <path d="M14.5 66.5H81.5" stroke="#F2D593" stroke-width="1.6"/>
+    <g fill="none" stroke="#FFF8EC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="33" width="31" height="15" fill="#F2D593" stroke="none"/><path d="M24 26H62M29 40.5H47M24 55H50" /><path d="M60 29c4 0 5 1 5 4v17c0 3-1 4-5 4M70 29c-4 0-5 1-5 4M70 54c-4 0-5-1-5-4"/></g>
+    <text x="48" y="80" text-anchor="middle" font-family="'Noto Sans TC',Arial,sans-serif" font-size="13" font-weight="800" fill="#FFF8EC">A</text>
+  </symbol>
+  <symbol id="b-B" viewBox="0 0 96 96">
+    <path d="M48 3L87 16V50C87 71 70 85 48 93C26 85 9 71 9 50V16Z" fill="#1F7348"/>
+    <path d="M13 67H83C76 80 63 87.5 48 93C33 87.5 20 80 13 67Z" fill="#175A38"/>
+    <path d="M48 8.5L82 20V50C82 68 67 80.5 48 87.5C29 80.5 14 68 14 50V20Z" fill="none" stroke="#F2D593" stroke-width="1.6"/>
+    <path d="M14.5 66.5H81.5" stroke="#F2D593" stroke-width="1.6"/>
+    <g fill="none" stroke="#FFF8EC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M38 31V24H63L71 32V47H61"/><rect x="25" y="34" width="32" height="24" rx="2" fill="#FFF8EC"/><path d="M31 42H50M31 50H45" stroke="#1F7348"/></g>
+    <text x="48" y="80" text-anchor="middle" font-family="'Noto Sans TC',Arial,sans-serif" font-size="13" font-weight="800" fill="#FFF8EC">B</text>
+  </symbol>
+  <symbol id="b-C" viewBox="0 0 96 96">
+    <path d="M48 3L87 16V50C87 71 70 85 48 93C26 85 9 71 9 50V16Z" fill="#9A5200"/>
+    <path d="M13 67H83C76 80 63 87.5 48 93C33 87.5 20 80 13 67Z" fill="#7A4100"/>
+    <path d="M48 8.5L82 20V50C82 68 67 80.5 48 87.5C29 80.5 14 68 14 50V20Z" fill="none" stroke="#F2D593" stroke-width="1.6"/>
+    <path d="M14.5 66.5H81.5" stroke="#F2D593" stroke-width="1.6"/>
+    <g fill="none" stroke="#FFF8EC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M33 37V23H54L62 31V37"/><path d="M53 24V32H61"/><path d="M24 37H40L45 42H72V58H24Z" fill="#FFF8EC"/></g>
+    <text x="48" y="80" text-anchor="middle" font-family="'Noto Sans TC',Arial,sans-serif" font-size="13" font-weight="800" fill="#FFF8EC">C</text>
+  </symbol>
+  <symbol id="b-D" viewBox="0 0 96 96">
+    <path d="M48 3L87 16V50C87 71 70 85 48 93C26 85 9 71 9 50V16Z" fill="#6C3FA8"/>
+    <path d="M13 67H83C76 80 63 87.5 48 93C33 87.5 20 80 13 67Z" fill="#553185"/>
+    <path d="M48 8.5L82 20V50C82 68 67 80.5 48 87.5C29 80.5 14 68 14 50V20Z" fill="none" stroke="#F2D593" stroke-width="1.6"/>
+    <path d="M14.5 66.5H81.5" stroke="#F2D593" stroke-width="1.6"/>
+    <g fill="none" stroke="#FFF8EC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="24" width="48" height="34" rx="3"/><circle cx="37" cy="34" r="4" fill="#F2D593" stroke="none"/><path d="M27 55L41 43L49 50L58 39L70 53V55Z" fill="#FFF8EC"/></g>
+    <text x="48" y="80" text-anchor="middle" font-family="'Noto Sans TC',Arial,sans-serif" font-size="13" font-weight="800" fill="#FFF8EC">D</text>
+  </symbol>
+  <symbol id="b-E" viewBox="0 0 96 96">
+    <path d="M48 3L87 16V50C87 71 70 85 48 93C26 85 9 71 9 50V16Z" fill="#0E6E7A"/>
+    <path d="M13 67H83C76 80 63 87.5 48 93C33 87.5 20 80 13 67Z" fill="#0A5660"/>
+    <path d="M48 8.5L82 20V50C82 68 67 80.5 48 87.5C29 80.5 14 68 14 50V20Z" fill="none" stroke="#F2D593" stroke-width="1.6"/>
+    <path d="M14.5 66.5H81.5" stroke="#F2D593" stroke-width="1.6"/>
+    <g fill="none" stroke="#FFF8EC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="23" width="48" height="36" rx="3"/><path d="M25 32H71"/><path d="M29.500 27.500h.01M35 27.500h.01" stroke-width="3.6"/><g stroke-width="2.4"><circle cx="48" cy="45.500" r="9"/><ellipse cx="48" cy="45.500" rx="4" ry="9"/><path d="M39 45.500H57"/></g></g>
+    <text x="48" y="80" text-anchor="middle" font-family="'Noto Sans TC',Arial,sans-serif" font-size="13" font-weight="800" fill="#FFF8EC">E</text>
+  </symbol>
+  <symbol id="b-F" viewBox="0 0 96 96">
+    <path d="M48 3L87 16V50C87 71 70 85 48 93C26 85 9 71 9 50V16Z" fill="#B2322E"/>
+    <path d="M13 67H83C76 80 63 87.5 48 93C33 87.5 20 80 13 67Z" fill="#8E2623"/>
+    <path d="M48 8.5L82 20V50C82 68 67 80.5 48 87.5C29 80.5 14 68 14 50V20Z" fill="none" stroke="#F2D593" stroke-width="1.6"/>
+    <path d="M14.5 66.5H81.5" stroke="#F2D593" stroke-width="1.6"/>
+    <g fill="none" stroke="#FFF8EC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="45" cy="39" r="18"/><path d="M58 52L68 62" stroke-width="6"/><ellipse cx="45" cy="42" rx="5" ry="6.500" fill="#FFF8EC" stroke="none"/><circle cx="45" cy="33" r="3.200" fill="#FFF8EC" stroke="none"/><path stroke-width="2.200" d="M43 30L40.500 26.500M47 30L49.500 26.500M40 39L34 36M40 43H33M40.500 46.500L35 50M50 39L56 36M50 43H57M49.500 46.500L55 50"/></g>
+    <text x="48" y="80" text-anchor="middle" font-family="'Noto Sans TC',Arial,sans-serif" font-size="13" font-weight="800" fill="#FFF8EC">F</text>
+  </symbol>
+</svg>
+
+<main class="lv" id="lv" data-cat="D">
+  <noscript><p>這個網站需要開啟 JavaScript。</p></noscript>
+</main>
+
+<script>window.SITE={"config": {"siteTitle": "電腦快手", "tagline": "一步一步學會電腦操作，練熟了再比速度。", "模擬桌布": "素色", "firebase": {"apiKey": "AIzaSyDxAPNchjR37VsBPO4QltbuNIJ98F3mwtw", "authDomain": "worksheet-f47f3.firebaseapp.com", "projectId": "worksheet-f47f3", "storageBucket": "worksheet-f47f3.firebasestorage.app", "messagingSenderId": "42265052892", "appId": "1:42265052892:web:415d41d37b96fd24e61619"}, "categories": [{"id": "A", "name": "輸入技能", "icon": "mouse", "color": "#1F5FAD", "soft": "#E5EFFB"}, {"id": "B", "name": "複製貼上技能", "icon": "copy", "color": "#1F7348", "soft": "#E4F2E6"}, {"id": "C", "name": "檔案技能", "icon": "folder", "color": "#8F4B00", "soft": "#FBEBD1"}, {"id": "D", "name": "圖片技能", "icon": "image", "color": "#6C3FA8", "soft": "#F0E9F9"}, {"id": "E", "name": "瀏覽器技能", "icon": "browser", "color": "#0C6470", "soft": "#E0F1F0"}, {"id": "F", "name": "除錯技能", "icon": "aid", "color": "#A62B27", "soft": "#FBE7E2"}]}, "levels": [{"code": "A2", "title": "拖曳", "category": "A", "prereq": [], "summary": "按住左鍵不放、移動、放開——搬檔案、排順序、拼圖都要用到", "race": true}, {"code": "A1", "title": "選取文字", "category": "A", "prereq": [], "summary": "用滑鼠拖曳選一句話、快速按兩下選一個單字、Ctrl+A 一次全選", "race": true}, {"code": "A4", "title": "復原與取消復原", "category": "A", "prereq": ["A1"], "summary": "不小心刪掉、貼錯了？Ctrl+Z 一鍵救回來，Ctrl+Y 再改回去", "race": true}, {"code": "A3", "title": "中英切換與全形半形", "category": "A", "prereq": [], "summary": "打英文、數字、網址時，要切成英文和半形，不然帳號密碼都會錯", "race": true}, {"code": "B1", "title": "複製貼上", "category": "B", "prereq": ["A1"], "summary": "把一段文字複製下來，貼到另一個地方，不用自己重打", "race": true}, {"code": "B2", "title": "剪下與移動文字", "category": "B", "prereq": ["B1"], "summary": "文字放錯位置？用剪下（Ctrl+X）把它搬到對的地方", "race": true}, {"code": "B3", "title": "純文字貼上", "category": "B", "prereq": ["B1"], "summary": "從網頁複製資料時，只貼文字、不要把顏色和字型一起帶過來", "race": true}, {"code": "B4", "title": "複製網址", "category": "B", "prereq": ["B1"], "summary": "交作業、寫資料來源都要附網址——從網址列完整複製下來", "race": true}, {"code": "C1", "title": "下載檔案與找到它", "category": "C", "prereq": [], "summary": "下載的檔案跑去哪裡了？學會在「下載」資料夾找到它、打開它", "race": true}, {"code": "C2", "title": "檔案重新命名", "category": "C", "prereq": ["C1"], "summary": "把檔案改成老師要的名字，而且不能弄壞後面的副檔名", "race": true}, {"code": "C4", "title": "認識副檔名", "category": "C", "prereq": ["C2"], "summary": "看檔名最後的 .jpg .docx .pdf，就知道它是什麼檔、要用什麼打開", "race": true}, {"code": "D1", "title": "另存圖片", "category": "D", "prereq": ["C1"], "summary": "把網頁上的圖片存到電腦裡，再找到它打開", "race": true}, {"code": "D2", "title": "搜尋並下載圖片", "category": "D", "prereq": ["D1"], "summary": "打字找圖片，把要的那一張存到電腦裡", "race": false, "raceNote": "這一關要到真的 Google 做，不能競速。"}, {"code": "D3", "title": "存到指定資料夾", "category": "D", "prereq": ["D2"], "summary": "另存圖片時，自己挑要放的資料夾", "race": true}, {"code": "E1", "title": "開新分頁與切換分頁", "category": "E", "prereq": [], "summary": "讓連結在新分頁打開，在分頁之間切來切去，用完把多的分頁關掉", "race": true}, {"code": "E2", "title": "救回關錯的分頁", "category": "E", "prereq": ["E1"], "summary": "不小心把分頁關掉了？Ctrl+Shift+T 一秒救回來", "race": true}, {"code": "E3", "title": "處理彈出視窗", "category": "E", "prereq": [], "summary": "廣告、Cookie、通知、假中獎……跳出來的視窗要怎麼安全地關掉", "race": true}, {"code": "E4", "title": "網頁縮放與還原", "category": "E", "prereq": [], "summary": "字太小看不清楚就放大；畫面突然變好大，Ctrl+0 一鍵還原", "race": true}, {"code": "E5", "title": "在網頁裡找字（Ctrl+F）", "category": "E", "prereq": [], "summary": "長長的網頁找不到重點？Ctrl+F 讓電腦幫你找", "race": true}, {"code": "F3", "title": "網頁卡住了：重新整理", "category": "F", "prereq": [], "summary": "網頁一直轉圈圈、按了沒反應？先重新整理看看", "race": false}], "level": {"code": "D3", "title": "存到指定資料夾", "category": "D", "core": true, "prereq": ["D2"], "order": 3, "wide": ["learn", "practice", "pass"], "credits": "D3/assets/credits.html", "enabled": true, "race": true, "summary": "另存圖片時，自己挑要放的資料夾", "learn": {"video": "", "swap": {"kitten": "penguin", "小貓": "企鵝", "校外教學": "自然報告", "校外照片": "自然作業", "戶外教學": "社會報告"}, "steps": ["在圖片上按右鍵，選「另存圖片...」", "在存檔視窗左邊點「圖片」", "快按兩下要用的資料夾，再按「存檔」", "打開檔案總管，到那個資料夾看一看"], "tips": ["按「存檔」以前，先看上面的路徑寫著哪個資料夾。", "存錯地方沒關係，再存一次就好。", "資料夾名字很像時，要看清楚再點。"]}, "practice": {"checker": "savefolder", "params": {"site": "kitten", "folder": "校外教學", "others": ["校外照片", "戶外教學"], "tasks": [{"say": "把小貓的大圖存到「圖片」裡的「校外教學」資料夾", "check": {"type": "saved"}, "steps": [{"say": "在大張的小貓照片上按右鍵", "short": "按右鍵", "why": "會跑出一個選單。", "do": "web-ctx", "target": "web:img", "done": {"menu": true}}, {"say": "點「另存圖片...」", "short": "另存圖片", "back": "選單關掉了，在大圖上再按一次右鍵。", "do": "click", "target": "ctx:另存圖片...", "done": {"dialog": true}}, {"say": "點左邊的「圖片」", "short": "點圖片", "why": "要先走到「圖片」裡面。", "back": "視窗關掉了，在大圖上再按一次右鍵。", "do": "click", "target": "dlg:nav:圖片", "done": {"dlgAt": "圖片"}}, {"say": "快按兩下「校外教學」資料夾", "short": "打開資料夾", "why": "進到裡面，圖片才會存在這裡。", "do": "dblclick", "target": "dlg:item:校外教學", "done": {"dlgAt": "圖片/校外教學"}}, {"say": "按「存檔」", "short": "按存檔", "why": "看一下上面的路徑，是不是「校外教學」。", "do": "click", "target": "kq:save"}]}, {"say": "打開檔案總管，到「校外教學」看看圖片在不在", "check": {"type": "seen"}, "steps": [{"say": "點下面工作列的「檔案總管」", "short": "開檔案總管", "do": "click", "target": "taskbar:explorer", "done": {"exOpen": true}}, {"say": "點左邊的「圖片」", "short": "點圖片", "do": "click", "target": "explorer:nav:圖片", "done": {"exAt": "圖片"}}, {"say": "快按兩下「校外教學」", "short": "看圖片", "why": "看到剛剛存的圖片就成功了。", "do": "dblclick", "target": "explorer:item:校外教學", "done": {"exAt": "圖片/校外教學"}}]}]}}, "challenge": {"checker": "savefolder", "params": {"site": "whitecat", "folder": "美勞作品", "others": ["美勞照片", "美術作業"], "splitNames": ["存進資料夾", "找到圖片"], "tasks": [{"say": "把白貓的大圖存到「圖片」裡的「美勞作品」資料夾", "check": {"type": "saved"}, "steps": []}, {"say": "打開檔案總管，到「美勞作品」看看圖片在不在", "check": {"type": "seen"}, "steps": []}]}}, "learned": "另存圖片時，自己挑資料夾放好，再到檔案總管找到它。"}};</script>
+<script src="../assets/core.js?v=b80838b6"></script>
+<script src="../assets/cloud.js?v=9f61e723"></script>
+<script src="../assets/dissolve.js?v=59dfb0c0"></script>
+<script src="../assets/shell.js?v=68f0bbe7"></script>
+<script src="../assets/checkers.js?v=10d38293"></script>
+<script src="../assets/photos.js?v=2e80d244"></script>
+<script src="../assets/chromesim.js?v=9e3dd680"></script>
+<script src="../assets/refsim.js?v=5aec343e"></script>
+<script src="../assets/webpages.js?v=33fb9b55"></script>
+<script src="../assets/popuplv.js?v=f1ff6a4d"></script>
+<script src="../assets/googlesim.js?v=a549720e"></script>
+<script src="../assets/d2.js?v=7b428f04"></script>
+<script src="../assets/explorersim.js?v=e4a825b2"></script>
+<script src="../assets/renamelv.js?v=4742eed5"></script>
+<script src="../assets/downlv.js?v=5c31b872"></script>
+<script src="../assets/savelv.js?v=e99202c3"></script>
+<script src="../assets/keyboard.js?v=18b7d132"></script>
+<script src="../assets/ghost.js?v=68394cf3"></script>
+<script src="../assets/guide.js?v=bb05f2f0"></script>
+<script src="../assets/learnfx.js?v=307e7639"></script>
+<script src="../assets/level.js?v=ec3674d4"></script>
+
+<div class="sig">made by 資訊老師黃博胤</div>
+</body>
+</html>

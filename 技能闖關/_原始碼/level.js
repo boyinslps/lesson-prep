@@ -63,6 +63,29 @@
       '<button type="button" class="btn btn-primary" id="kqGo" hidden>前往闖關</button></div></section></div>';
 
     var stage = $('#kqStage'), stageIn = $('#kqIn'), over = $('#kqOver'), fb = $('#kqFb');
+
+    /* ---------- 全寬版面（level.json 的 wide）：學和練時模擬畫面 1:1 填滿，上面一條提示列、下面一條狀態列 ---------- */
+    var wideBar = null, wideFoot = null, moved = [];
+    function setWide(on) {
+      if (!!wideBar === on) return;
+      document.body.classList.toggle('kq-wide', on);
+      if (!on) {
+        moved.reverse().forEach(function (m) { m.parent.insertBefore(m.node, m.next); });
+        moved = []; wideBar.remove(); wideFoot.remove(); wideBar = wideFoot = null;
+        return;
+      }
+      wideBar = document.createElement('div'); wideBar.className = 'kq-bar';
+      wideFoot = document.createElement('div'); wideFoot.className = 'kq-foot';
+      function move(box, node) { moved.push({ node: node, parent: node.parentNode, next: node.nextSibling }); box.appendChild(node); }
+      [$('.cmd'), over, $('#kqPlayer'), $('#kqActs'), $('.seg'), $('.lv-back')].forEach(function (n) { move(wideBar, n); });
+      move(wideFoot, fb);
+      if (LV.credits) {
+        var a = document.createElement('a');
+        a.className = 'kq-credits'; a.href = KQ.root + LV.credits; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '照片出處';
+        wideFoot.appendChild(a);
+      }
+      host.insertBefore(wideBar, host.firstChild); host.appendChild(wideFoot);
+    }
     var ghost = new Ghost(stage);
     var mouse = { down: false, x: 0, y: 0 };
     var S = { mode: '', handle: null, steps: [], idx: -1, run: 0, finished: false, gen: 0 };
@@ -156,12 +179,20 @@
       }
       return [];
     }
-    function paintRefs(names) {
-      var sig = names.join();
+    function paintRefs(names, say) {
+      if (document.body.classList.contains('kq-wide')) names = [];   // 全寬模擬畫面本身就看得到
+      var focus = /「電腦快手」分頁/.test(say || '') ? 'main' : '';
+      var sig = names.join() + focus;
       if (!refBox || refBox.getAttribute('data-refs') === sig) return;
       refBox.setAttribute('data-refs', sig);
       var ALT = { 'ime-zh': '螢幕右下角顯示「中」', 'ime-en': '螢幕右下角顯示「英」', 'ime-pick': '打注音時的選字窗', address: '瀏覽器最上面的網址列', tabs: '瀏覽器最上面的分頁', 'tab-close': '分頁上的叉叉', reload: '左上角的重新整理按鈕', zoom: '網頁放大縮小', find: '右上角的搜尋框', f5: '鍵盤最上排的 F5' };
-      refBox.innerHTML = names.map(function (n) { return '<img src="' + KQ.root + 'assets/refs/' + n + '.svg" alt="範例圖：' + (ALT[n] || n) + '" width="480" height="200">'; }).join('');
+      refBox.innerHTML = '';
+      names.forEach(function (n) {
+        // 螢幕上的東西用模擬畫面畫；鍵盤（f5）是實體的，用原本的圖
+        var card = window.KQRef && window.KQRef.card(n, { focus: focus });
+        if (card) return refBox.appendChild(card);
+        refBox.insertAdjacentHTML('beforeend', '<img src="' + KQ.root + 'assets/refs/' + n + '.svg" alt="範例圖：' + (ALT[n] || n) + '" width="480" height="200">');
+      });
     }
     // 快捷鍵步驟要亮的鍵：指令裡的 <kbd>（只按 Enter 的不算快捷鍵）；滾輪那步亮 Ctrl
     function combo(s) {
@@ -186,7 +217,7 @@
       if (mode === 'pass') paintRefs(passRef);
     }
     function aids(s) {
-      paintRefs(s ? refOf(s) : []);
+      paintRefs(s ? refOf(s) : [], s && String(s.say));
       var keys = combo(s);
       if (keys.length) window.KQKB.show(stage, kbAt, keys); else window.KQKB.hide();
     }
@@ -321,6 +352,7 @@
         (r.badge ? '<div class="award"><svg class="badge is-new" viewBox="0 0 96 96"><use href="#b-' + esc(r.badge) + '"/></svg><div><b>得到徽章：' + esc(Sh.short(cat) || r.badge) + '</b><p>這一類全部過關了。</p></div></div>' : '') +
         (r.cert ? '<div class="award"><svg class="ico award-ico"><use href="#i-award"/></svg><div><b>得到證書</b></div></div>' : '') +
         (r.guest ? '<p class="msg is-info">你現在是訪客，紀錄沒有保存。</p>' : '') +
+        (LV.credits ? '<p><a href="' + KQ.root + LV.credits + '" target="_blank" rel="noopener">練習照片的出處</a></p>' : '') +
         '<div class="done-actions">' +
         (next && next.code !== LV.code ? '<a class="btn btn-primary btn-lg" href="' + KQ.root + next.code + '/">下一關：' + esc(Sh.title(next)) + '</a>' : r.guest ? '' : '<a class="btn btn-primary btn-lg" href="' + KQ.root + 'me/">去看證書</a>') +
         (LV.race === false || r.guest ? '' : '<a class="btn btn-lg" href="' + KQ.root + 'race/?c=' + LV.code + '">' + icon('clock') + '挑戰速度</a>') +
@@ -409,6 +441,10 @@
       var box = document.getElementById('kqDone'); if (box) box.remove();
       S.mode = mode; taskSig = ''; pending = null;
       ghost.setHidden(false); ghost.setBusy(false);
+      // wide: true＝學和練；陣列＝只有列出的模式（分頁那幾關只有「學」是模擬畫面）
+      var wide = Array.isArray(LV.wide) ? LV.wide.indexOf(mode) >= 0 : !!LV.wide && mode !== 'pass';
+      setWide(wide);
+      ghost.plain = wide;   // 模擬畫面裡只放箭頭和黃框
       [].forEach.call(host.querySelectorAll('.seg-btn'), function (b) { var on = b.getAttribute('data-mode') === mode; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on); });
       $('#kqPlayer').hidden = mode !== 'learn';
       $('#kqActs').hidden = mode === 'learn';

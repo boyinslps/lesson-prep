@@ -5,6 +5,8 @@
   "core": false,
   "prereq": [],
   "order": 4,
+  "wide": ["learn"],
+  "credits": "D2/assets/credits.html",
   "enabled": true,
   "summary": "字太小看不清楚就放大；畫面突然變好大，Ctrl+0 一鍵還原",
   "learn": {

@@ -378,38 +378,10 @@ body.page-level>.top{flex:none}
 
 /* 迷你瀏覽器 */
 .fb{position:relative;display:flex;flex-direction:column;margin-top:var(--s3);border:1px solid var(--ink-2);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
-.fb-tabs{display:flex;gap:2px;padding:6px 8px 0;background:#D9DEE7}
-.fb-tab{max-width:240px;padding:4px 16px;border-radius:6px 6px 0 0;background:#EEF1F6;font-size:var(--fs-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fb-url{margin:0;padding:6px 14px;background:#EEF1F6;border-bottom:1px solid #C5CCD8;font:14px/1.6 var(--mono);color:var(--ink-2)}
 .fb-page{min-height:250px;padding:var(--s4) var(--s5);background:#FFFDF7}
-.fb-layer{position:absolute;inset:0;pointer-events:none}
-.fb-layer>*{pointer-events:auto}
 .spin{width:44px;height:44px;margin:0 auto var(--s3);border:5px solid var(--line);border-top-color:var(--ink-2);border-radius:50%;animation:spin 1s linear infinite}
 
 /* 彈出視窗：刻意像一般網站，不套本站主色 */
-.pp{width:min(92%,380px);padding:var(--s4) var(--s5);border:1px solid #8B93A3;border-radius:var(--r-lg);background:#F7F8FB;box-shadow:0 10px 28px rgba(30,41,59,.3);text-align:center}
-.pp p{margin:var(--s1) 0;font-size:var(--fs-s)}
-.pp button{min-height:40px;padding:5px 16px;border:1px solid #8B93A3;border-radius:var(--r);background:#2457C5;color:#FFF8EC;font-weight:700;cursor:pointer}
-.pp-row{display:flex;justify-content:center;gap:var(--s2);margin-top:var(--s3)}
-.pp button.pp-plain{background:#E6E9F0;color:var(--ink)}
-.pp button.pp-big{background:#C2410C;border-color:#C2410C;font-size:var(--fs-l);padding:8px 28px}
-.pp button.pp-fake{display:block;margin:var(--s2) auto 0;background:#525B6B}
-.pp-cookie,.pp-notify{position:absolute}
-.pp-cookie{left:0;right:0;bottom:0;width:100%;border-radius:0;border-width:1px 0 0}
-.pp-notify{left:12px;top:72px;width:280px;text-align:left}
-.pp-notify .pp-row{justify-content:flex-end}
-.pp-mask{position:absolute;inset:0;display:grid;place-items:center;background:rgba(30,41,59,.55)}
-.pp-mask .pp{position:relative}
-.pp-x{position:absolute;right:6px;top:4px;width:26px;height:26px;line-height:24px;border-radius:var(--r);color:var(--ink-2);font-size:20px;cursor:pointer}
-.pp-x.l{right:auto;left:6px}
-.pp-x:hover{background:#DDE1EA}
-.pp-wait{position:absolute;right:8px;top:6px;font-size:13px;color:var(--ink-2)}
-.pp-adart{margin:var(--s5) 0 var(--s3);padding:var(--s4);background:#3B2A63;color:#FFF8EC;font-size:24px;font-weight:900}
-.pp-adart small{font-size:var(--fs-s);font-weight:500}
-.pp-trophy{font-size:28px;font-weight:900;color:#A62B27}
-.pp-red{color:#A62B27;font-weight:700}
-.pp input{width:100%;margin-top:var(--s2);padding:8px 10px;border:1px solid #8B93A3;border-radius:var(--r);background:#FFFDF7}
-.pp-no{display:inline-block;margin-top:var(--s2);font-size:14px;color:var(--ink-2)}
 
 /* 選擇、分類 */
 .qz-pool{display:flex;flex-wrap:wrap;gap:var(--s2);min-height:52px;margin-top:var(--s3)}
@@ -556,19 +528,24 @@ body:has(main.ide){padding-bottom:0}
 [data-cat="F"]{--tint:#F6D6D0}
 .card-pic{--pic-h:calc((100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows) - var(--name) - var(--pad) * 2)}
 .card{display:block;padding:var(--pad);border-radius:var(--r-lg);background:var(--face-deep);color:var(--face-ink);text-decoration:none;transition:transform .15s}
-.card:hover{transform:translateY(-4px);color:var(--face-ink)}
+.card:hover{color:var(--face-ink)}
 .card-pic{position:relative;display:flex;justify-content:center;width:100%;height:min(var(--pic-h),34cqw);border-radius:var(--r);overflow:hidden;background:var(--tint,#FBF1DE)}
 .card-pic img{display:block;height:100%;max-width:100%;aspect-ratio:16/10;object-fit:contain}
 .card-name{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);height:var(--name);padding:4px 4px 0;font-size:22px;font-weight:700;line-height:1.2}
 .card-type{display:inline-block;position:relative;min-width:0;text-wrap:balance}
 .card-check{position:absolute;right:8px;top:8px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#14663A;color:#FFF8EC;border:3px solid #FFF8EC}
 .card-check .ico{width:28px;height:28px;stroke-width:3.6}
-.card.is-next{background:#FFF8EC;color:#0F1622;box-shadow:0 0 0 5px #FFD76A}
-.card.is-next:hover{color:#0F1622}
-.card.is-next .card-name{font-weight:900;font-size:20px}
+.card.is-lit{background:#FFF8EC;color:#0F1622;box-shadow:0 0 0 5px #FFD76A;transform:translateY(-4px)}
+.card.is-lit:hover{color:#0F1622}
+.card-next{flex:none;margin-right:auto;padding:1px 8px;border-radius:999px;background:rgba(128,128,128,.28);font-size:13px;font-weight:900;line-height:1.5;white-space:nowrap}
+.card-type{margin-right:auto}
+.card-type:has(+.card-next){margin-right:0}
+.card .card-run{visibility:hidden}
+.card.is-lit .card-run{visibility:visible}
 .card-run{display:inline-flex;flex:none;align-items:center;gap:4px;padding:6px 14px;border-radius:var(--r);font-size:19px;font-weight:900;line-height:1.4;white-space:nowrap}
-.card.is-next .card-type::after{content:"";display:inline-block;width:8px;height:1em;margin:0 -12px 0 4px;vertical-align:-.12em;background:#0F1622;animation:caret 1s steps(1) 3}
-.card:focus-visible{outline:4px solid #FFD76A;outline-offset:6px}
+.card.is-lit .card-type::after{content:"";display:inline-block;width:8px;height:1em;margin:0 -12px 0 4px;vertical-align:-.12em;background:#0F1622;animation:caret 1s steps(1) 3}
+.card:focus-visible{outline:0}
+.card.is-lit:focus-visible{outline:4px solid #FFD76A;outline-offset:6px}
 
 /* 底部狀態列（主畫面、競速、我的、關卡頁共用） */
 .statusbar{flex:none;display:flex;align-items:center;gap:var(--s4);height:40px;padding:0 calc(var(--gutter) + 176px) 0 var(--gutter);background:rgba(0,0,0,.34);color:#FFF8EC;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden}
@@ -659,7 +636,7 @@ body:has(main.login){padding-bottom:34px}
   .card-name{font-size:32px}
   .card-check{width:60px;height:60px}
   .card-check .ico{width:40px;height:40px}
-  .card.is-next .card-name{font-size:28px}
+  .card-next{font-size:18px}
   .card-run{font-size:26px;padding:6px 22px}
   .bg-code{font-size:16px;line-height:30px}
   .statusbar{height:52px;font-size:18px;padding-right:calc(var(--gutter) + 220px)}
@@ -715,7 +692,7 @@ body:has(main.login){padding-bottom:34px}
 
 /* ============ 20. 主要按鈕：全站同一種（黃底深字深框） ============ */
 :root{--cta:#FFD76A;--cta-ink:#0F1622}
-.btn-primary,.card-run,.card.is-next:hover .card-run,.done-actions .btn-primary,.login-form .btn-primary{background:var(--cta);border:3px solid var(--cta-ink);color:var(--cta-ink);font-weight:900}
+.btn-primary,.card-run,.done-actions .btn-primary,.login-form .btn-primary{background:var(--cta);border:3px solid var(--cta-ink);color:var(--cta-ink);font-weight:900}
 .btn-primary:hover,.login-form .btn-primary:hover{background:#FFE7A3;border-color:var(--cta-ink);color:var(--cta-ink)}
 .card-run{padding:3px 12px}
 
@@ -968,9 +945,6 @@ body.has-status:has(main.lv)>.statusbar[hidden]{display:flex!important}
 .sb-cat.is-empty{visibility:hidden}
 @media (min-width:1600px) and (min-height:800px){.sb-cat{width:128px}}
 /* 「學」的假瀏覽器：字放大（手的位置跟著元素量，不用另外調） */
-.lv .stage .mb{font-size:23px}
-.lv .stage .mb-tab,.lv .stage .mb-url,.lv .stage .mb-find,.lv .stage .fb-url{font-size:18px}
-.lv .stage .mb-page p[style]:not([data-mb=text]){font-size:21px!important}
 /* 競速選關：不能競速的關寫明白；寬螢幕關卡名一行 */
 .pick-item.is-norace .why{visibility:visible}
 @media (min-width:1366px){
@@ -1017,8 +991,6 @@ body.has-status:has(main.lv)>.statusbar[hidden]{display:flex!important}
 /* 長鍵名不裁字 */
 .kq-kb .kq-key.is-wide i{font-size:10px;letter-spacing:-.3px}
 /* 右欄有範例圖時，迷你瀏覽器變窄：字縮一點，下面的框框才看得到 */
-.lv .stage.has-ref .mb-page{padding:6px 12px}
-.lv .stage.has-ref .mb-page p[style]:not([data-mb=text]){font-size:16px!important;line-height:1.45;margin:0 0 2px!important}
 
 /* ---------- D2 搜尋並下載圖片：過關畫面 ---------- */
 .d2 { display: flex; gap: 14px; width: 100%; height: 100%; position: relative; align-items: flex-start; }
@@ -1045,3 +1017,72 @@ body.has-status:has(main.lv)>.statusbar[hidden]{display:flex!important}
 .d2-confirm p { font-size: 26px; margin: 0 0 12px; }
 .d2-confirm .btn { margin: 0 10px 8px 0; }
 .stage-in>.d2 { max-width: 1120px; }
+
+/* ---------- 全寬版面（wide 關卡的學和練）：瀏覽器 1:1 填滿，上 48px 提示列、下 24px 狀態列 ---------- */
+body.kq-wide>.top,body.kq-wide>.statusbar,body.kq-wide .lv>.lv-head,body.kq-wide .side{display:none!important}
+body.kq-wide.page-level{display:block;height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:0}
+body.kq-wide .lv,body.kq-wide .lv-body,body.kq-wide .work{display:block;padding:0;margin:0;border:0;border-radius:0;overflow:visible;transform:none;animation:none}
+body.kq-wide .stage{position:fixed;left:0;right:0;top:48px;bottom:24px;z-index:1;background:#fff}
+body.kq-wide .stage-in{padding:0;overflow:hidden}
+body.kq-wide .stage-in>*{max-width:none}
+body.kq-wide .stage>.kq-refs{display:none}
+/* 模擬瀏覽器（webpages.js）：全寬時填滿舞台；競速頁等一般版面給固定高度 */
+.kq-simbox{position:relative;height:clamp(440px,calc(100vh - 300px),585px);max-width:none!important;border:1px solid var(--ink-2);overflow:hidden}
+.ck-tasks:has(~.kq-simbox){margin-bottom:8px}
+body.kq-wide .stage-in>.kq-simbox{position:absolute;inset:0;height:auto;margin:0;border:0}
+body.kq-wide .stage-in>.ck-tasks:has(~.kq-simbox){display:none}
+body.kq-wide .stage.kb-side>.stage-in,body.kq-wide .stage.kb-bottom>.stage-in{inset:0}
+body.kq-wide .kq-kb{z-index:40}
+.kq-bar{position:fixed;left:0;right:0;top:0;height:48px;z-index:20;display:flex;align-items:center;gap:10px;padding:0 10px;background:#0F1622;color:#E6EDF7;overflow:hidden}
+.kq-bar .cmd{flex:1;min-width:0;min-height:0;height:48px;padding:0;gap:10px;background:transparent;color:inherit}
+.kq-bar .cmd-no{width:32px;height:32px;font-size:18px;background:var(--gold);color:#0F1622}
+.kq-bar .cmd-say{min-width:0;margin:0;font-size:20px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kq-bar .player,.kq-bar .actions{flex:none;display:flex;align-items:center;gap:6px;margin:0;padding:0;border:0;background:transparent}
+.kq-bar [hidden]{display:none!important}
+.kq-bar .btn{min-height:34px;padding:2px 10px;font-size:15px;white-space:nowrap}
+.kq-bar .player-bar{display:none}
+.kq-bar .spacer{display:none}
+.kq-bar .player-count{font-size:14px;color:#AEBBD2}
+.kq-bar .seg{flex:none}
+.kq-bar .seg-btn{min-width:0;min-height:34px;padding:2px 12px;font-size:15px;gap:5px}
+.kq-bar .lv-back{flex:none;font-size:14px;color:#8CC4FF}
+.kq-bar .stage-over{position:static;flex:none;display:flex;padding:0;background:transparent;overflow:visible}
+.kq-bar .stage-over-box{width:auto;display:flex;align-items:center;gap:6px;padding:0;border:0;background:transparent}
+.kq-bar .stage-over-box h2{display:none}
+.kq-bar .stage-over-box p{margin:0}
+.kq-bar .stage-over-box>.btn,.kq-bar .stage-over-box .btn{margin:0;min-height:34px;font-size:15px}
+.kq-bar .stage-over-box .btn-quiet{color:#E6EDF7}
+@media (max-width:1100px){.kq-bar .cmd-say{font-size:16px}.kq-bar .lv-back .ico,.kq-bar .btn .ico{display:none}}
+.kq-foot{position:fixed;left:0;right:0;bottom:0;height:24px;z-index:2;display:flex;align-items:center;padding-right:176px;background:#0F1622;color:#E6EDF7}
+.kq-foot .feedback{flex:1;min-width:0;height:24px;padding:0 10px;gap:6px;border:0;font-size:15px;line-height:24px;overflow:hidden;white-space:nowrap}
+.kq-foot .feedback>.ico{width:16px;height:16px;flex:none}
+.kq-foot .feedback p{margin:0;overflow:hidden;text-overflow:ellipsis}
+.kq-credits{flex:none;margin-left:8px;font-size:12px;color:#8CC4FF}
+body.kq-wide>.sig,body.kq-wide.has-status>.sig{position:fixed;right:8px;bottom:2px;z-index:21;color:#AEBBD2;font-size:12px;line-height:20px}
+
+/* 競速寬版（模擬真實軟體的關卡）：上面一條放題目和時間，模擬畫面 1:1 填滿，下面一條狀態列 */
+body:has(.run.is-wide)>.top,body:has(.run.is-wide)>.statusbar{display:none!important}
+body:has(.run.is-wide){display:block;height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:0}
+.run.is-wide{display:block;padding:0;margin:0}
+.run.is-wide::before{content:"";position:fixed;left:0;right:0;top:0;height:48px;background:#0F1622}
+.run.is-wide .work{display:block;padding:0;margin:0;border:0;border-radius:0;overflow:visible;transform:none;animation:none}
+.run.is-wide .cmd{display:none}
+.run.is-wide .stage{position:fixed;left:0;right:0;top:48px;bottom:24px;z-index:auto;margin:0;border:0;border-radius:0;background:#fff;transform:none;animation:none;overflow:hidden}
+.run.is-wide .stage-in{position:absolute;inset:0;padding:0;overflow:hidden;transform:none;animation:none}
+.run.is-wide .stage-in>*{max-width:none}
+.run.is-wide .stage-in>.sim>.ck-tasks{position:fixed;left:0;top:0;height:48px;right:620px;z-index:31;display:flex;align-items:center;margin:0;padding:0 10px;overflow:hidden;color:#E6EDF7;white-space:nowrap}
+.run.is-wide .stage-in>.sim>.ck-tasks .task{min-height:0;text-shadow:none;padding:0;margin:0;font-size:19px;background:none;border:0;color:inherit}
+.run.is-wide .stage-in>.sim>.ck-tasks .task:not(.now){display:none}
+.run.is-wide .run-side{position:fixed;right:0;top:0;width:620px;height:48px;z-index:30;display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:12px;padding:0 10px;overflow:hidden;background:#0F1622;color:#E6EDF7;border:0;border-radius:0}
+.run.is-wide .run-name,.run.is-wide .splits thead{display:none}
+.run.is-wide .timer{order:2;margin:0;padding:0 8px;font-size:24px;line-height:34px;background:none}
+.run.is-wide .splits{order:1;width:auto;margin:0;font-size:13px}
+.run.is-wide .splits tbody{display:flex;gap:6px}
+.run.is-wide .splits tr{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.run.is-wide .splits tr:not(.is-now){display:none}
+.run.is-wide .splits th,.run.is-wide .splits td{display:block;padding:2px 3px;border:0}
+.run.is-wide .run-side .btn{order:3;width:auto;min-height:34px;margin:0;padding:2px 10px;font-size:15px}
+.run.is-wide .feedback{position:fixed;left:0;right:0;bottom:0;height:24px;min-height:0;z-index:2;display:flex;align-items:center;margin:0;padding:0 176px 0 10px;gap:6px;border:0;border-radius:0;background:#0F1622;color:#E6EDF7;font-size:15px;line-height:24px;white-space:nowrap;overflow:hidden}
+.run.is-wide .feedback p{margin:0}
+.run.is-wide .feedback .ico{width:16px;height:16px;flex:none}
+body:has(.run.is-wide)>.sig{position:fixed;right:8px;bottom:2px;z-index:31;color:#AEBBD2;font-size:12px;line-height:20px}

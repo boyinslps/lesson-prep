@@ -2,6 +2,7 @@
 //   先設 KQ_OUT 並 build.py，再 node cheat.mjs
 import { serve, launch, sleep } from './lib.mjs';
 import * as d2 from './d2.mjs';
+import * as d3 from './d3.mjs';
 const PORT = +(process.env.PORT || 8802), BASE = 'http://127.0.0.1:' + PORT;
 const server = await serve(PORT); const B = await launch(); const p = await B.page();
 await p.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 657, deviceScaleFactor: 1, mobile: false });
@@ -12,7 +13,7 @@ await p.eval(`localStorage.clear();sessionStorage.clear();localStorage.setItem('
 const go = async (code, mode = 'pass') => {
   await p.goto('about:blank'); await p.goto(`${BASE}/${code}/#${mode}`);
   await p.until('!!window.KQLevel'); await sleep(500);
-  if ((/^(C1|C2|D1)$/.test(code) || (code === 'D2' && mode !== 'pass'))) await p.until('KQLevel.handle()&&KQLevel.handle().ready()', 20000, '模擬桌面沒開好');
+  if ((/^(C1|C2|D1)$/.test(code) || (code === 'D2' && mode !== 'pass') || code === 'D3')) await p.until('KQLevel.handle()&&KQLevel.handle().ready()', 20000, '模擬桌面沒開好');
 };
 const state = () => p.eval(`({cur:KQLevel.handle().state().cur,done:KQLevel.finished,fb:document.getElementById('kqFb').textContent})`);
 // 共用小工具放進頁面
@@ -33,10 +34,16 @@ async function cheat(code, name, js, max = 0, wait = 900) {
 }
 const dir = (n) => `'C:\\\\Users\\\\學生\\\\${n}'`;
 const DL = dir('下載'), DESK = dir('桌面'), at = (d, n) => `${d}+'\\\\${n}'`;
-await cheat('C2', '桌面新檔改成目標名稱', `W.fs.create(${DESK},'新.txt');W.fs.rename(${at(DESK, '新.txt')},'5號報告.txt')`);
-await cheat('C2', '下載裡另開新檔改名，原檔沒動', `W.fs.create(${DL},'新.txt');W.fs.rename(${at(DL, '新.txt')},'5號報告.txt')`);
-await cheat('C1', '自己建同名檔再打開，沒下載', `W.fs.create(${DL},'寶藏地圖.txt');W.wm.openPath(${at(DL, '寶藏地圖.txt')})`);
-await cheat('D1', '自己建同名圖片，沒另存', `W.fs.create(${DL},'挑戰_火箭.png');W.wm.openPath(${at(DL, '挑戰_火箭.png')})`);
+// C2：模擬檔案總管的改名（只能改清單裡的檔案）
+const RN = `const X=KQLevel.handle().ex;const rn=async(a,b,yes)=>{X.startRename(X.byName(a).id);X.setRenameText(b);X.commit();await zz(150);if(X.state().dialog){X.answer(!!yes);await zz(150)}if(X.state().renaming)X.cancelRename()};`;
+await cheat('C2', '別的檔案改成目標名稱', RN + `await rn('午餐菜單.txt','5號報告.txt')`);
+await cheat('C2', '全形數字', RN + `await rn('報告.txt','５號報告.txt')`);
+await cheat('C2', '多打一次副檔名', RN + `await rn('報告.txt','5號報告.txt.txt')`);
+await cheat('C2', '刪掉副檔名還按是', RN + `await rn('報告.txt','5號報告',true)`);
+// C1、D1：模擬檔案總管裡自己弄一個同名檔案再打開
+const FAKE = (name) => `const H=KQLevel.handle(),X=H.ex,id=X.byName('午餐菜單.txt','下載').id;H.taskbar('explorer');X.go('下載');X.startRename(id);X.setRenameText(${name});X.commit();await zz(150);if(X.state().dialog)X.answer(true);await zz(150);X.open(id)`;
+await cheat('C1', '自己建同名檔再打開，沒下載', FAKE(`'寶藏地圖.txt'`));
+await cheat('D1', '自己建同名圖片，沒另存', FAKE(`P.item.file`));
 await cheat('B1', '整段貼進兩格', `const all=T.el('passage').textContent;T.copy(T.el('passage'));T.paste('f0',all);await zz(200);T.paste('f1',all)`);
 await cheat('B1', '下一格先貼錯字，再貼對第一格', `T.paste('f1','亂貼的字');await zz(200);T.paste('f0',P.tasks[0].target)`, 1);
 await cheat('B2', '整篇剪下整篇貼', `const v=T.el('src').value;T.cut('src',0,v.length);T.paste('f0',v)`);
@@ -54,7 +61,9 @@ await go('E5', 'learn');
 for (let t = 0, last = -1; t < 200; t++) {
   const s = await p.eval(`({pos:KQLevel.pos,end:!document.getElementById('kqOver').hidden})`);
   if (s.end) break;
-  if (s.pos !== last) { last = s.pos; await sleep(1800); await countAll(`學 第 ${last + 1} 步`, 'practice'); }
+  if (s.pos !== last) { last = s.pos; await sleep(1800);
+    const leak = await p.eval(`(()=>{const h=document.querySelector('.chromesim').shadowRoot.textContent+document.getElementById('lv').textContent;return [window.SITE.level.practice.params.word,window.SITE.level.challenge.params.word].filter(w=>h.includes(w))})()`);
+    results.push([!leak.length, `E5 學 第 ${last + 1} 步 不洩漏練習和過關的字`, leak.join('、') || '沒有']); }
   await sleep(150);
 }
 await go('E5', 'practice'); await countAll('練 開始', 'practice');
@@ -110,63 +119,67 @@ try {
 /* D2 練：小圖另存、廣告、複製圖片、打錯字、按取消，一律不算完成 */
 try {
   await go('D2', 'practice'); await sleep(800);
-  const web = async (id, button) => {
-    await p.until(`!!KQLevel.handle().locate('web:${id}')`, 8000, id); await sleep(300);
-    const r = await p.eval(`(()=>{const r=KQLevel.handle().locate('web:${id}');return {x:r.left+r.width/2,y:r.top+r.height/2}})()`);
-    if (button) await p.rightclick(r.x, r.y); else await p.click(r.x, r.y);
-    await sleep(500);
-  };
-  const menu = async (label) => {
-    const r = await p.eval(`(()=>{const f=document.querySelector('.ck-simwrap iframe'),d=f.contentDocument,b=f.getBoundingClientRect(),s=b.width/f.offsetWidth;const e=[...d.querySelectorAll('[data-sim-id="${label}"]')].find(x=>x.getClientRects().length).getBoundingClientRect();return {x:b.left+(e.left+e.width/2)*s,y:b.top+(e.top+e.height/2)*s}})()`);
-    await p.click(r.x, r.y); await sleep(600);
-  };
+  const web = (id, button) => d2.hit(p, id, button);
+  const menu = (id) => d2.hit(p, id);
   const check = async (name, want) => { const s = await state(); results.push([!s.done && want.test(s.fb), 'D2 練：' + name, s.fb || '（沒有提示）']); await p.shot('D2_cheat_練_' + name); };
-  await web('box'); await p.type('小苗'); await p.key('Enter'); await sleep(500); await check('打錯字', /打錯字/);
-  await web('box'); await p.eval(`(()=>{KQLevel.handle().webType('小貓')})()`); await sleep(600);
-  await web('tabimg'); await web('ad'); await check('點廣告', /廣告/);
-  await web('thumb1', true); await menu('ctx:另存圖片為...'); await check('在小圖上另存', /小圖/);
+  await web('box'); await p.type('小苗'); await p.key('Enter'); await sleep(900); await check('打錯字', /打錯字/);
+  await p.eval(`(()=>{KQLevel.handle().google.type('小貓')})()`); await sleep(1500);
+  await web('ad'); await check('點廣告', /廣告/);
+  await web('tabimg'); await web('thumb1', true); await menu('ctx:另存圖片...'); await check('在小圖上另存', /小圖/); await menu('cancel');
   await web('thumb2'); await web('big', true); await menu('ctx:複製圖片'); await check('選複製圖片', /複製圖片/);
-  await web('big', true); await menu('ctx:另存圖片為...'); await menu('kq:cancel'); await check('按取消', /取消/);
-  await web('big', true); await menu('ctx:在新索引標籤中開啟圖片'); await sleep(900); await check('開新分頁', /新分頁/);
-  await web('big', true); await menu('ctx:另存圖片為...'); await menu('kq:save'); await sleep(900);
+  await web('big', true); await menu('ctx:另存圖片...'); await menu('cancel'); await check('按取消', /取消/);
+  await web('big', true); await menu('ctx:在新分頁中開啟圖片'); await sleep(900); await check('開新分頁', /新分頁/);
+  await web('big', true); await menu('ctx:另存圖片...'); await menu('save'); await sleep(900);
   const s = await state(); results.push([s.done, 'D2 練：做錯很多次後照樣能過', `完成 ${s.done}｜${s.fb}`]);
 } catch (e) { results.push([false, 'D2 練的取巧', e.message]); await p.shot('D2_cheat_FAIL'); }
+
+/* D3：存到下載、相近的資料夾、存縮圖、按取消，一律不算完成 */
+try {
+  await go('D3'); await sleep(800);
+  const check = async (name, want) => { await sleep(500); const s = await state(); results.push([!s.done && s.cur === 0 && want.test(s.fb), 'D3 ' + name, s.fb || '（沒有提示）']); };
+  await d3.save(p); await check('直接存到下載', /「下載」/);
+  await d3.save(p, '美勞照片'); await check('存到名字很像的資料夾', /美勞照片/);
+  await d3.hit(p, 'web:pic1', 'right'); await d3.hit(p, 'ctx:另存圖片...'); await d3.hit(p, 'dlg:nav:圖片'); await d3.hit(p, 'dlg:item:美勞作品', 'dbl'); await d3.hit(p, 'kq:save'); await check('存成旁邊的小圖', /小圖/);
+  await d3.hit(p, 'web:img', 'right'); await d3.hit(p, 'ctx:另存圖片...'); await d3.hit(p, 'kq:cancel'); await check('按取消', /取消/);
+  await d3.save(p, '美勞作品'); await d3.look(p, '美勞作品'); await sleep(900);
+  const s = await state(); results.push([s.done, 'D3 做錯很多次後照樣能過', `完成 ${s.done}｜${s.fb}`]);
+} catch (e) { results.push([false, 'D3 的取巧', e.message]); await p.shot('D3_cheat_FAIL'); }
 
 /* 反向確認：原檔改名（中途改錯一次再改對）要能過 */
 try {
   await go('C2');
-  await p.eval(`(()=>{const W=KQLevel.handle().sim();W.fs.rename(${at(DL, '報告.txt')},'錯.txt');W.fs.rename(${at(DL, '錯.txt')},'5號報告.txt')})()`);
+  await p.eval(`(async()=>{const X=KQLevel.handle().ex,zz=()=>new Promise(r=>setTimeout(r,200));const id=X.byName('報告.txt').id;for(const n of ['錯.txt','5號報告.txt']){X.startRename(id);X.setRenameText(n);X.commit();await zz()}})()`);
   await sleep(900); const s = await state();
   results.push([s.done, 'C2 原檔改名（改兩次）要能過', `完成 ${s.done}｜${s.fb}`]);
 } catch (e) { results.push([false, 'C2 原檔改名要能過', e.message]); }
 
 /* 關掉模擬視窗，從工作列重開要回到原本的網頁 */
-const taskbar = async (app) => {
-  const r = await p.eval(`(()=>{const f=document.querySelector('.ck-simwrap iframe'),b=f.getBoundingClientRect(),s=b.width/f.offsetWidth,e=f.contentDocument.querySelector('[data-sim-id="taskbar:app:${app}"]').getBoundingClientRect();return {x:b.left+(e.left+e.width/2)*s,y:b.top+(e.top+e.height/2)*s}})()`);
+const tap = async (js) => {
+  const r = await p.eval(`(()=>{const e=${js},b=e.getBoundingClientRect?e.getBoundingClientRect():e;return {x:b.left+b.width/2,y:b.top+b.height/2}})()`);
   await p.click(r.x, r.y);
 };
 for (const [code, mode] of [['D1', 'practice'], ['C1', 'pass']]) {
   try {
     await go(code, mode); await sleep(1500);
-    await p.eval(`(()=>{const W=KQLevel.handle().sim();W.wm.close(W.wm.list().find(w=>w.app==='edge').id,{force:true})})()`);
+    await tap(`KQLevel.handle().win.root.querySelector('[data-ui=關閉視窗]')`);
     await sleep(2500);
-    const hint = await p.eval(`document.getElementById('kqFb').textContent+'｜'+[...document.querySelectorAll('.gh-label')].map(e=>e.textContent).join()`);
+    const hint = await p.eval(`document.getElementById('kqFb').textContent`);
     await p.shot(`關掉瀏覽器_${code}`);
-    await taskbar('edge'); await sleep(2000);
-    const url = await p.eval(`KQLevel.handle().sim().wm.list().filter(w=>w.app==='edge').map(w=>w.args&&w.args.url).join()`);
-    const web = await p.eval(`!!KQLevel.handle().locate('web:${code === 'D1' ? 'img' : 'dl'}')`);
-    results.push([/圖示打開/.test(hint) && /example/.test(url) && web, `${code} ${mode} 關掉瀏覽器再開`, `提示：${hint}｜重開網址 ${url}｜找得到內容 ${web}`]);
+    await tap(`KQLevel.handle().ex.find('taskbar:chrome')`); await sleep(1500);
+    const web = await p.eval(`!!KQLevel.handle().locate('web:${code === 'D1' ? 'img' : 'dl'}')&&KQLevel.handle().front()==='chrome'`);
+    results.push([/圖示打開/.test(hint) && web, `${code} ${mode} 關掉瀏覽器再開`, `提示：${hint}｜找得到內容 ${web}`]);
   } catch (e) { results.push([false, `${code} 關掉瀏覽器再開`, e.message]); }
 }
 
 /* C2：檔案總管關掉，從工作列重開要回到下載資料夾 */
 try {
   await go('C2', 'practice'); await sleep(1500);
-  await p.eval(`(()=>{const W=KQLevel.handle().sim();W.wm.close(W.wm.list().find(w=>w.app==='explorer').id,{force:true})})()`);
+  await p.eval(`KQLevel.handle().ex.closeWindow()`);
   await sleep(1500);
   const hint = await p.eval(`document.getElementById('kqFb').textContent`);
-  await taskbar('explorer'); await sleep(2000);
-  const ok = await p.eval(`!!KQLevel.handle().locate('explorer:*:item:作業.txt')`);
+  const r = await p.eval(`(()=>{const e=KQLevel.handle().locate('taskbar:explorer'),b=e.getBoundingClientRect?e.getBoundingClientRect():e;return {x:b.left+b.width/2,y:b.top+b.height/2}})()`);
+  await p.click(r.x, r.y); await sleep(2000);
+  const ok = await p.eval(`(()=>{const h=KQLevel.handle();return h.ex.state().folder==='下載'&&!!h.locate('item')})()`);
   results.push([ok && /圖示打開/.test(hint), 'C2 關掉檔案總管再開', `提示：${hint}｜看得到原本的檔案 ${ok}`]);
   await p.shot('重開檔案總管_C2');
 } catch (e) { results.push([false, 'C2 關掉檔案總管再開', e.message]); }

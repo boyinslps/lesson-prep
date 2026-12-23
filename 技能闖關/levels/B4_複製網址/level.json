@@ -7,6 +7,8 @@
     "B1"
   ],
   "order": 4,
+  "wide": ["learn"],
+  "credits": "D2/assets/credits.html",
   "enabled": true,
   "summary": "交作業、寫資料來源都要附網址——從網址列完整複製下來",
   "learn": {

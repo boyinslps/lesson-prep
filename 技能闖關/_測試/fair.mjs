@@ -41,13 +41,13 @@ await fair('A3', 'pass', '先打中文再打英數', `const a=T.el('ta');a.value
 for (const code of ['C1', 'D1']) {
   try {
     await go(code); 
-    const r = await p.eval(`(async()=>{const zz=ms=>new Promise(r=>setTimeout(r,ms)),W=KQLevel.handle().sim(),P=window.SITE.level.challenge.params;
-      const e=W.events.log, out=[];for(const t of P.tasks)out.push({type:t.check.type,path:t.check.path,on:t.on});return out})()`);
-    const path = r[0].path, copy1 = path.replace(/(\.[^.]+)$/, ' (1)$1');
-    await p.eval(`(async()=>{const zz=ms=>new Promise(r=>setTimeout(r,ms)),W=KQLevel.handle().sim();
-      const full=x=>x.replace('~',['C:','Users','學生'].join(String.fromCharCode(92))).split('/').join(String.fromCharCode(92));const copy=full(${Q(copy1)}),dir=copy.slice(0,copy.lastIndexOf(String.fromCharCode(92))),name=copy.slice(copy.lastIndexOf(String.fromCharCode(92))+1);
-      W.fs.create(dir,name);for(const t of ${Q(r[0].on || [])})W.events.emit(t,{path:copy});await zz(300);
-      ${r[1] && r[1].type === 'opened' ? "W.events.emit('file:open',{path:copy});" : ''}})()`);
+    // 下載（另存）兩次、把第一個刪掉，打開「(1)」副本
+    await p.eval(`(async()=>{const zz=ms=>new Promise(r=>setTimeout(r,ms)),H=KQLevel.handle(),X=H.ex,W=H.win;
+      const save=async()=>{if(${Q(code)}==='C1')W.find('dl').click();else{const i=W.find('img'),r=i.getBoundingClientRect();i.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:r.left+20,clientY:r.top+20}));W.find('ctx:另存圖片...').click();await zz(200);W.find('save').click()}await zz(200)};
+      await save();await save();
+      H.taskbar('explorer');X.go('下載');
+      const ids=X.state().list.filter(f=>/寶藏地圖|gentoo/.test(f.name));
+      X.remove(ids.find(f=>!/\\(1\\)/.test(f.name)).id);X.open(ids.find(f=>/\\(1\\)/.test(f.name)).id)})()`);
     await sleep(1200); const s = await state();
     results.push([s.done, `${code} pass 只有「(1)」副本`, `完成 ${s.done}，第 ${s.cur} 項｜${s.fb}`]);
   } catch (e) { results.push([false, `${code} pass 只有「(1)」副本`, e.message]); }
@@ -65,19 +65,8 @@ for (const [name, how] of [['選檔代替拖放', 'pick'], ['沒按按鈕直接�
 // D2 練：先切「圖片」再搜尋、用搜尋鈕代替 Enter、點第 4 張
 try {
   await go('D2', 'practice'); await sleep(800);
-  const web = async (id, button) => {
-    await p.until(`!!KQLevel.handle().locate('web:${id}')`, 8000, id); await sleep(300);
-    const r = await p.eval(`(()=>{const r=KQLevel.handle().locate('web:${id}');return {x:r.left+r.width/2,y:r.top+r.height/2}})()`);
-    if (button) await p.rightclick(r.x, r.y); else await p.click(r.x, r.y);
-    await sleep(500);
-  };
-  const menu = async (label) => {
-    const r = await p.eval(`(()=>{const f=document.querySelector('.ck-simwrap iframe'),d=f.contentDocument,b=f.getBoundingClientRect(),s=b.width/f.offsetWidth;const e=[...d.querySelectorAll('[data-sim-id="${label}"]')].find(x=>x.getClientRects().length).getBoundingClientRect();return {x:b.left+(e.left+e.width/2)*s,y:b.top+(e.top+e.height/2)*s}})()`);
-    await p.click(r.x, r.y); await sleep(600);
-  };
-  await web('tabimg'); await web('box'); await p.type('可愛 貓咪'); await p.eval(`(()=>{const d=document.querySelector('.ck-simwrap iframe').contentDocument;d.querySelector('[data-sim-id$=":page"]')})()`);
-  await p.key('Enter'); await sleep(600);
-  await web('thumb4'); await web('big', true); await menu('ctx:另存圖片為...'); await menu('kq:save'); await sleep(900);
+  await d2.imagesHome(p); await d2.hit(p, 'box'); await p.type('小貓'); await p.key('Enter'); await sleep(900);
+  await d2.hit(p, 'thumb4'); await d2.hit(p, 'big', true); await d2.hit(p, 'ctx:另存圖片...'); await d2.hit(p, 'save'); await sleep(900);
   const s = await state(); results.push([s.done, 'D2 練：先切圖片再搜尋、點別張', `完成 ${s.done}｜${s.fb}`]);
 } catch (e) { results.push([false, 'D2 練：不同順序', e.message]); await p.shot('D2_fair_FAIL'); }
 

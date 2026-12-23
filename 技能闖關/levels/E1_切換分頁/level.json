@@ -5,6 +5,8 @@
   "core": true,
   "prereq": [],
   "order": 1,
+  "wide": ["learn"],
+  "credits": "D2/assets/credits.html",
   "enabled": true,
   "summary": "讓連結在新分頁打開，在分頁之間切來切去，用完把多的分頁關掉",
   "learn": {

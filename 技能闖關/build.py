@@ -10,7 +10,6 @@
     site/race/、race/play/   競速
     site/me/、admin/、tab/   我的、教師後台、分頁練習
     site/assets/             共用 CSS／JS（網址帶內容雜湊 ?v=）
-    site/sim/                模擬桌面（_模擬桌面/ 有的話）
 新增關卡＝在 levels/ 新增一個「代碼_名稱」資料夾放 level.json，再跑一次這支。
 """
 import hashlib, html, io, json, os, re, shutil, sys, textwrap
@@ -19,13 +18,16 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, '_原始碼')
 # 輸出資料夾：預設 site/；設了環境變數 KQ_OUT 就輸出到那裡（各自測試用，不動 site/）
 OUT = os.path.abspath(os.environ.get('KQ_OUT') or os.path.join(ROOT, 'site'))
-SIM = os.path.join(ROOT, '_模擬桌面')
+# 舊版關卡用過、現在沒有頁面引用的圖：原始檔留著，只是不輸出
+SKIP_ASSETS = ('挑戰_火箭.png', '練習_小貓.png')
 REQUIRED = ['code', 'title', 'category', 'summary', 'learn', 'practice', 'challenge']
 
 BASE_JS = ['core.js', 'cloud.js', 'dissolve.js', 'shell.js']
-CHECK_JS = ['checkers.js', 'simcheck.js', 'd2.js']
+CHECK_JS = ['checkers.js', 'photos.js', 'chromesim.js', 'refsim.js', 'webpages.js', 'popuplv.js', 'googlesim.js', 'd2.js', 'explorersim.js', 'renamelv.js', 'downlv.js', 'savelv.js']
 LEVEL_JS = BASE_JS + CHECK_JS + ['keyboard.js', 'ghost.js', 'guide.js', 'learnfx.js', 'level.js']
 WARNED = set()
+# 模擬畫面的關卡（wide）練習時不能連外，整頁不掛網路字型
+FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">\n'
 
 
 def rd(*p):
@@ -158,7 +160,7 @@ def copy_previews(levels):
             warn('缺少 _原始碼/previews/%s' % name)
 
 
-def page(rel, title, body, cfg, urls, sprite, scripts, site, body_class=''):
+def page(rel, title, body, cfg, urls, sprite, scripts, site, body_class='', webfont=True):
     """rel：'' 或 'A1'、'race/play' 這種資料夾。"""
     root = '../' * len([x for x in rel.split('/') if x]) or './'
     tags = ''.join('<script src="%s%s"></script>\n' % (root, urls[n]) for n in scripts if n in urls)
@@ -177,9 +179,7 @@ def page(rel, title, body, cfg, urls, sprite, scripts, site, body_class=''):
 <meta name="description" content="{desc}">
 <title>{title}</title>
 <link rel="icon" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-{css}
+{fonts}{css}
 </head>
 <body data-root="{root}"{cls}>
 {sprite}
@@ -187,7 +187,7 @@ def page(rel, title, body, cfg, urls, sprite, scripts, site, body_class=''):
 <div class="sig">made by 資訊老師黃博胤</div>
 </body>
 </html>
-'''.format(desc=html.escape(cfg['tagline']), title=html.escape(title), css=css, root=root,
+'''.format(desc=html.escape(cfg['tagline']), fonts=FONTS if webfont else '', title=html.escape(title), css=css, root=root,
            cls=' class="%s"' % body_class if body_class else '', sprite=sprite, body=body)
     write(os.path.join(rel, 'index.html') if rel else 'index.html', text)
 
@@ -229,7 +229,7 @@ def main():
         ('race/play', name + '｜競速進行', 'play.html', BASE_JS + CHECK_JS + ['levels.js'], 'page-level'),
         ('me', name + '｜我的', 'me.html', BASE_JS, ''),
         ('admin', name + '｜教師後台', 'admin.html', BASE_JS, ''),
-        ('tab', '練習分頁', 'tab.html', ['core.js', 'dissolve.js'], ''),
+        ('tab', '練習分頁', 'tab.html', ['core.js', 'dissolve.js', 'chromesim.js', 'refsim.js'], ''),
     ]
     for rel, title, tpl, scripts, cls in pages:
         body = src(tpl)
@@ -240,19 +240,14 @@ def main():
     for l in levels:
         a = os.path.join(l['_dir'], 'assets')
         if os.path.isdir(a):
-            shutil.copytree(a, os.path.join(OUT, l['code'], 'assets'))
+            shutil.copytree(a, os.path.join(OUT, l['code'], 'assets'), ignore=shutil.ignore_patterns(*SKIP_ASSETS))
         if tpl is None:
             continue
         full = {k: v for k, v in l.items() if not k.startswith('_') and k != 'production'}
         body = (tpl.replace('{{CODE}}', l['code']).replace('{{CAT}}', l['category']).replace('{{ROOT}}', '../')
                 .replace('{{TITLE}}', html.escape(l['title'])).replace('{{SUMMARY}}', html.escape(l['summary'])))
         page(l['code'], '%s｜%s' % (name, re.sub(r'[（(][^（）()]*[）)]', '', l['title'])), body, cfg, urls, sprite, LEVEL_JS,
-             dict(base, level=full), 'page-level')
-
-    if os.path.isdir(SIM):
-        shutil.copytree(SIM, os.path.join(OUT, 'sim'), ignore=shutil.ignore_patterns('__pycache__', '*.py', '*.md'))
-    else:
-        warn('缺少 _模擬桌面/，C1、C2、D1 的模擬桌面不會出現')
+             dict(base, level=full), 'page-level', not (l.get('wide') is True or 'practice' in (l.get('wide') or [])))
 
     print('完成：%d 關 → %s' % (len(levels), OUT))
     for l in levels:

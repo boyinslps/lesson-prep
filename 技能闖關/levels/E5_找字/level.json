@@ -5,6 +5,8 @@
   "core": false,
   "prereq": [],
   "order": 5,
+  "wide": ["learn"],
+  "credits": "D2/assets/credits.html",
   "enabled": true,
   "summary": "長長的網頁找不到重點？Ctrl+F 讓電腦幫你找",
   "learn": {

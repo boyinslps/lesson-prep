@@ -135,7 +135,7 @@
   var P = Ghost.prototype;
 
   P.draw = function () {
-    this.layer.classList.toggle('is-dark', !!this.stage.querySelector('.sim'));
+    this.layer.classList.toggle('is-dark', this.plain || !!this.stage.querySelector('.sim'));
     for (var i = 0; i < this.items.length; i++) this.items[i]();
   };
   P.add = function (node, update) {
@@ -227,7 +227,7 @@
     var at = opt.at || (isText(target) ? 'low' : [0.55, 0.72]);
     var row = !opt.at && this.stage.querySelector('.sim') && unionOf(rectsOf(target));
     if (row && row.width > 360 && row.height < 70) at = [110 / row.width, .7];   // 檔案那一列：指在檔名旁邊，不要指到日期欄
-    var cur = this.cursor(opt.cursor === 'arrow' ? 'arrow' : 'hand');
+    var cur = this.cursor(opt.cursor === 'arrow' || this.plain ? 'arrow' : 'hand');
     var from = this.pos;
     var to = pointOf(target, at);
     if (!to) return this.wait(150).then(function () { return self.move(target, opt); }); // 目標還沒出現就等一下
@@ -259,7 +259,7 @@
   };
 
   P.ripple = function (big) {
-    if (!this.pos || reduced()) return;
+    if (!this.pos || reduced() || this.plain) return;
     var node = this.make('span', 'ghost-ripple' + (big ? ' gh-burst' : ''));
     node.style.left = this.pos.x + 'px'; node.style.top = this.pos.y + 'px';
     this.add(node);
@@ -292,6 +292,7 @@
   P.note = function (text, outside) {
     var self = this;
     var node = this.make('span', 'gh-label');
+    if (this.plain) return node;   // 不在模擬畫面上放字（指令在提示列）
     node.textContent = text;
     this.add(node, function () {
       if (!self.pos) return;
@@ -477,7 +478,7 @@
   P.wheel = function (opt) {
     var self = this;
     var node = this.make('span', 'ghost-wheel', '<i></i>');
-    var lab = this.make('span', 'gh-label'); lab.textContent = '滾輪往上轉';
+    var lab = this.make('span', 'gh-label'); lab.textContent = '滾輪往上轉'; lab.hidden = !!this.plain;
     this.add(node, function () {
       var s = self.stage.getBoundingClientRect();
       var x = s.left + s.width / 2 + 90, y = Math.min(innerHeight, s.bottom) - 130;

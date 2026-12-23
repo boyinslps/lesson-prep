@@ -1,11 +1,12 @@
-// 走一遍 19 關：node walk.mjs [學|練|過關 用 learn,practice,pass] [關卡…]
+// 走一遍 20 關：node walk.mjs [學|練|過關 用 learn,practice,pass] [關卡…]
 //   node walk.mjs practice,pass A1 B1
 // 先 build.py；截圖在 SHOTS（沒設就放系統暫存資料夾）。
 import { serve, launch, sleep, SHOTS } from './lib.mjs';
 import * as d2 from './d2.mjs';
+import * as d3 from './d3.mjs';
 const argv = process.argv.slice(2);
 const MODES = (argv[0] || 'learn,practice,pass').split(',');
-const ALL = ['A1', 'A2', 'A3', 'A4', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'C4', 'D1', 'D2', 'E1', 'E2', 'E3', 'E4', 'E5', 'F3'];
+const ALL = ['A1', 'A2', 'A3', 'A4', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'C4', 'D1', 'D2', 'D3', 'E1', 'E2', 'E3', 'E4', 'E5', 'F3'];
 const CODES = argv.length > 1 ? argv.slice(1) : ALL;
 const BASE = 'http://127.0.0.1:' + (process.env.PORT || 8802);
 const server = await serve(+(process.env.PORT || 8802));
@@ -79,6 +80,19 @@ async function openInDownloads(p, file, first) {
 
 /* ---------- 各關動作（練和過關共用，練的時候每步先截圖） ---------- */
 const P = (p) => p; 
+/* C1、D1：模擬 Chrome＋檔案總管（用關卡的 locate 找位置，滑鼠是真的送出） */
+async function kqClick(p, q, how = 'click') {
+  const js = `(()=>{const h=KQLevel.handle(),e=h&&h.locate&&h.locate(${Q(q)});if(!e)return null;const r=e.getBoundingClientRect?e.getBoundingClientRect():e;return {x:r.left+Math.min(r.width/2,60),y:r.top+r.height/2}})()`;
+  await p.until(`!!(${js})`, 10000, '畫面上的 ' + q);
+  const r = await p.eval(js); await p[how](r.x, r.y); await sleep(300);
+}
+async function downloadWalk(p, saveIt) {
+  const file = (await params(p)).item.file;
+  const i = await saveIt();
+  await at(p, i); await kqClick(p, 'taskbar:explorer');
+  await at(p, i + 1); await kqClick(p, 'explorer:nav:下載');
+  await at(p, i + 2); await kqClick(p, 'explorer:item:' + file, 'dblclick');
+} 
 async function dragText(p, sel, text, i, area) {
   const r = area ? await areaPts(p, sel, text) : await textPts(p, sel, text);
   await at(p, i);
@@ -182,24 +196,28 @@ const ACT = {
     await at(p, 6); await p.key('Ctrl+V');
     await tab.close();
   },
-  async C1(p) {
-    await simReady(p); const file = (await params(p)).tasks[1].check.path.split('/').pop();
-    await at(p, 0, 2000); const w = await webPt(p, '[data-kq=dl]'); await p.click(w.x, w.y);
-    await openInDownloads(p, file, 1);
-  },
+  async C1(p) { await downloadWalk(p, async () => { await at(p, 0, 1500); await kqClick(p, 'web:dl'); return 1; }); },
   async C2(p) {
-    await simReady(p); const t = (await params(p)).tasks[0];
+    const t = (await params(p)).tasks[0];
     const fill = (s) => s.replace('{grade}', '4').replace('{class}', '1').replace('{seat}', '5');
-    const base = fill(t.check.to.split('/').pop()).replace('.txt', '');
+    const base = fill(t.check.to).replace('.txt', '');
+    // 模擬檔案總管：用關卡提供的 locate 找位置，滑鼠和鍵盤都是真的送出
+    const pt = async (q) => {
+      const js = `(()=>{const h=KQLevel.handle(),e=h&&h.locate&&h.locate(${Q(q)});if(!e)return null;const r=e.getBoundingClientRect?e.getBoundingClientRect():e;return {x:r.left+Math.min(r.width/2,60),y:r.top+r.height/2}})()`;
+      await p.until(`!!(${js})`, 10000, '檔案總管裡的 ' + q);
+      return p.eval(js);
+    };
+    const rightItem = async () => { const r = await pt('item'); await p.rightclick(r.x, r.y); };
+    const pickRename = async () => { const r = await pt('menu:重新命名'); await p.click(r.x, r.y); };
     // 清單裡第 0 步是補救步驟（已經在下載資料夾，直接跳過）
-    await at(p, 1, 2000); let r = await simWait(p, simLike('explorer:', ':item:' + t.check.from.split('/').pop())); await p.rightclick(r.x, r.y);
-    await at(p, 2); await simClick(p, sim('ctx:重新命名'));
+    await at(p, 1, 1500); await rightItem();
+    await at(p, 2); await pickRename();
     if (ctx.mode === 'practice') {
       await at(p, 3); await p.type(base + 'x'); await p.key('Enter'); await sleep(700);
       note('改錯名字 → ' + await feedbackText(p)); await shot(p, 'miss');
       await p.until('KQLevel.idx===1', 4000, '改錯後退回右鍵');
-      r = await simWait(p, '[data-sim-id*=":item:"]'); await p.rightclick(r.x, r.y);
-      await at(p, 2); await simClick(p, sim('ctx:重新命名'));
+      await rightItem();
+      await at(p, 2); await pickRename();
     } else await sleep(400);
     await at(p, 3); await p.type(base);
     await at(p, 4); await p.key('Enter');
@@ -214,10 +232,12 @@ const ACT = {
     } else for (const item of q.questions) { await p.until(`!!document.querySelector('.qz-opt')`); await clickSel(p, `.qz-opt[data-k="${item.answer}"]`); await sleep(700); }
   },
   async D1(p) {
-    await simReady(p); const img = (await params(p)).tasks[0].check.path.split('/').pop();
-    await at(p, 0, 2000); const w = await webPt(p, '[data-kq=img]'); await p.rightclick(w.x, w.y);
-    await at(p, 1); await simClick(p, sim('ctx:另存圖片為...'));
-    await openInDownloads(p, img, 2);
+    await downloadWalk(p, async () => {
+      await at(p, 0, 1500); await kqClick(p, 'web:img', 'rightclick');
+      await at(p, 1); await kqClick(p, 'ctx:另存圖片...');
+      await at(p, 2); await kqClick(p, 'kq:save');
+      return 3;
+    });
   },
   async D2(p) {
     if (ctx.mode === 'pass') {
@@ -230,13 +250,24 @@ const ACT = {
       return;
     }
     await simReady(p);
-    await at(p, 0, 2000); let w = await webPt(p, '[data-kq=box]'); await p.click(w.x, w.y);
+    await at(p, 0, 2000); await d2.hit(p, 'box');
     await at(p, 1); await p.type('小貓'); await p.key('Enter');
-    await at(p, 2); w = await webPt(p, '[data-kq=tabimg]'); await p.click(w.x, w.y);
-    await at(p, 3); w = await webPt(p, '[data-kq=thumb1]'); await p.click(w.x, w.y);
-    await at(p, 4); w = await webPt(p, '[data-kq=big]'); await p.rightclick(w.x, w.y);
-    await at(p, 5); await simClick(p, sim('ctx:另存圖片為...'));
-    await at(p, 6); await simClick(p, sim('kq:save'));
+    await at(p, 2); await d2.hit(p, 'tabimg');
+    await at(p, 3); await d2.hit(p, 'thumb1');
+    await at(p, 4); await d2.hit(p, 'big', true);
+    await at(p, 5); await d2.hit(p, 'ctx:另存圖片...');
+    await at(p, 6); await d2.hit(p, 'save');
+  },
+  async D3(p) {
+    const f = (await params(p)).folder; await simReady(p);
+    await at(p, 0, 2000); await d3.hit(p, 'web:img', 'right');
+    await at(p, 1); await d3.hit(p, 'ctx:另存圖片...');
+    await at(p, 2); await d3.hit(p, 'dlg:nav:圖片');
+    await at(p, 3); await d3.hit(p, 'dlg:item:' + f, 'dbl');
+    await at(p, 4); await d3.hit(p, 'kq:save');
+    await at(p, 5); await d3.hit(p, 'taskbar:explorer');
+    await at(p, 6); await d3.hit(p, 'explorer:nav:圖片');
+    await at(p, 7); await d3.hit(p, 'explorer:item:' + f, 'dbl');
   },
   async E1(p) {
     const q = await params(p);
@@ -262,10 +293,12 @@ const ACT = {
   async E3(p) {
     const n = (await params(p)).popups.length;
     for (let i = 0; i < n; i++) {
-      await p.until(`!!document.querySelector('.fb-layer [data-ok]:not([hidden])')`, 10000, '彈出視窗');
+      // 彈出視窗畫在模擬瀏覽器（shadow DOM）裡
+      const R = `document.querySelector('.chromesim').shadowRoot`;
+      await p.until(`!!${R}.querySelector('[data-ok]:not([hidden])')`, 10000, '彈出視窗');
       await at(p, i);
-      if (i === 0 && ctx.mode === 'practice') { const bad = await p.eval(`!!document.querySelector('.fb-layer button[data-bad]')`); if (bad) { await clickSel(p, '.fb-layer button[data-bad]'); await sleep(200); note('按錯按鈕 → ' + await feedbackText(p)); } }
-      await clickSel(p, '.fb-layer [data-ok]:not([hidden])');
+      if (i === 0 && ctx.mode === 'practice') { const bad = await p.eval(`!!${R}.querySelector('button[data-bad]')`); if (bad) { await clickSel(p, `js:${R}.querySelector('button[data-bad]')`); await sleep(200); note('按錯按鈕 → ' + await feedbackText(p)); } }
+      await clickSel(p, `js:${R}.querySelector('[data-ok]:not([hidden])')`);
       await sleep(800);
     }
   },
@@ -299,7 +332,7 @@ async function learnRun(p) {
   let last = -1; const t0 = Date.now();
   while (Date.now() - t0 < 150000) {
     const s = await p.eval(`window.KQLevel?{pos:KQLevel.pos,n:KQLevel.total,end:!document.getElementById('kqOver').hidden}:null`);
-    if (s && s.end) { await shot(p, 'end'); if (s.n === 0) throw new Error('沒有示範步驟'); if (/C1|C2|D[12]/.test(ctx.code) && !(await p.eval('KQLevel.handle().state().done'))) throw new Error('示範播完，但模擬桌面的任務沒有做完'); note(`示範 ${s.n} 步`); return; }
+    if (s && s.end) { await shot(p, 'end'); if (s.n === 0) throw new Error('沒有示範步驟'); if (/C1|C2|D[123]/.test(ctx.code) && !(await p.eval('KQLevel.handle().state().done'))) throw new Error('示範播完，但模擬桌面的任務沒有做完'); note(`示範 ${s.n} 步`); return; }
     if (s && s.pos !== last && s.pos < s.n) { last = s.pos; await sleep(1500); await shot(p, String(last + 1).padStart(2, '0')); }
     await sleep(120);
   }

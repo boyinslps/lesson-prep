@@ -1,0 +1,178 @@
+{
+  "code": "D3",
+  "title": "存到指定資料夾",
+  "category": "D",
+  "core": true,
+  "prereq": [
+    "D2"
+  ],
+  "order": 3,
+  "wide": ["learn", "practice", "pass"],
+  "credits": "D3/assets/credits.html",
+  "enabled": true,
+  "race": true,
+  "summary": "另存圖片時，自己挑要放的資料夾",
+  "learn": {
+    "video": "",
+    "swap": {
+      "kitten": "penguin",
+      "小貓": "企鵝",
+      "校外教學": "自然報告",
+      "校外照片": "自然作業",
+      "戶外教學": "社會報告"
+    },
+    "steps": [
+      "在圖片上按右鍵，選「另存圖片...」",
+      "在存檔視窗左邊點「圖片」",
+      "快按兩下要用的資料夾，再按「存檔」",
+      "打開檔案總管，到那個資料夾看一看"
+    ],
+    "tips": [
+      "按「存檔」以前，先看上面的路徑寫著哪個資料夾。",
+      "存錯地方沒關係，再存一次就好。",
+      "資料夾名字很像時，要看清楚再點。"
+    ]
+  },
+  "practice": {
+    "checker": "savefolder",
+    "params": {
+      "site": "kitten",
+      "folder": "校外教學",
+      "others": [
+        "校外照片",
+        "戶外教學"
+      ],
+      "tasks": [
+        {
+          "say": "把小貓的大圖存到「圖片」裡的「校外教學」資料夾",
+          "check": {
+            "type": "saved"
+          },
+          "steps": [
+            {
+              "say": "在大張的小貓照片上按右鍵",
+              "short": "按右鍵",
+              "why": "會跑出一個選單。",
+              "do": "web-ctx",
+              "target": "web:img",
+              "done": {
+                "menu": true
+              }
+            },
+            {
+              "say": "點「另存圖片...」",
+              "short": "另存圖片",
+              "back": "選單關掉了，在大圖上再按一次右鍵。",
+              "do": "click",
+              "target": "ctx:另存圖片...",
+              "done": {
+                "dialog": true
+              }
+            },
+            {
+              "say": "點左邊的「圖片」",
+              "short": "點圖片",
+              "why": "要先走到「圖片」裡面。",
+              "back": "視窗關掉了，在大圖上再按一次右鍵。",
+              "do": "click",
+              "target": "dlg:nav:圖片",
+              "done": {
+                "dlgAt": "圖片"
+              }
+            },
+            {
+              "say": "快按兩下「校外教學」資料夾",
+              "short": "打開資料夾",
+              "why": "進到裡面，圖片才會存在這裡。",
+              "do": "dblclick",
+              "target": "dlg:item:校外教學",
+              "done": {
+                "dlgAt": "圖片/校外教學"
+              }
+            },
+            {
+              "say": "按「存檔」",
+              "short": "按存檔",
+              "why": "看一下上面的路徑，是不是「校外教學」。",
+              "do": "click",
+              "target": "kq:save"
+            }
+          ]
+        },
+        {
+          "say": "打開檔案總管，到「校外教學」看看圖片在不在",
+          "check": {
+            "type": "seen"
+          },
+          "steps": [
+            {
+              "say": "點下面工作列的「檔案總管」",
+              "short": "開檔案總管",
+              "do": "click",
+              "target": "taskbar:explorer",
+              "done": {
+                "exOpen": true
+              }
+            },
+            {
+              "say": "點左邊的「圖片」",
+              "short": "點圖片",
+              "do": "click",
+              "target": "explorer:nav:圖片",
+              "done": {
+                "exAt": "圖片"
+              }
+            },
+            {
+              "say": "快按兩下「校外教學」",
+              "short": "看圖片",
+              "why": "看到剛剛存的圖片就成功了。",
+              "do": "dblclick",
+              "target": "explorer:item:校外教學",
+              "done": {
+                "exAt": "圖片/校外教學"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "challenge": {
+    "checker": "savefolder",
+    "params": {
+      "site": "whitecat",
+      "folder": "美勞作品",
+      "others": [
+        "美勞照片",
+        "美術作業"
+      ],
+      "splitNames": [
+        "存進資料夾",
+        "找到圖片"
+      ],
+      "tasks": [
+        {
+          "say": "把白貓的大圖存到「圖片」裡的「美勞作品」資料夾",
+          "check": {
+            "type": "saved"
+          },
+          "steps": []
+        },
+        {
+          "say": "打開檔案總管，到「美勞作品」看看圖片在不在",
+          "check": {
+            "type": "seen"
+          },
+          "steps": []
+        }
+      ]
+    }
+  },
+  "production": {
+    "video": "todo",
+    "videoKind": "desktop",
+    "note": "另存圖片時選資料夾，需 computer use"
+  },
+  "learned": "另存圖片時，自己挑資料夾放好，再到檔案總管找到它。"
+}

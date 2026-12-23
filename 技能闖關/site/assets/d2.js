@@ -1,100 +1,142 @@
 /* ============================================================
    電腦快手｜D2 搜尋並下載圖片（規格 §8）
-   KQSearchSite()：學、練用的「搜尋」網頁（放在模擬桌面的瀏覽器裡，圖全部自己畫）。
+   Checkers.gsearch：學、練在模擬的 Chrome＋Google 裡做（chromesim.js、googlesim.js）。
    Checkers.realSave：過關到真的 Google 做，再把圖片交回來；
      圖片只在學生自己的瀏覽器裡檢查，不上傳、不保存。
    ============================================================ */
 (function () {
   'use strict';
   var C = window.Checkers = window.Checkers || {};
+  var Guide = window.Guide = window.Guide || {};
+  Guide.steps = Guide.steps || {};
 
-  /* ---------- 模擬搜尋網頁 ---------- */
-  // 圖片放在 site/D2/assets/，網頁的基準位置是 site/sim/
-  // 模擬瀏覽器的網頁高度只有 250px 左右（1366×657），搜尋框和分頁排成一列
-  var SITE_CSS =
-    '*{box-sizing:border-box}body{margin:0;padding:8px 20px 12px;background:#FFF8EC;color:#1e293b;font:18px/1.45 "Microsoft JhengHei",sans-serif}' +
-    'header{display:flex;gap:18px;align-items:center;border-bottom:2px solid #D9C9A3;padding-bottom:6px;margin-bottom:8px}' +
-    'form{display:flex;gap:10px;align-items:center;margin:0}b.logo{font-size:24px;color:#1D4E89}' +
-    'input{width:330px;font:20px "Microsoft JhengHei",sans-serif;padding:4px 16px;border:2px solid #A8946A;border-radius:24px;background:#FFF8EC;color:#1e293b}' +
-    'input:focus{outline:4px solid #7DB8E8;border-color:#1D4E89}' +
-    'button{font:700 18px "Microsoft JhengHei",sans-serif;padding:4px 18px;border:2px solid #1D4E89;border-radius:24px;background:#E3F3FD;color:#1D4E89;cursor:pointer}' +
-    'nav{display:flex;gap:4px}nav button{border-color:transparent;border-radius:8px;background:none;color:#475569}' +
-    'nav button.on{color:#FFF8EC;background:#1D4E89}' +
-    '.grid{display:flex;flex-wrap:wrap;gap:8px 10px}' +
-    '.it{width:118px;padding:0;border:2px solid #D9C9A3;border-radius:8px;background:#FFF8EC;overflow:hidden;cursor:pointer}' +
-    '.it img{display:block;width:114px;height:76px;object-fit:cover}' +
-    '.it span{display:block;font-size:16px;color:#475569;white-space:nowrap}' +
-    '.it.ad span{background:#FFE08A;color:#1e293b;font-weight:700}' +
-    '.big{display:flex;gap:18px;align-items:flex-start}.big img{height:calc(100vh - 76px);min-height:140px;max-height:380px;border:3px solid #1D4E89;border-radius:8px}' +
-    '.big p{margin:0 0 10px}.r{margin:0 0 6px;cursor:pointer}.r a{color:#1D4E89;font-size:20px;text-decoration:underline}.r div{color:#475569;font-size:16px}' +
-    '.r em{font-style:normal;font-weight:700;background:#FFE08A;border-radius:4px;padding:0 6px;margin-right:6px}' +
-    '.note{background:#FFEBD3;border:2px solid #E0A050;border-radius:8px;padding:3px 14px;margin:0 0 6px;font-weight:700}';
-
-  // 這段整個變成字串放進網頁裡執行
-  function page() {
-    var D = '../D2/assets/', tab = 'all', key = '', asked = null, big = 0;
-    var $ = function (s) { return document.querySelector(s); };
-    var input = $('input'), out = $('#out');
-    var TEXT = { '小貓': ['小貓怎麼照顧？', '認識各種小貓', '小貓為什麼喜歡紙箱？'], '企鵝': ['企鵝住在哪裡？', '認識各種企鵝', '企鵝為什麼不怕冷？'] };
-    function keyOf(q) { q = q.replace(/\s+/g, ''); return q.indexOf('企鵝') >= 0 ? '企鵝' : q.indexOf('貓') >= 0 ? '小貓' : ''; }
-    function send(o) { parent.postMessage(o, '*'); }
-    function state() { send({ kqpage: { q: key, tab: tab, big: !!big, focus: document.activeElement === input, asked: asked, n: big } }); }
-    function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
-    function draw(note) {
-      document.querySelectorAll('nav button').forEach(function (b) { b.className = b.getAttribute('data-tab') === tab ? 'on' : ''; });
-      var h = note ? '<div class="note">' + note + '</div>' : '';
-      if (asked === null) h += '<p>在上面的框框打要找的東西。</p>';
-      else if (!key) h += '<div class="note">找不到「' + esc(asked) + '」。檢查看看有沒有打錯字。</div>';
-      else if (tab === 'all') {
-        h += '<div class="r" data-ev="ad"><em>廣告</em><a>最新球鞋大特價</a><div>限時優惠，快來看看！</div></div>';
-        h += TEXT[key].map(function (t) { return '<div class="r" data-ev="text"><a>' + t + '</a><div>一篇介紹' + key + '的文章。</div></div>'; }).join('');
-      } else if (big) {
-        h += '<div class="big"><img data-kq="big" src="' + D + key + '_' + big + '.png?b" alt="' + key + '"><div><p><b>' + key + '</b>　大圖</p><button type="button" id="back">← 回到圖片</button></div></div>';
-      } else {
-        var list = [1, 2, 0, 3, 4, 5, 6];
-        h += '<div class="grid">' + list.map(function (n) {
-          return n ? '<button type="button" class="it" data-n="' + n + '" data-kq="thumb' + n + '"><img src="' + D + key + '_' + n + '.png?s" alt="' + key + '"><span>' + key + '的照片</span></button>'
-            : '<button type="button" class="it ad" data-ev="ad" data-kq="ad"><img src="' + D + '廣告_鞋子.png" alt="廣告"><span>廣告：球鞋特價</span></button>';
-        }).join('') + '</div>';
+  /* ---------- 學、練：模擬 Chrome＋Google（chromesim.js、googlesim.js） ----------
+     params＝{tasks:[{say, check:{kw}, steps:[{say, do, target, done…}]}]} */
+  C.gsearch = function (el, params, ctx) {
+    var tasks = params.tasks, list = tasks.map(function (t) { return t.say; });
+    var kw = tasks[0].check.kw, cur = 0, saved = false, dead = false, finished = false, dlgOk = false, menuInfo = null, unusedT = null;
+    var root = (window.KQ && KQ.root) || '../';
+    var win = window.ChromeSim.create(el, {
+      on: function (ev, d) {
+        if (dead) return;
+        if (ev === 'back') g.back();
+        else if (ev === 'forward') g.forward();
+        else if (ev === 'reload') g.reload();
+        else if (ev === 'omnibox') g.omnibox(d);
+        else if (ev === 'unused') unused();
       }
-      out.innerHTML = h;
-      state();
-    }
-    function search(q) {
-      q = q.trim(); if (!q) return;
-      input.value = q; asked = q; key = keyOf(q); big = 0; draw();
-      send({ kqev: 'search', q: q, key: key });
-    }
-    $('form').addEventListener('submit', function (e) { e.preventDefault(); search(input.value); });
-    document.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-tab],[data-n],[data-ev],#back'); if (!t) return;
-      if (t.id === 'back') { big = 0; return draw(); }
-      if (t.hasAttribute('data-tab')) { tab = t.getAttribute('data-tab'); big = 0; return draw(); }
-      if (t.hasAttribute('data-n')) { big = +t.getAttribute('data-n'); return draw(); }
-      var ev = t.getAttribute('data-ev');
-      send({ kqev: ev });
-      draw(ev === 'ad' ? '這是廣告，不是你要找的資料。' : '這是文字網頁。要找圖片，請點上面的「圖片」。');
     });
-    // 廣告圖按右鍵也提醒
-    document.addEventListener('contextmenu', function (e) { if (e.target.closest('.ad')) send({ kqev: 'ad' }); });
-    input.addEventListener('focus', state);
-    addEventListener('message', function (e) {
-      var d = e.data || {}, r = d.kqrestore;
-      if (d.kqtype) search(d.kqtype);
-      if (d.kqdo === 'box') input.focus();
-      // 切分頁回來網頁會重新載入：把剛才找到哪裡放回去
-      if (r && asked === null) { input.value = asked = r.asked; key = r.q; tab = r.tab; big = r.n; draw(); }
+    function unused() {
+      if (finished) return;
+      ctx.hint('這一關用不到這個。');
+      clearTimeout(unusedT);
+      unusedT = setTimeout(function () { if (!dead && !finished) ctx.hint(''); }, 2500);
+    }
+    // 這張圖為什麼不行（可以的話回傳空字串）
+    function wrong(info) {
+      if (info.target === 'thumb') return '這是小圖。先點一下看大圖，再按右鍵另存。';
+      if (info.target !== 'big' || info.key !== kw) return '要存的是「' + kw + '」的大圖。';
+      return '';
+    }
+    var MENU_MISS = {
+      '複製圖片': '你選到「複製圖片」了。再按一次右鍵，選「另存圖片...」。',
+      '另存連結為...': '你選到「另存連結為」了。再按一次右鍵，選「另存圖片...」。',
+      '在新分頁中開啟圖片': '那是開新分頁。再按一次右鍵，選「另存圖片...」。',
+      '在新分頁中開啟連結': '那是開新分頁。再按一次右鍵，選「另存圖片...」。'
+    };
+    var g = window.GoogleSim.create(win, {
+      assets: root + 'D2/assets/',
+      on: function (ev, d) {
+        if (dead || finished) return;
+        if (ev === 'ad') ctx.miss('那是廣告，不是「' + kw + '」的資料。');
+        else if (ev === 'text') ctx.hint('那是文字網頁。要找圖片，請點上面的「圖片」。');
+        else if (ev === 'search') {
+          if (!d.key) ctx.miss('找不到，檢查看看有沒有打錯字。');
+          else if (d.key !== kw) ctx.miss('這次要找的是「' + kw + '」，再打一次。');
+          else ctx.hint('');
+        } else if (ev === 'tab') ctx.hint('');
+        else if (ev === 'big') ctx.hint('');
+        else if (ev === 'savedialog') {
+          var why = wrong(d);
+          dlgOk = !why;
+          if (why) ctx.miss(why.replace(/。$/, '') + '。先按「取消」。');
+        } else if (ev === 'saved') {
+          var bad = wrong(d.info);
+          if (bad) { ctx.miss(bad); return; }
+          saved = true; advance();
+        } else if (ev === 'cancel') {
+          if (!wrong(d)) ctx.miss('按到「取消」了，圖片沒有存。再按一次右鍵。');
+        } else if (ev === 'pick') {
+          var onPic = d.info.target === 'big' || d.info.target === 'thumb';
+          if (MENU_MISS[d.label]) ctx.miss(MENU_MISS[d.label]);
+          else if (onPic) ctx.miss('這一關用不到這個。再按一次右鍵，選「另存圖片...」。');
+          else unused();
+        }
+      }
     });
-    setInterval(state, 250);
-    draw();
-    send({ kqhello: 1 });
-  }
+    function advance() {
+      while (cur < tasks.length && saved) {
+        var i = cur++;
+        if (ctx.split) ctx.split(i, list[i]);
+      }
+      if (cur >= tasks.length && !finished) { finished = true; ctx.hint(''); ctx.pass(); }
+    }
+    var TARGET = { 'web:box': 'box', 'web:tabimg': 'tabimg', 'web:thumb1': 'thumb1', 'web:big': 'big', 'kq:save': 'save', 'ctx:另存圖片...': 'ctx:另存圖片...' };
+    return {
+      state: function () { return { cur: cur, total: list.length, tasks: list, done: cur >= list.length }; },
+      ready: function () { return !!win.page.querySelector('.g > *'); },
+      // 給引導和示範用
+      page: function () { return g.state(); },
+      menuOnBig: function (label) { var m = win.menuInfo(); return !!m && m.target === 'big' && !!win.find('ctx:' + label); },
+      dialog: function () { return win.dialogOpen() && dlgOk; },
+      locate: function (target) {
+        var n = win.find(TARGET[target] || String(target).replace(/^web:/, ''));
+        if (!n || !n.getClientRects().length) return null;
+        return n;
+      },
+      google: g, win: win,
+      destroy: function () { dead = true; clearTimeout(unusedT); g.destroy(); win.destroy(); }
+    };
+  };
 
-  window.KQSearchSite = function () {
-    return '<html><head><style>' + SITE_CSS + '</style></head><body>' +
-      '<header><form><b class="logo">搜尋</b><input data-kq="box" autocomplete="off" aria-label="搜尋框" placeholder="打要找的東西，再按 Enter"><button>搜尋</button></form>' +
-      '<nav><button type="button" data-tab="all">全部</button><button type="button" data-tab="img" data-kq="tabimg">圖片</button></nav></header>' +
-      '<div id="out"></div><script>(' + page.toString() + ')()<\/script></body></html>';
+  /* ---------- 小步驟 ---------- */
+  Guide.steps.gsearch = function (el, params, api) {
+    var H = api.handle, out = [];
+    var COND = {
+      page: function (v) { var s = H.page(); return Object.keys(v).every(function (k) { return s[k] === v[k]; }); },
+      menu: function (v) { return H.menuOnBig(v); },
+      dialog: function () { return H.dialog(); }
+    };
+    function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    params.tasks.forEach(function (t, k) {
+      var T = function () { return api.state().cur > k; };
+      t.steps.forEach(function (s, j) {
+        var target = function () { return H.locate(s.target); };
+        var later = t.steps.slice(j + 1);
+        var step = { say: s.say, short: s.short, why: s.why, back: s.back };
+        // 這一步算完成：任務做完、自己的條件成立，或後面的步驟已經成立
+        step.done = function () {
+          if (T()) return true;
+          return [s].concat(later).some(function (x) {
+            return !!x.done && Object.keys(x.done).every(function (key) { return COND[key](x.done[key]); });
+          });
+        };
+        step.ghost = function (g) {
+          g.frame(target);
+          if (s.do === 'type') return g.move(target, { cursor: 'arrow', at: [0.3, 0.75] }).then(function () { return g.wait(1100); });
+          return g.move(target, { cursor: 'arrow' }).then(function () { return s.do === 'web-ctx' ? g.rightClick() : g.click(); });
+        };
+        step.apply = function () {
+          if (s.do === 'type') return H.google.type(s.text).then(function () { return pause(600); });
+          if (s.do === 'web-ctx') H.google.contextmenu('big');
+          else if (s.target === 'web:box') H.google.click('box');
+          else { var n = H.locate(s.target); if (n) n.click(); else console.warn('示範步驟沒做成：' + s.say); }
+          return pause(650);
+        };
+        out.push(step);
+      });
+    });
+    return out;
   };
 
   /* ---------- 交回來的檔案檢查 ---------- */
@@ -168,15 +210,15 @@
       '<label class="btn" for="d2File">選檔案</label><input type="file" id="d2File" class="d2-file"></div>' +
       '</div>' +
       '<div class="d2-ref"><div class="d2-tabs">' + REFS.map(function (r, i) { return '<button type="button" data-r="' + i + '">' + (i + 1) + ' ' + r[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="kq-refs d2-refimg"><img width="480" height="200" alt=""></div></div>' +
+      '<div class="kq-refs d2-refimg"></div></div>' +
       '<div class="d2-confirm" hidden><img alt="你交回來的圖片"><div><p>這是「' + esc(kw) + '」嗎？</p>' +
       '<button type="button" class="btn btn-primary btn-lg" data-yes>是</button><button type="button" class="btn btn-lg" data-no>不是，換一張</button></div></div>';
     el.appendChild(box);
 
     var confirmBox = box.querySelector('.d2-confirm'), preview = confirmBox.querySelector('img'), drop = box.querySelector('#d2Drop'), input = box.querySelector('#d2File');
     function showRef(i) {
-      var im = box.querySelector('.d2-refimg img');
-      im.src = root + 'assets/refs/' + REFS[i][0] + '.svg'; im.alt = '範例圖：' + REFS[i][2];
+      var holder = box.querySelector('.d2-refimg');
+      holder.innerHTML = ''; holder.appendChild(window.KQRef.card(REFS[i][0]));
       [].forEach.call(box.querySelectorAll('.d2-tabs button'), function (b, k) { b.classList.toggle('on', k === i); });
     }
     showRef(stage ? 1 : 0);

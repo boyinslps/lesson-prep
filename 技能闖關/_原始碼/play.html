@@ -125,6 +125,8 @@
     catch(e){ console.error(e); feedback('這一關載入失敗，請重新整理。', 'is-bad'); }
     // 下面已經有任務清單時，上面的題目列就收起來
     $('cmd').hidden = !!el.querySelector('.task');
+    // 擬真畫面的關卡：競速也用寬版（計時排到上面一條）
+    $('run').classList.toggle('is-wide', !!(handle && handle.wide));
   }
   function next(){
     var now = performance.now() - t0;

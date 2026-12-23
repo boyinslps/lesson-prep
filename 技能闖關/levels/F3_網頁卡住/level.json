@@ -5,6 +5,8 @@
   "core": false,
   "prereq": [],
   "order": 3,
+  "wide": ["learn"],
+  "credits": "D2/assets/credits.html",
   "enabled": true,
   "summary": "網頁一直轉圈圈、按了沒反應？先重新整理看看",
   "learn": {

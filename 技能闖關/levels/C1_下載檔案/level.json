@@ -21,96 +21,60 @@
     ]
   },
   "practice": {
-    "checker": "sim",
+    "checker": "download",
     "params": {
-      "scene": {
-        "user": {
-          "name": "學生"
-        },
-        "clock": "2026-10-12T09:30:00",
-        "taskbarPins": [
-          "start",
-          "explorer",
-          "edge"
-        ],
-        "desktopSystemIcons": [
-          "recycle"
-        ],
-        "files": [],
-        "sites": {
-          "https://school.example/": {
-            "title": "班級公告",
-            "description": "班級公告",
-            "html": "<html><head><style>body{margin:0;padding:16px 34px;background:#FFF8EC;color:#1e293b;font:18px/1.7 \"Microsoft JhengHei\",sans-serif}h2{margin:0 0 4px}p{margin:8px 0}a.dl{display:inline-block;padding:10px 24px;background:#1D4E89;color:#FFF8EC;border-radius:6px;text-decoration:none;font-weight:700}img{border:2px solid #A8946A;border-radius:6px}</style></head><body><h2>班級公告</h2><p>今天的任務卡放在這裡，請下載下來看。</p><p><a href=\"#\" class=\"dl\" data-kq=\"dl\" data-sim-download=\"任務卡.txt\" data-content=\"你找到我了！任務卡\">下載任務卡</a></p></body></html>"
-          }
-        },
-        "windows": [
-          {
-            "app": "edge",
-            "args": {
-              "url": "https://school.example/"
-            },
-            "rect": [
-              20,
-              8,
-              760,
-              440
-            ]
-          }
-        ]
+      "site": "school",
+      "clock": "2026-10-12T09:30:00",
+      "item": {
+        "file": "任務卡.txt",
+        "label": "下載任務卡",
+        "note": "今天的任務卡放在這裡，請下載下來看。",
+        "text": "你找到我了！任務卡"
       },
       "tasks": [
         {
           "say": "按網頁上的「下載任務卡」按鈕",
-          "on": [
-            "app:edge:download"
-          ],
           "check": {
-            "type": "exists",
-            "path": "~/下載/任務卡.txt"
+            "type": "saved"
           },
           "steps": [
             {
               "say": "點網頁上的「下載任務卡」按鈕",
               "why": "檔案會存到「下載」資料夾。",
-              "do": "web-click",
+              "do": "click",
               "target": "web:dl"
             }
           ]
         },
         {
           "say": "到「下載」資料夾，打開「任務卡」",
-          "on": [
-            "file:open"
-          ],
           "check": {
-            "type": "opened",
-            "path": "~/下載/任務卡.txt"
+            "type": "opened"
           },
           "steps": [
             {
               "say": "點下面工作列的「檔案總管」",
               "why": "圖示是一個資料夾。",
               "do": "click",
-              "target": "taskbar:app:explorer",
+              "target": "taskbar:explorer",
               "done": {
-                "win": "explorer"
+                "explorer": true
               }
             },
             {
               "say": "點左邊的「下載」",
               "why": "下載的檔案都在這裡。",
               "do": "click",
-              "target": "explorer:*:nav:下載",
+              "target": "explorer:nav:下載",
               "done": {
-                "at": "~/下載"
+                "at": "下載"
               }
             },
             {
               "say": "在「任務卡」上面快速按兩下",
               "why": "這樣就打開檔案了。",
               "do": "dblclick",
-              "target": "explorer:*:item:任務卡.txt"
+              "target": "explorer:item:任務卡.txt"
             }
           ]
         }
@@ -118,96 +82,60 @@
     }
   },
   "challenge": {
-    "checker": "sim",
+    "checker": "download",
     "params": {
-      "scene": {
-        "user": {
-          "name": "學生"
-        },
-        "clock": "2026-10-12T09:30:00",
-        "taskbarPins": [
-          "start",
-          "explorer",
-          "edge"
-        ],
-        "desktopSystemIcons": [
-          "recycle"
-        ],
-        "files": [],
-        "sites": {
-          "https://school.example/": {
-            "title": "班級公告",
-            "description": "班級公告",
-            "html": "<html><head><style>body{margin:0;padding:16px 34px;background:#FFF8EC;color:#1e293b;font:18px/1.7 \"Microsoft JhengHei\",sans-serif}h2{margin:0 0 4px}p{margin:8px 0}a.dl{display:inline-block;padding:10px 24px;background:#1D4E89;color:#FFF8EC;border-radius:6px;text-decoration:none;font-weight:700}img{border:2px solid #A8946A;border-radius:6px}</style></head><body><h2>班級公告</h2><p>今天的寶藏地圖放在這裡，請下載下來看。</p><p><a href=\"#\" class=\"dl\" data-kq=\"dl\" data-sim-download=\"寶藏地圖.txt\" data-content=\"你找到我了！寶藏地圖\">下載寶藏地圖</a></p></body></html>"
-          }
-        },
-        "windows": [
-          {
-            "app": "edge",
-            "args": {
-              "url": "https://school.example/"
-            },
-            "rect": [
-              20,
-              8,
-              760,
-              440
-            ]
-          }
-        ]
+      "site": "school",
+      "clock": "2026-10-12T09:30:00",
+      "item": {
+        "file": "寶藏地圖.txt",
+        "label": "下載寶藏地圖",
+        "note": "今天的寶藏地圖放在這裡，請下載下來看。",
+        "text": "你找到我了！寶藏地圖"
       },
       "tasks": [
         {
           "say": "按網頁上的「下載寶藏地圖」按鈕",
-          "on": [
-            "app:edge:download"
-          ],
           "check": {
-            "type": "exists",
-            "path": "~/下載/寶藏地圖.txt"
+            "type": "saved"
           },
           "steps": [
             {
               "say": "點網頁上的「下載寶藏地圖」按鈕",
               "why": "檔案會存到「下載」資料夾。",
-              "do": "web-click",
+              "do": "click",
               "target": "web:dl"
             }
           ]
         },
         {
           "say": "到「下載」資料夾，打開「寶藏地圖」",
-          "on": [
-            "file:open"
-          ],
           "check": {
-            "type": "opened",
-            "path": "~/下載/寶藏地圖.txt"
+            "type": "opened"
           },
           "steps": [
             {
               "say": "點下面工作列的「檔案總管」",
               "why": "圖示是一個資料夾。",
               "do": "click",
-              "target": "taskbar:app:explorer",
+              "target": "taskbar:explorer",
               "done": {
-                "win": "explorer"
+                "explorer": true
               }
             },
             {
               "say": "點左邊的「下載」",
               "why": "下載的檔案都在這裡。",
               "do": "click",
-              "target": "explorer:*:nav:下載",
+              "target": "explorer:nav:下載",
               "done": {
-                "at": "~/下載"
+                "at": "下載"
               }
             },
             {
               "say": "在「寶藏地圖」上面快速按兩下",
               "why": "這樣就打開檔案了。",
               "do": "dblclick",
-              "target": "explorer:*:item:寶藏地圖.txt"
+              "target": "explorer:item:寶藏地圖.txt"
             }
           ]
         }
@@ -223,5 +151,11 @@
     "videoKind": "desktop",
     "note": "要拍檔案選擇視窗與 Chrome 下載列，需 computer use"
   },
-  "learned": "到「下載」資料夾找到下載的檔案，把它打開。"
+  "learned": "到「下載」資料夾找到下載的檔案，把它打開。",
+  "wide": [
+    "learn",
+    "practice",
+    "pass"
+  ],
+  "credits": "D2/assets/credits.html"
 }

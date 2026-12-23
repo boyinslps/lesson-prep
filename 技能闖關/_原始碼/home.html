@@ -117,11 +117,12 @@
   function card(l, st){
     var name = S.title(l);
     return '<li><a class="card is-' + st + '" data-code="' + l.code + '" href="' + KQ.root + l.code + '/"' + (st === 'next' ? ' aria-current="step"' : '') +
-      ' aria-label="' + KQ.esc(name + (st === 'passed' ? '，已過關' : st === 'next' ? '，執行' : '')) + '">' +
+      ' aria-label="' + KQ.esc(name + (st === 'passed' ? '，已過關' : st === 'next' ? '，下一關' : '')) + '">' +
       '<span class="card-pic"><img alt="" data-code="' + l.code + '">' +
         (st === 'passed' ? '<span class="card-check">' + KQ.icon('check') + '</span>' : '') + '</span>' +
       '<span class="card-name"><span class="card-type">' + KQ.esc(name) + '</span>' +
-        (st === 'next' ? '<span class="card-run">' + KQ.icon('play') + '執行</span>' : '') + '</span></a></li>';
+        (st === 'next' ? '<span class="card-next">下一關</span>' : '') +
+        '<span class="card-run" aria-hidden="true">' + KQ.icon('play') + '執行</span></span></a></li>';
   }
   function cardList(nx){
     var ls = KQ.inCat(sel), n = ls.length;
@@ -160,12 +161,8 @@
     box.querySelector('.face').setAttribute('data-cat', sel);
     S.cat(sel);
     if(patch('cards', box.querySelector('.deck'), cardList(nx))){
-      Array.prototype.forEach.call(box.querySelectorAll('.card img'), function(img){
-        var a = img.closest('.card');
-        setImg(img, false);
-        // 下一關那張一直動（等轉場畫完再換成動態版）
-        if(a.classList.contains('is-next')) setTimeout(function(){ if(img.isConnected) setImg(img, true); }, 650);
-      });
+      Array.prototype.forEach.call(box.querySelectorAll('.card img'), function(img){ setImg(img, false); });
+      over = focused = lit = null;
     }
     patch('status', box.querySelector('.statusbar'), S.statusHTML(sel, nx ? '' :
       '<a class="sb-cert" href="' + KQ.root + 'me/">我的證書<span class="card-run">' + KQ.icon('play') + '執行</span></a>'));
@@ -273,16 +270,26 @@
     e.preventDefault();
     turn(e.key === 'ArrowRight' ? 1 : -1, !!(document.activeElement && document.activeElement.closest('.tabs')));
   });
-  // 滑鼠移入或鍵盤聚焦時，預覽圖動起來（下一關那張一直動）
-  function hover(e, on){
-    var a = e.target.closest('.card');
-    if(!a || a.classList.contains('is-next') || (e.relatedTarget && a.contains(e.relatedTarget))) return;
-    var img = a.querySelector('img'); if(img) setImg(img, on);
+  // 滑鼠移到或鍵盤聚焦的那張才亮起來、預覽圖才動；同時最多一張，滑鼠優先。
+  // 滑鼠點過留下的焦點不算（:focus-visible 不成立），所以不會一直亮著。
+  var over = null, focused = null, lit = null;
+  function light(){
+    var a = over || focused;
+    if(a === lit) return;
+    [[lit, false], [a, true]].forEach(function(x){
+      if(!x[0]) return;
+      x[0].classList.toggle('is-lit', x[1]);
+      var img = x[0].querySelector('img'); if(img) setImg(img, x[1]);
+    });
+    lit = a;
   }
-  box.addEventListener('mouseover', function(e){ hover(e, true); });
-  box.addEventListener('mouseout', function(e){ hover(e, false); });
-  box.addEventListener('focusin', function(e){ hover(e, true); });
-  box.addEventListener('focusout', function(e){ hover(e, false); });
+  box.addEventListener('mouseover', function(e){ over = e.target.closest('.card'); light(); });
+  box.addEventListener('mouseout', function(e){ if(!e.relatedTarget) { over = null; light(); } });
+  box.addEventListener('focusin', function(e){
+    var a = e.target.closest('.card');
+    focused = a && a.matches(':focus-visible') ? a : null; light();
+  });
+  box.addEventListener('focusout', function(){ focused = null; light(); });
 
   function render(){
     var s = KQ.session();

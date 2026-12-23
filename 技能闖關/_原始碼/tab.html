@@ -31,7 +31,12 @@
   function list(items,now){return '<ol>'+items.map(function(t,i){return '<li class="'+(i<now?'is-done':i===now?'is-now':'')+'">'+t+'</li>';}).join('')+'</ol>';}
 
   // 畫面外的範例圖（規格 §2.4）
-  function ref(n,alt){msg.insertAdjacentHTML('beforeend','<img src="../assets/refs/'+n+'.svg" alt="範例圖：'+alt+'" style="display:block;width:440px;max-width:100%;height:auto;margin:12px auto 0">');}
+  function ref(n){
+    var box=document.createElement('div');box.style.cssText='width:440px;max-width:100%;margin:12px auto 0';msg.appendChild(box);
+    function draw(){box.appendChild(window.KQRef.card(n));}
+    // 關卡頁可能在下面的程式還沒載完就回話了
+    if(window.KQRef)draw();else window.addEventListener('load',draw,{once:true});
+  }
   var urlStep=0;
   function paintUrl(){
     var items=['點畫面最上面的<b>網址列</b>，整串會變藍色','按住 <kbd>Ctrl</kbd>，再按 <kbd>C</kbd>','點「電腦快手」分頁回去'];

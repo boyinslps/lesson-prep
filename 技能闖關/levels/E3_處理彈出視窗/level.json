@@ -5,6 +5,8 @@
   "core": true,
   "prereq": [],
   "order": 3,
+  "wide": ["learn", "practice", "pass"],
+  "credits": "D2/assets/credits.html",
   "enabled": true,
   "summary": "廣告、Cookie、通知、假中獎……跳出來的視窗要怎麼安全地關掉",
   "learn": {
@@ -45,9 +47,9 @@
       "shuffle": true,
       "adWait": 3,
       "page": {
-        "tab": "臺灣景點介紹",
-        "url": "travel.example.tw",
-        "html": "<h3>阿里山國家森林遊樂區</h3><p>阿里山以日出、雲海、晚霞、森林與高山鐵路聞名。</p>"
+        "tab": "動物小百科",
+        "url": "animals-wiki.example/cat",
+        "kind": "zoo"
       },
       "splitNames": [
         "關掉一個",
