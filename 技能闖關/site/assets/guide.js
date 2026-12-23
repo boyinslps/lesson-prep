@@ -347,7 +347,7 @@
     p.tasks.forEach(function (t, k) {
       var T = function () { return api.state().cur > k; };
       (t.steps || []).forEach(function (s) {
-        var step = { say: s.say, why: s.why, back: s.back };
+        var step = { say: s.say, why: s.why, back: s.back, ref: s.ref };
         var target = function () { var i = ta.value.indexOf(s.text); return i < 0 ? null : areaRects(ta, i, i + s.text.length); };
         var selected = function () { return ta.value.substring(ta.selectionStart, ta.selectionEnd) === s.text; };
         if (s.do === 'focus') {
@@ -358,21 +358,12 @@
         } else if (s.do === 'shift') {
           var base = null;
           step.enter = function () { base = api.state().shift; };
-          step.ghost = function (g) { g.frame(ta); return g.keys(['Shift'], { near: ta }); };
+          step.ghost = function (g) { g.frame(ta); return g.wait(1200); };
           step.done = function () { return T() || has(s.until) || (base != null && api.state().shift > base); };
           step.apply = function () { key(ta, 'Shift'); base = api.state().shift - 1; return delay(80); };
-        } else if (s.do === 'zhuyin') {
-
-          step.ghost = function (g) { g.frame(ta); return g.keys(s.keys, { near: ta, sep: '' }); };
-          step.done = function () { return T() || has(s.until); };
-          step.apply = function () { ta.focus(); ta.value += s.text; return delay(100); };
-        } else if (s.do === 'commit') {
-          step.ghost = function (g) { g.frame(ta); return g.keys(s.keys, { near: ta }); };
-          step.done = T;
-          step.apply = function () { ta.focus(); ta.value = ta.value.replace('ㄋㄧˇㄏㄠˇ', '') + s.text; fire(ta, 'input'); return delay(150); };
         } else if (s.do === 'type' || s.do === 'enter') {
           var add = s.do === 'enter' ? '\n' : s.text;
-          step.ghost = function (g) { g.frame(ta); return s.keys ? g.keys(s.keys, { near: ta }) : g.type(add, { near: ta }); };
+          step.ghost = function (g) { g.frame(ta); return g.move(ta, { at: [0.3, 0.3] }).then(function () { return g.wait(900); }); };
           step.done = function () { return T() || has(s.until || add); };
           step.apply = function () { ta.focus(); ta.value += add; fire(ta, 'input'); return delay(100); };
         } else if (s.do === 'press' || s.do === 'drag') {
@@ -546,7 +537,7 @@
         apply: function () { return Promise.resolve(); }
       },
       // 瀏覽器的搜尋框網頁看不到：打字、看數字兩步用時間往下走，學生點了框框就直接跳過
-      timed('在右上角的搜尋框打「' + U().kqw(p.word) + '」', '找到的字會變黃色。', 6000),
+      timed('在右上角的搜尋框打「' + U().kqw(p.word) + '」', '找到的字會變黃色。', 9000),
       timed('看搜尋框旁邊斜線後面的數字', '1/9 的意思是總共 9 個。', 5000),
       {
         say: '點一下下面的框框',

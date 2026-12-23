@@ -34,7 +34,11 @@
         "關掉分頁",
         "救回分頁"
       ]
-    }
+    },
+    "ref": [
+      "tabs",
+      "tab-close"
+    ]
   },
   "production": {
     "video": "todo",

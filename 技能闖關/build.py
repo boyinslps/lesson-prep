@@ -24,7 +24,7 @@ REQUIRED = ['code', 'title', 'category', 'summary', 'learn', 'practice', 'challe
 
 BASE_JS = ['core.js', 'cloud.js', 'dissolve.js', 'shell.js']
 CHECK_JS = ['checkers.js', 'simcheck.js']
-LEVEL_JS = BASE_JS + CHECK_JS + ['ghost.js', 'guide.js', 'learnfx.js', 'level.js']
+LEVEL_JS = BASE_JS + CHECK_JS + ['keyboard.js', 'ghost.js', 'guide.js', 'learnfx.js', 'level.js']
 WARNED = set()
 
 
@@ -210,6 +210,9 @@ def main():
     os.makedirs(OUT, exist_ok=True)
 
     urls = build_assets(levels)
+    refs = os.path.join(ROOT, '_原始碼', 'refs')   # 畫面外的範例圖（規格 §2.4）
+    if os.path.isdir(refs):
+        shutil.copytree(refs, os.path.join(OUT, 'assets', 'refs'), ignore=shutil.ignore_patterns('*.py', '__pycache__', 'ime-pick.svg'), dirs_exist_ok=True)
     copy_previews(levels)
     sprite = '\n'.join(t for t in (src('icons.svg'), src('badges.svg')) if t)
     sprite = re.sub(r'<\?xml.*?\?>\s*', '', sprite)

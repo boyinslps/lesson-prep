@@ -16,6 +16,6 @@
     {"id": "C", "name": "檔案技能", "icon": "folder", "color": "#8F4B00", "soft": "#FBEBD1"},
     {"id": "D", "name": "圖片技能", "icon": "image", "color": "#6C3FA8", "soft": "#F0E9F9"},
     {"id": "E", "name": "瀏覽器技能", "icon": "browser", "color": "#0C6470", "soft": "#E0F1F0"},
-    {"id": "F", "name": "急救技能", "icon": "aid", "color": "#A62B27", "soft": "#FBE7E2"}
+    {"id": "F", "name": "除錯技能", "icon": "aid", "color": "#A62B27", "soft": "#FBE7E2"}
   ]
 }

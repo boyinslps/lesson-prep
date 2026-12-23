@@ -6,7 +6,7 @@
   'use strict';
   // 左欄只放短句；完整指令只在操作區上方出現一次
   var SHORT = [
-    [/再點一下/, '放進框框'], [/搜尋框打/, '打要找的字'], [/看斜線|斜線後面/, '看總共幾個'], [/照著打/, '打注音'], [/最右下角.*「中」/, '換成英文'], [/最右下角.*「英」/, '換回中文'], [/最上面的網址列/, '點網址列'], [/先看錯/, '錯的示範'], [/沒有 F5/, '或按按鈕'], [/^看一下/, '看一看'], [/只接受必要/, '選必要的'],
+    [/再點一下/, '放進框框'], [/搜尋框打/, '打要找的字'], [/看斜線|斜線後面/, '看總共幾個'], [/是「中」就/, '換成英文'], [/是「英」就/, '換回中文'], [/最上面的網址列/, '點網址列'], [/先看錯/, '錯的示範'], [/沒有 F5/, '或按按鈕'], [/^看一下/, '看一看'], [/只接受必要/, '選必要的'],
     [/Ctrl.*Shift.*按 ?T/, '救回分頁'], [/Ctrl.*Shift.*按 ?V/, '只貼文字'],
     [/Ctrl.*點藍色|Ctrl.*再點.*連結/, '開新分頁'], [/復原/, '復原'],
     [/Ctrl.*按 ?A\b/, '全部選取'], [/Ctrl.*按 ?C\b/, '複製'], [/Ctrl.*按 ?X\b/, '剪下'], [/Ctrl.*按 ?V\b/, '貼上'],
@@ -60,7 +60,7 @@
       '<button type="button" class="btn btn-sm" id="kqHide"></button>' +
       '<button type="button" class="btn btn-sm" id="kqRetry">' + icon('replay') + '重來</button>' +
       '<span class="spacer"></span>' +
-      '<button type="button" class="btn btn-primary" id="kqGo" hidden>去過關</button></div></section></div>';
+      '<button type="button" class="btn btn-primary" id="kqGo" hidden>前往闖關</button></div></section></div>';
 
     var stage = $('#kqStage'), stageIn = $('#kqIn'), over = $('#kqOver'), fb = $('#kqFb');
     var ghost = new Ghost(stage);
@@ -102,6 +102,7 @@
       ghost.stop();
       if (S.handle && S.handle.destroy) { try { S.handle.destroy(); } catch (e) { console.error(e); } }
       S.handle = null; S.steps = []; S.idx = -1; S.finished = false;
+      if (window.KQKB) window.KQKB.hide();
       stageIn.innerHTML = ''; stageIn.scrollTop = 0;
       var s = window.getSelection(); if (s) s.removeAllRanges();
       if (document.activeElement && stage.contains(document.activeElement)) document.activeElement.blur();
@@ -130,6 +131,58 @@
         if (mode !== 'pass' && Guide.steps[name]) S.steps = Guide.steps[name](stageIn, p, api).filter(function (s) { return mode === 'learn' ? !s.practiceOnly && !s.fallback : !s.learnOnly; });   // 示範不演補救步驟
       }
       stage.classList.toggle('is-pass', mode === 'pass');
+      mountAids(mode);
+    }
+
+    /* ---------- 範例圖與模擬鍵盤（規格 §2.4） ---------- */
+    var refBox = null;
+    // 哪一步要看畫面外的東西：步驟自己寫的 ref 優先
+    function refOf(s) {
+      if (s.ref) return [].concat(s.ref);
+      var t = String(s.say) + (s.why || ''), c = LV.code;
+      if (c === 'E4') return ['zoom'];
+      if (c === 'E5') return /搜尋框|斜線|<kbd>F<\/kbd>/.test(t) ? ['find'] : [];
+      if (c === 'F3') return ['reload'];
+      if (c === 'B4' || c === 'E1' || c === 'E2') {
+        if (/網址列|<kbd>C<\/kbd>/.test(t)) return ['address'];
+        if (/×|<kbd>W<\/kbd>/.test(t)) return ['tab-close'];
+        if (/分頁|連結|<kbd>T<\/kbd>/.test(t)) return ['tabs'];
+      }
+      return [];
+    }
+    function paintRefs(names) {
+      var sig = names.join();
+      if (!refBox || refBox.getAttribute('data-refs') === sig) return;
+      refBox.setAttribute('data-refs', sig);
+      var ALT = { 'ime-zh': '螢幕右下角顯示「中」', 'ime-en': '螢幕右下角顯示「英」', 'ime-pick': '打注音時的選字窗', address: '瀏覽器最上面的網址列', tabs: '瀏覽器最上面的分頁', 'tab-close': '分頁上的叉叉', reload: '左上角的重新整理按鈕', zoom: '網頁放大縮小', find: '右上角的搜尋框', f5: '鍵盤最上排的 F5' };
+      refBox.innerHTML = names.map(function (n) { return '<img src="' + KQ.root + 'assets/refs/' + n + '.svg" alt="範例圖：' + (ALT[n] || n) + '" width="480" height="200">'; }).join('');
+    }
+    // 快捷鍵步驟要亮的鍵：指令裡的 <kbd>（只按 Enter 的不算快捷鍵）；滾輪那步亮 Ctrl
+    function combo(s) {
+      if (!s || S.mode === 'pass') return [];
+      var list = (String(s.say).match(/<kbd>[^<]+<\/kbd>/g) || []).map(function (x) { return x.slice(5, -6); });
+      if (/滾輪/.test(s.say) && list.indexOf('Ctrl') < 0) list.unshift('Ctrl');
+      return list.join() === 'Enter' ? [] : list;
+    }
+    var kbAt = 'side';
+    function mountAids(mode) {
+      window.KQKB.reset();
+      var passRef = [].concat((LV.challenge && LV.challenge.ref) || []);
+      if (!refBox) { refBox = document.createElement('div'); refBox.className = 'kq-refs'; }
+      refBox.removeAttribute('data-refs'); refBox.innerHTML = '';
+      stage.appendChild(refBox);
+      stage.classList.toggle('has-ref', checkerName(mode) !== 'sim' && !!passRef.length);
+      // 這個模式裡有快捷鍵步驟：先把鍵盤的位置留好，出現和收起時版面不跳
+      kbAt = (LV.practice.params || {}).keyboard || 'side';
+      var use = mode !== 'pass' && S.steps.some(function (s) { return combo(s).length; });
+      stage.classList.toggle('kb-side', use && kbAt === 'side');
+      stage.classList.toggle('kb-bottom', use && kbAt === 'bottom');
+      if (mode === 'pass') paintRefs(passRef);
+    }
+    function aids(s) {
+      paintRefs(s ? refOf(s) : []);
+      var keys = combo(s);
+      if (keys.length) window.KQKB.show(stage, kbAt, keys); else window.KQKB.hide();
     }
 
     /* ---------- 側欄與指令 ---------- */
@@ -181,6 +234,7 @@
       var s = S.steps[i];
       if (s && s.enter) s.enter();
       renderSide(S.steps, i, false);
+      aids(s);
       if (!s) { S.run++; ghost.stop(); if (!S.finished) setCmd('', '快好了……'); return; }
       setCmd(noOf(S.steps, i), s.say);
       if (prev >= 0 && i < prev) {
@@ -230,6 +284,7 @@
         practiced = true;
         S.run++; ghost.stop();
         S.idx = S.steps.length; renderSide(S.steps, S.idx, false);
+        window.KQKB.hide();
         setCmd('', '做完了！換你過關');
         feedback('', '');
         $('#kqGo').hidden = false; $('#kqHide').hidden = true;
@@ -302,6 +357,7 @@
         var s = S.steps[i];
         P.pos = i; paintPlayer();
         renderSide(S.steps, i, true);
+        aids(s);
         setCmd(noOf(S.steps, i), s.say);
         feedback(s.why ? 'info' : '', s.why || '');
         if (s.enter) s.enter();
@@ -321,6 +377,7 @@
       }
       P.pos = S.steps.length; paintPlayer();
       renderSide(S.steps, S.steps.length, true);
+      window.KQKB.hide();
       ghost.clear(); feedback('', '');
       setCmd('', '');
       over.innerHTML = '<div class="stage-over-box"><h2>看完了！</h2><button type="button" class="btn btn-primary btn-lg" data-go="practice">換你練習</button><p><button type="button" class="btn btn-quiet" data-go="replay">再看一次</button></p></div>';

@@ -979,3 +979,43 @@ body.has-status:has(main.lv)>.statusbar[hidden]{display:flex!important}
 @media (min-width:1366px) and (max-width:1599px){
   .race .pick-item{font-size:17px}
 }
+
+/* ============ 25. 範例圖與模擬鍵盤（規格 §2.4） ============ */
+.kq-refs{position:absolute;top:8px;right:8px;z-index:4;width:440px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.kq-refs img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 4px 14px rgba(15,22,34,.25)}
+.stage.has-ref:not(:has(.ck-simwrap))>.stage-in{right:450px}
+.stage.kb-side:not(.has-ref)>.stage-in{right:450px}
+.stage.kb-side>.stage-in{right:450px}
+.kq-kb{--kh:30px;position:absolute;z-index:6;width:440px;padding:0 6px 6px;border:2px solid #475569;border-radius:12px;background:#CBD2DD;box-shadow:0 8px 24px rgba(15,22,34,.45);pointer-events:none;color:#0F1622;line-height:1}
+.kq-kb.is-bottom{left:10px;bottom:6px;width:526px}
+.kq-kb.is-side{right:8px;bottom:6px;--kh:28px}
+.kq-kb.has-f{--kh:25px}
+.kq-kb.is-collapsed{width:auto}
+.kq-kb.is-collapsed .kq-kb-body{display:none}
+.kq-kb-head{display:flex;justify-content:space-between;align-items:center;gap:12px;height:24px;font-size:14px;font-weight:700;cursor:move;pointer-events:auto;user-select:none}
+.kq-kb-toggle{border:1px solid #475569;border-radius:5px;background:#FFF8EC;font-size:13px;font-weight:700;line-height:1;padding:2px 8px;cursor:pointer}
+.kq-kb-row{display:flex;gap:2px;margin-top:2px}
+.kq-key{display:flex;align-items:center;justify-content:center;min-width:0;height:var(--kh);border-radius:4px;background:#FFF8EC;border-bottom:3px solid #8b94a6;overflow:hidden}
+.kq-key i{font:700 12px/1 var(--mono);font-style:normal;white-space:nowrap}
+.kq-key.is-next{background:#FFC93C;border-color:#B45309;outline:3px solid #B45309;outline-offset:-3px}
+.kq-key.is-next i{font-size:15px;font-weight:900}
+.kq-key.is-down{background:#E8710A;border-bottom-width:0;transform:translateY(3px);color:#fff8ec}
+.stage.kb-bottom>.stage-in{bottom:190px}
+.stage.kb-bottom .stage-in{justify-content:flex-start;padding-top:6px;padding-bottom:0}
+.stage.kb-bottom .ck-big{height:120px;min-height:0!important}
+@media (min-width:1500px) and (min-height:860px){
+  .kq-refs{width:480px}
+  .stage.has-ref:not(:has(.ck-simwrap))>.stage-in,.stage.kb-side>.stage-in{right:496px}
+  .kq-kb{--kh:46px}
+  .kq-kb.is-bottom{width:780px}
+  .kq-kb.is-side{width:480px;--kh:36px}
+  .kq-kb.has-f{--kh:32px}
+  .kq-kb i{font-size:14px}
+  .stage.kb-bottom>.stage-in{bottom:290px}
+  .stage.kb-bottom .ck-big{height:150px}
+}
+/* 長鍵名不裁字 */
+.kq-kb .kq-key.is-wide i{font-size:10px;letter-spacing:-.3px}
+/* 右欄有範例圖時，迷你瀏覽器變窄：字縮一點，下面的框框才看得到 */
+.lv .stage.has-ref .mb-page{padding:6px 12px}
+.lv .stage.has-ref .mb-page p[style]:not([data-mb=text]){font-size:16px!important;line-height:1.45;margin:0 0 2px!important}

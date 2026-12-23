@@ -31,7 +31,11 @@
       "splitNames": [
         "重新整理"
       ]
-    }
+    },
+    "ref": [
+      "f5",
+      "reload"
+    ]
   },
   "production": {
     "video": "todo",

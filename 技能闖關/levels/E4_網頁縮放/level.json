@@ -31,7 +31,10 @@
         "放大網頁",
         "恢復大小"
       ]
-    }
+    },
+    "ref": [
+      "zoom"
+    ]
   },
   "production": {
     "video": "todo",

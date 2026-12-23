@@ -38,7 +38,11 @@
         "輸入密碼",
         "關掉分頁"
       ]
-    }
+    },
+    "ref": [
+      "tabs",
+      "tab-close"
+    ]
   },
   "production": {
     "video": "todo",

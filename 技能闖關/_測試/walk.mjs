@@ -116,12 +116,10 @@ const ACT = {
     if (ctx.mode === 'practice') {
       await at(p, 0); await clickSel(p, '[data-ck=ta]');
       await at(p, 1); await p.key('Shift');
-      await at(p, 2); await p.key('Shift+H');
-      await at(p, 3); await p.type('ello');
-      await at(p, 4); await p.type('2026');
-      await at(p, 5); await p.key('Shift');
-      await at(p, 6); await p.type('你好');
-      note('注音輸入法無頭模式打不了：直接送出「你好」');
+      await at(p, 2); await p.type('Hello');
+      await at(p, 3); await p.type('2026');
+      await at(p, 4); await p.key('Shift');
+      await at(p, 5); await p.type('你好');
     } else {
       await clickSel(p, '[data-ck=ta]');
       await p.type(q.tasks[0].cond.contains); await p.key('Enter'); await p.type(q.tasks[1].cond.contains);

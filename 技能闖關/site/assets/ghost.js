@@ -436,6 +436,16 @@
   P.keys = function (list, opt) {
     opt = opt || {};
     var self = this, gen = this.gen;
+    var on = window.KQKB && window.KQKB.keys(list);   // 完整鍵盤開著：直接壓在鍵盤上
+    if (on) {
+      var q = this.wait(300);
+      on.forEach(function (k) { q = q.then(function () { return self.move(k); }).then(function () { k.classList.add('is-down'); return self.wait(420); }); });
+      return q.then(function () { return self.wait(350); }).then(function () {
+        self.check(gen);
+        if (!opt.hold) on.forEach(function (k) { k.classList.remove('is-down'); });
+        return self.wait(300);
+      });
+    }
     var node = this.make('span', 'ghost-keys gh-keys', list.map(function (k) { var d = document.createElement('i'); d.textContent = k; return '<kbd>' + d.innerHTML + '</kbd>'; }).join(opt.sep != null ? opt.sep : '<b>＋</b>'));
     this.add(node, function () {
       var w = node.offsetWidth, h = node.offsetHeight, x, y;
@@ -460,25 +470,8 @@
     });
   };
 
-  /* 打字泡泡 */
-  P.type = function (text, opt) {
-    opt = opt || {};
-    var self = this;
-    var node = this.make('span', 'gh-type');
-    this.add(node, function () {
-      var u = opt.near ? unionOf(rectsOf(opt.near)) : null;
-      var s = self.stage.getBoundingClientRect();
-      var x = u ? u.left + 12 : s.left + s.width / 2 - 60;
-      var y = u ? u.top + u.height + 10 : s.bottom - 70;
-      if (y + 48 > innerHeight) y = u.top - 52;
-      node.style.left = x + 'px'; node.style.top = y + 'px';
-    });
-    var p = Promise.resolve(), shown = '';
-    function put(v) { if (opt.hide) node.innerHTML = window.Checkers.util.kqw(v); else node.textContent = v; }   // hide：畫面看得到、Ctrl+F 找不到
-    if (reduced()) { put('打：' + text); return this.wait(1200); }
-    Array.from(text).forEach(function (ch) { p = p.then(function () { shown += ch; put(shown); return self.wait(Math.max(90, Math.min(230, 1400 / text.length))); }); });
-    return p.then(function () { return self.wait(500); });
-  };
+  /* 打字：打字是基本技能，不逐字示範，只停一下 */
+  P.type = function () { return this.wait(1100); };
 
   /* Ctrl＋滾輪 */
   P.wheel = function (opt) {

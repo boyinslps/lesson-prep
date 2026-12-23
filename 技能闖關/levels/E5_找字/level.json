@@ -35,7 +35,10 @@
         "搜尋文字",
         "回答次數"
       ]
-    }
+    },
+    "ref": [
+      "find"
+    ]
   },
   "production": {
     "video": "todo",

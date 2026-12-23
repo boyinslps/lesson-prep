@@ -1,0 +1,12 @@
+{
+  "home": "https://www.google.com/webhp?igu=1",
+  "allow": ["www.google.com", "google.com", "www.google.com.tw"],
+  "practice": [
+    { "word": "石虎" }
+  ],
+  "challenge": [
+    { "word": "玉山" },
+    { "word": "梅花鹿" },
+    { "word": "台灣黑熊" }
+  ]
+}

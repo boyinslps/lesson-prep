@@ -257,7 +257,7 @@
           return H.locate(s.target);
         };
         var later = t.steps.slice(j + 1);
-        var step = { say: s.say, why: s.why, back: s.back, fallback: s.fallback };
+        var step = { say: s.say, why: s.why, back: s.back, fallback: s.fallback, ref: s.ref };
         // 這一步算完成：任務做完、自己的條件成立，或同一個任務後面的步驟已經成立
         step.done = function () {
           if (T()) return true;

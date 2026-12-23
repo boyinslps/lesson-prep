@@ -37,7 +37,11 @@
         "複製網址",
         "貼上網址"
       ]
-    }
+    },
+    "ref": [
+      "tabs",
+      "address"
+    ]
   },
   "production": {
     "video": "done",

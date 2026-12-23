@@ -30,10 +30,13 @@
   }
   function list(items,now){return '<ol>'+items.map(function(t,i){return '<li class="'+(i<now?'is-done':i===now?'is-now':'')+'">'+t+'</li>';}).join('')+'</ol>';}
 
+  // 畫面外的範例圖（規格 §2.4）
+  function ref(n,alt){msg.insertAdjacentHTML('beforeend','<img src="../assets/refs/'+n+'.svg" alt="範例圖：'+alt+'" style="display:block;width:440px;max-width:100%;height:auto;margin:12px auto 0">');}
   var urlStep=0;
   function paintUrl(){
     var items=['點畫面最上面的<b>網址列</b>，整串會變藍色','按住 <kbd>Ctrl</kbd>，再按 <kbd>C</kbd>','點「電腦快手」分頁回去'];
     msg.innerHTML='<p>把這一頁的網址複製起來。</p>'+(guide?list(items,urlStep):'');
+    if(urlStep<2)ref('address','瀏覽器最上面的網址列');else ref('tabs','瀏覽器最上面的分頁');
     ch.postMessage({sid:sid,type:'urlstep',n:urlStep,tab:me});
     if(guide)arrow(urlStep===0?'網址列在上面':urlStep===1?'按 Ctrl＋C':'點上面的分頁回去',urlStep===2?'8%':'30%');
   }
@@ -46,14 +49,16 @@
     else if(mode==='close'){
       name('我的學習筆記');
       msg.innerHTML='<p>這是要練習「關掉」的分頁。</p>'+(guide?'<p><b>按住 <kbd>Ctrl</kbd>，再按 <kbd>W</kbd></b>，或按「×」關掉。</p>':'<p>把這個分頁關掉。</p>');
+      ref('tab-close','分頁上的叉叉');
       if(guide)arrow('分頁在上面','30%');
     }else if(mode==='back'){
       name('救回來了');
-      msg.innerHTML='<p><b>分頁救回來了！</b></p><p>點「電腦快手」分頁回去看看。</p>';arrow('');
+      msg.innerHTML='<p><b>分頁救回來了！</b></p><p>點「電腦快手」分頁回去看看。</p>';ref('tabs','瀏覽器最上面的分頁');arrow('');
     }else{
       name('密碼小卡');
       msg.innerHTML='<p>記住這 4 個數字。</p><div class="tabcard-code">'+String(d.code).replace(/\D/g,'')+'</div>'+
         (guide?list(['記住上面的 4 個數字','點畫面最上面的「電腦快手」分頁回去'],1):'<p>記住以後，回到原本的分頁打上去。</p>');
+      ref('tabs','瀏覽器最上面的分頁');
       if(guide)arrow('點「電腦快手」分頁','8%');
     }
     if(document.visibilityState==='visible')send('seen');
