@@ -28,7 +28,7 @@ export function serve(port = 8802) {
 }
 
 export async function launch({ width = 1366, height = 657 } = {}) {
-  const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', process.env.LOCALAPPDATA + '/Google/Chrome/Application/chrome.exe'].find((p) => fs.existsSync(p));
+  const chrome = process.env.BROWSER || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', process.env.LOCALAPPDATA + '/Google/Chrome/Application/chrome.exe'].find((p) => fs.existsSync(p));
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'kq-chrome-'));
   const port = 9400 + Math.floor(Math.random() * 200);
   const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, `--window-size=${width},${height}`, '--no-first-run', '--mute-audio', '--disable-popup-blocking', 'about:blank'], { stdio: 'ignore' });
