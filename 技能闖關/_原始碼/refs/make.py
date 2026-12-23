@@ -175,7 +175,42 @@ def main():
         k += cap(166 + i * 50, 118, 44, 52, s, 21)
     k += ring(275, 37, 64, 68)
     svg('f5.svg', '鍵盤最上面一排的 F5', keyboard_thumb(), k)
-    print('完成 10 張')
+    # 搜尋結果上方的「圖片」（不放商標）
+    q = rect(PX, PY, PW, PH, 0, '#FFFFFF')
+    q += rect(170, 22, 286, 40, 20, '#FFFFFF', '#BDC1C6', 2) + text(190, 49, '風景', 20, INK, 'start')
+    q += circle(432, 40, 8, 'none', BLUE, 3) + path('M438 46L445 53', BLUE, 3)
+    for x, s in ((194, '全部'), (268, '圖片'), (342, '影片'), (416, '新聞')):
+        q += text(x, 106, s, 20, INK if s == '圖片' else SUB, weight=700 if s == '圖片' else 500)
+    q += path('M156 126H470', '#DADCE0', 2) + path('M174 124H214', INK, 4)
+    q += ''.join(rect(x, 144, 84, 52, 8, '#C4C9D0') for x in (170, 266, 362))
+    q += ring(234, 80, 68, 40)
+    svg('google-images.svg', '搜尋結果上方的圖片', screen_thumb(22, 18, 48, 15, '上面', 'web'), q)
+
+    # 圖片右鍵選單
+    m = rect(166, 24, 128, 100, 6, '#CFE0F5') + circle(264, 48, 11, '#FFFFFF') + path('M176 114L212 68L234 96L250 80L284 114Z', '#7A93BD', 2, '#7A93BD')
+    m += rect(214, 46, 244, 108, 8, '#FFFFFF', '#9AA0A6', 2)
+    m += rect(219, 84, 234, 32, 4, '#E8F0FE')
+    m += text(232, 75, '在新分頁開啟圖片', 19, INK, 'start') + text(232, 107, '另存圖片為...', 20, INK, 'start', 700)
+    m += text(232, 140, '複製圖片', 19, INK, 'start')
+    m += path('M186 58V80L192 75L196 84L201 82L197 73H204Z', INK, 2, '#FFFFFF')
+    m += ring(219, 82, 182, 36)
+    m += rect(PX, 160, PW, 30, 0, '#FFF4E5') + text(313, 182, '有的電腦寫「另存影像」', 19, INK, weight=700)
+    svg('save-menu.svg', '圖片上按右鍵，選另存圖片或另存影像', screen_thumb(40, 24, 56, 36, '圖片上按右鍵', 'web'), m)
+
+    # 檔案總管左邊的「下載」
+    e = rect(PX, PY, PW, PH, 0, '#FFFFFF') + rect(PX, PY, PW, 34, 0, '#F3F3F3') + text(172, 33, '檔案總管', 19, INK, 'start')
+    e += path('M436 20L448 32M448 20L436 32', SUB, 2.4) + rect(PX, 44, 144, 146, 0, '#F9F9F9') + path('M300 44V190', '#DADCE0', 2)
+
+    def folder_ic(x, y, c):
+        return path('M%s %sh8l3 3h11v14h-22Z' % (x, y), c, 2, c)
+
+    for y, s, c in ((72, '桌面', '#8AB4F8'), (112, '下載', '#1C8A4E'), (152, '文件', '#9AA0A6'), (182, '圖片', '#8AB4F8')):
+        e += folder_ic(182, y - 15, c) + text(214, y, s, 20, INK, 'start', 700 if s == '下載' else 500)
+    for i, x in enumerate((316, 392)):
+        e += rect(x, 60, 60, 52, 6, '#E8EAED') + rect(x + 6, 120, 48, 8, 4, '#C4C9D0')
+    e += ring(170, 86, 108, 38)
+    svg('download-folder.svg', '檔案總管左邊的下載', screen_thumb(10, 12, 40, 46, '左邊'), e)
+    print('完成 13 張')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,188 @@
+{
+  "code": "D2",
+  "title": "搜尋並下載圖片",
+  "category": "D",
+  "core": true,
+  "prereq": [
+    "D1"
+  ],
+  "order": 2,
+  "enabled": true,
+  "race": false,
+  "raceNote": "這一關要到真的 Google 做，不能競速。",
+  "summary": "打字找圖片，把要的那一張存到電腦裡",
+  "learn": {
+    "video": "",
+    "swap": {
+      "小貓": "企鵝"
+    },
+    "steps": [
+      "點搜尋框，打要找的東西，按 Enter",
+      "點「圖片」",
+      "點一張圖看大圖",
+      "在大圖上按右鍵，選「另存圖片為...」",
+      "按「存檔」"
+    ],
+    "tips": [
+      "找不到的時候，先看看字有沒有打錯。",
+      "標「廣告」的是別人付錢放的，不是你要找的結果。",
+      "網路上的圖片大多有著作權，做作業要寫出是從哪裡來的。"
+    ]
+  },
+  "practice": {
+    "checker": "sim",
+    "params": {
+      "scene": {
+        "user": {
+          "name": "學生"
+        },
+        "clock": "2026-10-12T09:30:00",
+        "taskbarPins": [
+          "start",
+          "explorer",
+          "edge"
+        ],
+        "desktopSystemIcons": [
+          "recycle"
+        ],
+        "files": [],
+        "sites": {
+          "https://search.example/": {
+            "title": "搜尋",
+            "description": "搜尋圖片",
+            "search": true
+          }
+        },
+        "windows": [
+          {
+            "app": "edge",
+            "args": {
+              "url": "https://search.example/"
+            },
+            "rect": [
+              20,
+              8,
+              860,
+              460
+            ]
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "say": "搜尋「小貓」的圖片，存一張大圖",
+          "on": [
+            "app:edge:saveimage"
+          ],
+          "check": {
+            "type": "saveas",
+            "kw": "小貓"
+          },
+          "steps": [
+            {
+              "say": "點一下搜尋框",
+              "short": "點搜尋框",
+              "why": "框框亮起來，就可以打字了。",
+              "do": "web-click",
+              "target": "web:box",
+              "done": {
+                "page": {
+                  "focus": true
+                }
+              }
+            },
+            {
+              "say": "打「小貓」，再按 Enter",
+              "short": "打小貓",
+              "why": "字要打對，才找得到。",
+              "text": "小貓",
+              "back": "搜尋的字不對，再打一次「小貓」。",
+              "do": "type",
+              "target": "web:box",
+              "done": {
+                "page": {
+                  "q": "小貓"
+                }
+              }
+            },
+            {
+              "say": "點上面的「圖片」",
+              "short": "點圖片",
+              "why": "這樣只會看到圖片。",
+              "do": "web-click",
+              "target": "web:tabimg",
+              "done": {
+                "page": {
+                  "q": "小貓",
+                  "tab": "img"
+                }
+              }
+            },
+            {
+              "say": "點一張小貓的圖，看大圖",
+              "short": "看大圖",
+              "why": "要存大圖，才會清楚。標「廣告」的不要點。",
+              "do": "web-click",
+              "target": "web:thumb1",
+              "done": {
+                "page": {
+                  "q": "小貓",
+                  "big": true
+                }
+              }
+            },
+            {
+              "say": "在大圖上面按右鍵",
+              "short": "按右鍵",
+              "why": "會跑出一個選單。",
+              "do": "web-ctx",
+              "target": "web:big",
+              "done": {
+                "menu": "另存圖片為..."
+              }
+            },
+            {
+              "say": "點「另存圖片為...」",
+              "short": "另存圖片",
+              "back": "選單關掉了，在大圖上再按一次右鍵。",
+              "do": "click",
+              "target": "ctx:另存圖片為...",
+              "done": {
+                "dialog": true
+              }
+            },
+            {
+              "say": "按「存檔」",
+              "short": "按存檔",
+              "why": "圖片會存到「下載」資料夾。",
+              "do": "click",
+              "target": "kq:save"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "challenge": {
+    "checker": "realSave",
+    "params": {
+      "words": [
+        "石虎",
+        "玉山",
+        "梅花鹿",
+        "台灣黑熊"
+      ],
+      "splitNames": [
+        "打開 Google",
+        "搜尋另存",
+        "交回圖片"
+      ]
+    }
+  },
+  "production": {
+    "video": "todo",
+    "videoKind": "desktop",
+    "note": "真的 Google 搜圖另存"
+  },
+  "learned": "打字搜尋圖片，看大圖、另存到電腦。"
+}

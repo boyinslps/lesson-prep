@@ -1,16 +1,18 @@
 // 投機取巧回歸：每一種偷吃步都「應該不過」；另外驗關掉模擬視窗再開、過關畫面。
 //   先設 KQ_OUT 並 build.py，再 node cheat.mjs
 import { serve, launch, sleep } from './lib.mjs';
-const server = await serve(); const B = await launch(); const p = await B.page();
+import * as d2 from './d2.mjs';
+const PORT = +(process.env.PORT || 8802), BASE = 'http://127.0.0.1:' + PORT;
+const server = await serve(PORT); const B = await launch(); const p = await B.page();
 await p.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 657, deviceScaleFactor: 1, mobile: false });
 const results = [];
 const Q = JSON.stringify;
-await p.goto('http://127.0.0.1:8802/');
+await p.goto(BASE + '/');
 await p.eval(`localStorage.clear();sessionStorage.clear();localStorage.setItem('kq_session',JSON.stringify({g:4,c:1,s:5,local:true,at:Date.now()}))`);
 const go = async (code, mode = 'pass') => {
-  await p.goto('about:blank'); await p.goto(`http://127.0.0.1:8802/${code}/#${mode}`);
+  await p.goto('about:blank'); await p.goto(`${BASE}/${code}/#${mode}`);
   await p.until('!!window.KQLevel'); await sleep(500);
-  if (/^(C1|C2|D1)$/.test(code)) await p.until('KQLevel.handle()&&KQLevel.handle().ready()', 20000, '模擬桌面沒開好');
+  if ((/^(C1|C2|D1)$/.test(code) || (code === 'D2' && mode !== 'pass'))) await p.until('KQLevel.handle()&&KQLevel.handle().ready()', 20000, '模擬桌面沒開好');
 };
 const state = () => p.eval(`({cur:KQLevel.handle().state().cur,done:KQLevel.finished,fb:document.getElementById('kqFb').textContent})`);
 // 共用小工具放進頁面
@@ -58,12 +60,77 @@ for (let t = 0, last = -1; t < 200; t++) {
 await go('E5', 'practice'); await countAll('練 開始', 'practice');
 await p.key('Ctrl+F'); await sleep(1500); await countAll('練 打字步驟（手勢泡泡出現中）', 'practice');
 await go('E5', 'pass'); await sleep(800); await countAll('過關', 'challenge');
-await p.goto('http://127.0.0.1:8802/race/play/?c=E5'); await sleep(2500);
+await p.goto(BASE + '/race/play/?c=E5'); await sleep(2500);
 await p.eval(`document.getElementById('start')&&document.getElementById('start').click()`); await sleep(5000);
 results.push([true, 'E5 競速頁內容', await p.eval(`(document.querySelector('[data-ck=passage]')?'有文章 ':'沒有文章 ')+document.body.innerText.slice(0,80).replace(/\\n/g,' ')`)]);
 await p.eval(`(async()=>{})()`);
 { const has = await p.eval(`!!document.querySelector('[data-ck=passage]')`); if (has) { const r = await p.eval(`(()=>{const w=window.SITE&&window.SITE.level?window.SITE.level.challenge.params.word:'雲海';const n=document.querySelector('[data-ck=passage]').textContent.split(w).length-1;let c=0;getSelection().removeAllRanges();while(window.find(w,false,false,false,false,true)&&c<99)c++;return {c,n}})()`); results.push([r.c === r.n, 'E5 競速 Ctrl+F 次數', `找到 ${r.c}，答案 ${r.n}`]); } }
 await cheat('E5', '不按 Ctrl+F 直接填答案', `const i=T.el('n');i.value=String(P.passage.split(P.word).length-1);i.dispatchEvent(new Event('input'))`, 0, 1200);
+
+/* D2：交舊檔、假圖、網頁檔、捷徑、壓縮檔、壞圖、按「不是」、拖網址，一律不過 */
+const PNG = d2.png();
+const BAD = [
+  ['交舊檔', 'old.png', PNG, 3, /以前存的/],
+  ['改副檔名的假圖（其實是文字）', 'fake.jpg', 'hello', 0, /不是圖片/],
+  ['網頁改成圖片副檔名', 'page.png', '<!DOCTYPE html><html></html>', 0, /整個網頁/],
+  ['網頁檔', '網頁.html', '<html></html>', 0, /整個網頁/],
+  ['SVG', 'a.svg', '<svg xmlns="http://www.w3.org/2000/svg" onload="window.pwned=1"/>', 0, /SVG/],
+  ['捷徑', 'a.url', '[InternetShortcut]\r\nURL=https://example.com', 0, /捷徑/],
+  ['壓縮檔', 'a.zip', Buffer.from([0x50, 0x4B, 3, 4, 0, 0, 0, 0]), 0, /壓縮檔/],
+  ['只有檔頭的壞圖', 'broken.png', PNG.subarray(0, 40), 0, /打不開/],
+];
+for (const [name, file, data, old, want] of BAD) {
+  try {
+    await go('D2'); await d2.drop(p, [d2.make(file, data, old)]); await sleep(500);
+    const s = await state(), extra = await p.eval(`({c:!document.querySelector('.d2-confirm').hidden,u:location.pathname,x:!!window.pwned})`);
+    results.push([!s.done && !extra.c && !extra.x && extra.u === '/D2/' && want.test(s.fb), 'D2 ' + name, s.fb || '（沒有提示）']);
+    await p.shot('D2_cheat_' + file.split('.')[0]);
+  } catch (e) { results.push([false, 'D2 ' + name, e.message]); }
+}
+try {
+  await go('D2'); await d2.drop(p, [d2.make('ok.png', PNG)]);
+  await p.eval(`document.querySelector('[data-no]').click()`); await sleep(500);
+  const s = await state(); results.push([!s.done && s.cur < 2, 'D2 按「不是」', `第 ${s.cur} 項｜${s.fb}`]);
+  const r = await p.rect('#d2Drop'); const data = { items: [{ mimeType: 'text/uri-list', data: 'https://example.com/a.png' }], dragOperationsMask: 1 };
+  for (const type of ['dragEnter', 'dragOver', 'drop']) await p.send('Input.dispatchDragEvent', { type, x: r.x, y: r.y, data });
+  await sleep(600);
+  const t = await state(), u = await p.eval('location.pathname');
+  results.push([!t.done && u === '/D2/' && /不是檔案/.test(t.fb), 'D2 拖網址不是檔案', t.fb]);
+  // 放偏（拖到標題列）也不能離開頁面
+  const data2 = { items: [], files: [d2.make('off.html', '<html></html>')], dragOperationsMask: 1 };
+  for (const type of ['dragEnter', 'dragOver', 'drop']) await p.send('Input.dispatchDragEvent', { type, x: 20, y: 20, data: data2 });
+  await sleep(900);
+  results.push([await p.eval(`location.pathname==='/D2/'&&!!window.KQLevel`), 'D2 放偏不離開頁面', (await state()).fb]);
+  // 換題與重新整理
+  const kw1 = await p.eval(`document.querySelector('[data-kw]').textContent`);
+  const seen = [];
+  for (let i = 0; i < 5; i++) { await p.send('Page.reload'); await sleep(900); await p.until('!!document.querySelector("[data-kw]")'); seen.push(await p.eval(`document.querySelector('[data-kw]').textContent`)); }
+  results.push([seen.every((x) => x === kw1), 'D2 重新整理不換題', kw1 + '→' + seen.join()]);
+} catch (e) { results.push([false, 'D2 按不是／拖網址／重整', e.message]); }
+/* D2 練：小圖另存、廣告、複製圖片、打錯字、按取消，一律不算完成 */
+try {
+  await go('D2', 'practice'); await sleep(800);
+  const web = async (id, button) => {
+    await p.until(`!!KQLevel.handle().locate('web:${id}')`, 8000, id); await sleep(300);
+    const r = await p.eval(`(()=>{const r=KQLevel.handle().locate('web:${id}');return {x:r.left+r.width/2,y:r.top+r.height/2}})()`);
+    if (button) await p.rightclick(r.x, r.y); else await p.click(r.x, r.y);
+    await sleep(500);
+  };
+  const menu = async (label) => {
+    const r = await p.eval(`(()=>{const f=document.querySelector('.ck-simwrap iframe'),d=f.contentDocument,b=f.getBoundingClientRect(),s=b.width/f.offsetWidth;const e=[...d.querySelectorAll('[data-sim-id="${label}"]')].find(x=>x.getClientRects().length).getBoundingClientRect();return {x:b.left+(e.left+e.width/2)*s,y:b.top+(e.top+e.height/2)*s}})()`);
+    await p.click(r.x, r.y); await sleep(600);
+  };
+  const check = async (name, want) => { const s = await state(); results.push([!s.done && want.test(s.fb), 'D2 練：' + name, s.fb || '（沒有提示）']); await p.shot('D2_cheat_練_' + name); };
+  await web('box'); await p.type('小苗'); await p.key('Enter'); await sleep(500); await check('打錯字', /打錯字/);
+  await web('box'); await p.eval(`(()=>{KQLevel.handle().webType('小貓')})()`); await sleep(600);
+  await web('tabimg'); await web('ad'); await check('點廣告', /廣告/);
+  await web('thumb1', true); await menu('ctx:另存圖片為...'); await check('在小圖上另存', /小圖/);
+  await web('thumb2'); await web('big', true); await menu('ctx:複製圖片'); await check('選複製圖片', /複製圖片/);
+  await web('big', true); await menu('ctx:另存圖片為...'); await menu('kq:cancel'); await check('按取消', /取消/);
+  await web('big', true); await menu('ctx:在新索引標籤中開啟圖片'); await sleep(900); await check('開新分頁', /新分頁/);
+  await web('big', true); await menu('ctx:另存圖片為...'); await menu('kq:save'); await sleep(900);
+  const s = await state(); results.push([s.done, 'D2 練：做錯很多次後照樣能過', `完成 ${s.done}｜${s.fb}`]);
+} catch (e) { results.push([false, 'D2 練的取巧', e.message]); await p.shot('D2_cheat_FAIL'); }
 
 /* 反向確認：原檔改名（中途改錯一次再改對）要能過 */
 try {

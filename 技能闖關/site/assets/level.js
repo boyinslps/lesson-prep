@@ -94,7 +94,13 @@
     }
 
     /* ---------- 掛載 ---------- */
-    function params(mode) { return JSON.parse(JSON.stringify((mode === 'pass' ? LV.challenge : LV.practice).params || {})); }
+    // 「學」可以換一套詞（learn.swap），示範和練習才不是同一題
+    function params(mode) {
+      var t = JSON.stringify((mode === 'pass' ? LV.challenge : LV.practice).params || {});
+      var swap = mode === 'learn' && LV.learn && LV.learn.swap;
+      Object.keys(swap || {}).forEach(function (k) { t = t.split(k).join(swap[k]); });
+      return JSON.parse(t);
+    }
     function checkerName(mode) { return (mode === 'pass' ? LV.challenge : LV.practice).checker; }
 
     function teardown() {

@@ -31,6 +31,7 @@
   C.sim = function (el, params, ctx) {
     var p = fillIds(params), dead = false, W = null, win = null, doc = null, ready = false, rects = {}, finished = false;
     var list = p.tasks.map(function (t) { return t.say; });
+    var page = null, pageAt = 0, memo = null, quiet = false;
     var box = document.createElement('div');
     box.className = 'sim ck-simwrap';
     box.style.cssText = 'display:flex;flex-direction:column;width:100%;height:100%;min-height:340px';
@@ -75,6 +76,7 @@
       function hasCopy() { return W.events.log.some(function (e) { var x = e.data && e.data.path; return x && same(orig(x), path) && W.fs.exists(x); }); }
       if (c.type === 'exists') return (W.fs.exists(path) || hasCopy()) && (t.on || []).every(function (ty) { return W.events.log.some(function (e) { return e.type === ty; }); });
       if (c.type === 'opened') return W.events.log.some(function (e) { return e.type === 'file:open' && (same(e.data.path, path) || same(orig(e.data.path), path)); });
+      if (c.type === 'saveas') return saved;   // 另存視窗按了「存檔」
       if (c.type === 'renamed') {   // 要是「原本那個檔案」被改成目標名稱（改好幾次也算）
         var now = full(c.from);
         W.events.log.forEach(function (e) { if (e.type === 'fs:rename' && e.data.from && same(e.data.from, now)) now = e.data.to; });
@@ -136,11 +138,64 @@
         var want = t.check.to.split('/').pop();
         if (e.data.newName !== want) renameMiss(t, e.data.newName);
       }
-      if (e.type === 'fs:delete') ctx.miss('檔案被刪掉了。按「重來」再做一次。');
+      if (t.check.type === 'saveas') imageEvent(t, e);
+      if (e.type === 'fs:delete' && !quiet) ctx.miss('檔案被刪掉了。按「重來」再做一次。');
       if ((t.on || []).indexOf(e.type) >= 0 || /^(fs:|file:)/.test(e.type)) setTimeout(function () { if (!dead) advance(); }, 30);
     }
 
-    function onMsg(ev) { if (ev.data && ev.data.kqrect) rects = ev.data.kqrect; }
+    function onMsg(ev) {
+      var d = ev.data || {};
+      if (d.kqrect) rects = d.kqrect;
+      if (d.kqpage) { page = d.kqpage; pageAt = Date.now(); if (page.asked !== null) memo = page; }
+      if (d.kqhello && memo && ev.source) ev.source.postMessage({ kqrestore: memo }, '*');
+      if (d.kqev) pageEvent(d);
+    }
+
+    /* ---------- 搜尋圖片（D2） ---------- */
+    function pageEvent(d) {
+      var t = p.tasks[cur]; if (!t || !t.check.kw) return;
+      if (d.kqev === 'ad') ctx.miss('那是廣告，不是「' + t.check.kw + '」的圖。');
+      else if (d.kqev === 'text') ctx.hint('那是文字網頁。要找圖片，請點上面的「圖片」。');
+      else if (d.kqev === 'search' && !d.key) ctx.miss('找不到，檢查看看有沒有打錯字。');
+      else if (d.kqev === 'search' && d.key !== t.check.kw) ctx.miss('這次要找的是「' + t.check.kw + '」，再打一次。');
+    }
+    // 把存錯的檔案丟掉，讓學生再做一次
+    function drop(path) { quiet = true; try { W.fs.trash([path]); } catch (e) { console.warn(e); } quiet = false; closeDownloads(); }
+    // 下載清單會蓋住網頁右上角：存錯時收起來
+    function closeDownloads() { setTimeout(function () { if (dead) return; var b = doc.querySelector('[data-sim-id$=":downloads"]'); if (b && doc.querySelector('[data-sim-id$=":downloads:panel"]')) b.click(); }, 150); }
+    function imageEvent(t, e) {
+      var kw = t.check.kw;
+      if (e.type === 'app:edge:saveimage') {
+        var src = decodeURIComponent(String(e.data.src)), path = e.data.path;
+        if (src.indexOf('廣告') >= 0) { drop(path); ctx.miss('你存到廣告了。回去存「' + kw + '」的大圖。'); }
+        else if (/\?s$/.test(src)) { drop(path); ctx.miss('這是小圖。先點一下看大圖，再按右鍵另存。'); }
+        else if (src.indexOf(kw + '_') < 0) { drop(path); ctx.miss('要存的是「' + kw + '」的圖。'); }
+        else askSave(path);
+      } else if (e.type === 'app:edge:copyimage') ctx.miss('你選到「複製圖片」了。再按一次右鍵，選「另存圖片為...」。');
+      else if (e.type === 'app:edge:newtab' && /assets/.test(decodeURIComponent(String(e.data.url)))) {
+        ctx.miss('那是開新分頁。幫你關掉了，再按右鍵選「另存圖片為...」。');
+        setTimeout(function () { if (dead) return; var x = doc.querySelectorAll('[data-sim-id$=":tab:close"]'); if (x.length > 1) x[x.length - 1].click(); }, 500);
+      }
+    }
+    // 模擬桌面的瀏覽器按了另存就直接存好，這裡補上「另存新檔」視窗：按存檔才算
+    var dlg = null;
+    function askSave(path) {
+      closeSave();
+      var name = path.split('\\').pop();
+      dlg = doc.createElement('div');
+      dlg.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;font:18px/1.6 "Microsoft JhengHei",sans-serif;color:#1e293b';
+      dlg.innerHTML = '<div style="background:#FFF8EC;border:2px solid #1D4E89;border-radius:10px;width:480px;padding:14px 22px;box-shadow:0 12px 40px rgba(0,0,0,.4)">' +
+        '<b style="font-size:22px">另存新檔</b><p style="margin:10px 0 4px">存到：<b>下載</b></p><p style="margin:4px 0 14px">檔案名稱：<span style="border:2px solid #A8946A;border-radius:4px;padding:2px 12px">' + esc(name) + '</span></p>' +
+        '<div style="text-align:right"><button data-sim-id="kq:save" style="font:700 20px sans-serif;padding:6px 30px;border:0;border-radius:6px;background:#1D4E89;color:#FFF8EC;cursor:pointer;margin-right:12px">存檔</button>' +
+        '<button data-sim-id="kq:cancel" style="font:20px sans-serif;padding:6px 22px;border:2px solid #A8946A;border-radius:6px;background:#FFF8EC;color:#1e293b;cursor:pointer">取消</button></div></div>';
+      var ok = dlg.querySelector('[data-sim-id="kq:save"]');
+      ok.onclick = function () { closeSave(); saved = true; advance(); };
+      dlg.querySelector('[data-sim-id="kq:cancel"]').onclick = function () { closeSave(); drop(path); ctx.miss('按到「取消」了，圖片沒有存。再按一次右鍵。'); };
+      doc.body.appendChild(dlg);
+      ok.focus();
+    }
+    function closeSave() { if (dlg) { dlg.remove(); dlg = null; } }
+    var saved = false;
 
     var poll = setInterval(function () {
       if (dead) return clearInterval(poll);
@@ -159,7 +214,11 @@
       doc.head.appendChild(st);
       win.addEventListener('message', onMsg);
       var scene = JSON.parse(JSON.stringify(p.scene));
-      Object.keys(scene.sites || {}).forEach(function (u) { scene.sites[u].html += SITE_JS; });
+      Object.keys(scene.sites || {}).forEach(function (u) {
+        var site = scene.sites[u];
+        if (site.search) site.html = window.KQSearchSite();
+        site.html += SITE_JS;
+      });
       W.loadScene(scene).then(function () {
         if (dead) return;
         W.events.on('*', onEvent);
@@ -198,6 +257,11 @@
     }
 
     return {
+      page: function () { return page && Date.now() - pageAt < 2500 ? page : null; },
+      webType: function (text) {
+        var inner = doc.querySelector('[data-sim-id$=":page"]');
+        if (inner) inner.contentWindow.postMessage({ kqtype: text }, '*');
+      },
       destroy: function () { dead = true; clearInterval(poll); if (ro) ro.disconnect(); if (win) win.removeEventListener('message', onMsg); frame.src = 'about:blank'; },
       state: function () { return { cur: cur, total: list.length, tasks: list, done: cur >= list.length }; },
       ready: function () { return ready; },
@@ -232,6 +296,8 @@
       win: function (v) { return focusedApp() === v; },
       at: at,
       menu: menu,
+      page: function (v) { var s = H.page(); return !!s && Object.keys(v).every(function (k) { return s[k] === v[k]; }); },
+      dialog: function () { return !!(doc() && doc().querySelector('[data-sim-id="kq:save"]')); },
       renaming: function () { return !!renameBox(); },
       value: function (v) { var b = renameBox(); return !!b && b.value === v; },
       menuOrRename: function () { return menu('重新命名') || !!renameBox(); }
@@ -257,7 +323,7 @@
           return H.locate(s.target);
         };
         var later = t.steps.slice(j + 1);
-        var step = { say: s.say, why: s.why, back: s.back, fallback: s.fallback, ref: s.ref };
+        var step = { say: s.say, short: s.short, why: s.why, back: s.back, fallback: s.fallback, ref: s.ref };
         // 這一步算完成：任務做完、自己的條件成立，或同一個任務後面的步驟已經成立
         step.done = function () {
           if (T()) return true;
@@ -290,6 +356,8 @@
           var sim = W(); if (!sim) return pause(200);
           var run;
           if (s.do === 'web-click' || s.do === 'web-ctx') { H.webDo(s.target.slice(4), s.do === 'web-ctx' ? 'ctx' : 'click'); run = pause(500); }
+          else if (s.do === 'type' && /^web:/.test(s.target)) { H.webType(s.text); run = pause(500); }
+          else if (s.target === 'kq:save') { var ok = doc().querySelector('[data-sim-id="kq:save"]'); if (ok) ok.click(); run = pause(500); }
           else if (s.do === 'key') {
             var typed = t.steps.filter(function (x) { return x.do === 'type'; })[0];
             run = (typed ? ensureRename(sim, typed.text) : Promise.resolve()).then(function () { return sim.demo.run([{ do: 'key', key: s.key }], { cursorVisible: false }); });

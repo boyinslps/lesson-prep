@@ -23,7 +23,7 @@ SIM = os.path.join(ROOT, '_模擬桌面')
 REQUIRED = ['code', 'title', 'category', 'summary', 'learn', 'practice', 'challenge']
 
 BASE_JS = ['core.js', 'cloud.js', 'dissolve.js', 'shell.js']
-CHECK_JS = ['checkers.js', 'simcheck.js']
+CHECK_JS = ['checkers.js', 'simcheck.js', 'd2.js']
 LEVEL_JS = BASE_JS + CHECK_JS + ['keyboard.js', 'ghost.js', 'guide.js', 'learnfx.js', 'level.js']
 WARNED = set()
 
@@ -217,6 +217,9 @@ def main():
     sprite = '\n'.join(t for t in (src('icons.svg'), src('badges.svg')) if t)
     sprite = re.sub(r'<\?xml.*?\?>\s*', '', sprite)
     summary = [{k: l[k] for k in ('code', 'title', 'category', 'prereq', 'summary', 'race')} for l in levels]
+    for s, l in zip(summary, levels):
+        if l.get('raceNote'):
+            s['raceNote'] = l['raceNote']
     base = {'config': cfg, 'levels': summary}
     name = cfg['siteTitle']
 

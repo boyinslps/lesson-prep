@@ -43,7 +43,7 @@
 
   function lockInfo(k){
     var s = KQ.session();
-    if(!/^cat-/.test(k) && !KQ.raceable(k)) return {msg:'這一關會重新整理網頁，不能競速。', btn:KQ.passed(k) ? '再練一次' : '去學這一關', href:KQ.root + k + '/'};
+    if(!/^cat-/.test(k) && !KQ.raceable(k)) return {msg:(KQ.byCode[k] || {}).raceNote || '這一關會重新整理網頁，不能競速。', btn:KQ.passed(k) ? '再練一次' : '去學這一關', href:KQ.root + k + '/'};
     if(!s || s.guest) return {msg:'登入以後，過關的項目才能競速。', btn:'登入', href:KQ.root + '?login=1'};
     if(/^cat-/.test(k)){
       var left = KQ.inCat(k.slice(4)).filter(function(l){ return !KQ.passed(l.code); });

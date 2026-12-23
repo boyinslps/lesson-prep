@@ -1,10 +1,11 @@
-// 走一遍 18 關：node walk.mjs [學|練|過關 用 learn,practice,pass] [關卡…]
+// 走一遍 19 關：node walk.mjs [學|練|過關 用 learn,practice,pass] [關卡…]
 //   node walk.mjs practice,pass A1 B1
 // 先 build.py；截圖在 SHOTS（沒設就放系統暫存資料夾）。
 import { serve, launch, sleep, SHOTS } from './lib.mjs';
+import * as d2 from './d2.mjs';
 const argv = process.argv.slice(2);
 const MODES = (argv[0] || 'learn,practice,pass').split(',');
-const ALL = ['A1', 'A2', 'A3', 'A4', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'C4', 'D1', 'E1', 'E2', 'E3', 'E4', 'E5', 'F3'];
+const ALL = ['A1', 'A2', 'A3', 'A4', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'C4', 'D1', 'D2', 'E1', 'E2', 'E3', 'E4', 'E5', 'F3'];
 const CODES = argv.length > 1 ? argv.slice(1) : ALL;
 const BASE = 'http://127.0.0.1:' + (process.env.PORT || 8802);
 const server = await serve(+(process.env.PORT || 8802));
@@ -218,6 +219,25 @@ const ACT = {
     await at(p, 1); await simClick(p, sim('ctx:另存圖片為...'));
     await openInDownloads(p, img, 2);
   },
+  async D2(p) {
+    if (ctx.mode === 'pass') {
+      const real = await d2.openGoogle(p); note('Google 按鈕：' + real);
+      if (!/google\.com\/\?safe=active\|noopener\|_blank/.test(real)) throw new Error('Google 按鈕屬性不對');
+      for (const t of await B.targets()) if (t.url === 'about:blank') await B.raw('Target.closeTarget', { targetId: t.targetId }).catch(() => {});
+      await front(p); await shot(p, '01');
+      await d2.drop(p, [d2.make('石虎.png', d2.png())]); await shot(p, '02');
+      await clickSel(p, '[data-yes]');
+      return;
+    }
+    await simReady(p);
+    await at(p, 0, 2000); let w = await webPt(p, '[data-kq=box]'); await p.click(w.x, w.y);
+    await at(p, 1); await p.type('小貓'); await p.key('Enter');
+    await at(p, 2); w = await webPt(p, '[data-kq=tabimg]'); await p.click(w.x, w.y);
+    await at(p, 3); w = await webPt(p, '[data-kq=thumb1]'); await p.click(w.x, w.y);
+    await at(p, 4); w = await webPt(p, '[data-kq=big]'); await p.rightclick(w.x, w.y);
+    await at(p, 5); await simClick(p, sim('ctx:另存圖片為...'));
+    await at(p, 6); await simClick(p, sim('kq:save'));
+  },
   async E1(p) {
     const q = await params(p);
     await at(p, 0); const tab = await ctrlClickTab(p);
@@ -263,7 +283,7 @@ const ACT = {
   async E5(p) {
     const q = await params(p), n = q.passage.split(q.word).length - 1;
     await at(p, 0); await p.key('Ctrl+F');
-    await at(p, 3, 12000); await clickSel(p, '[data-ck=n]');
+    await at(p, 2, 500); await at(p, 3); await clickSel(p, '[data-ck=n]');
     await at(p, 4); await p.type(String(n));
     note('瀏覽器自己的搜尋框無頭模式沒有畫面，只驗證了 Ctrl＋F 按鍵和回答');
   },
@@ -279,7 +299,7 @@ async function learnRun(p) {
   let last = -1; const t0 = Date.now();
   while (Date.now() - t0 < 150000) {
     const s = await p.eval(`window.KQLevel?{pos:KQLevel.pos,n:KQLevel.total,end:!document.getElementById('kqOver').hidden}:null`);
-    if (s && s.end) { await shot(p, 'end'); if (s.n === 0) throw new Error('沒有示範步驟'); if (/C1|C2|D1/.test(ctx.code) && !(await p.eval('KQLevel.handle().state().done'))) throw new Error('示範播完，但模擬桌面的任務沒有做完'); note(`示範 ${s.n} 步`); return; }
+    if (s && s.end) { await shot(p, 'end'); if (s.n === 0) throw new Error('沒有示範步驟'); if (/C1|C2|D[12]/.test(ctx.code) && !(await p.eval('KQLevel.handle().state().done'))) throw new Error('示範播完，但模擬桌面的任務沒有做完'); note(`示範 ${s.n} 步`); return; }
     if (s && s.pos !== last && s.pos < s.n) { last = s.pos; await sleep(1500); await shot(p, String(last + 1).padStart(2, '0')); }
     await sleep(120);
   }

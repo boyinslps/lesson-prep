@@ -386,6 +386,31 @@ def tab_shape(x, w, fill):
     return path('M%s 92V52Q%s 36 %s 36H%s Q%s 36 %s 52V92Z' % (x, x, x + 16, x + w - 16, x + w, x + w), fill=fill)
 
 
+@level('D2')
+def d2(bg, main, hi):
+    # 搜尋框
+    s = rect(40, 16, 400, 56, 28)
+    s += '<circle cx="78" cy="42" r="11" fill="none" stroke="%s" stroke-width="6"/>' % main + path('M86 50L96 59', main, 7)
+    s += g(bar(112, 35, 170, 18, INK), 'typed')
+    # 搜尋結果
+    pics = ''.join(at(x, 90, picture(124, 90, main, hi)) for x in (28, 178, 328))
+    s += g(pics, 'pics')
+    s += rect(170, 82, 140, 106, 18, 'none', main, 8, 'class="pick"')
+    s += folder(316, 200, 130, 86, main, hi, 'fd')
+    s += path('M232 196Q236 252 296 250', main, 11) + path('M274 228L300 250L272 270', main, 11)
+    s += at(354, 228, g(g(picture(124, 90, main, hi), tf='scale(.44)'), 'fly', extra='opacity="0"'))
+    s += ripple(246, 136, INK, 'rp')
+    s += cursor(246, 136, 'cur')
+    css = (kf('typed', [('0,4', 'transform:scaleX(0)'), ('24,94', 'transform:scaleX(1)'), ('98,100', 'transform:scaleX(0)')], 'steps(6,end)', 'left')
+           + kf('pics', [('0,24', 'opacity:0'), ('32,94', 'opacity:1'), ('98,100', 'opacity:0')], 'linear')
+           + kf('cur', [('0,30', move(140, -76)), ('46,92', move(0)), (100, move(140, -76))])
+           + pop('rp', 48) + show('pick', 49)
+           + kf('fly', [('0,58', 'opacity:0;' + move(-176, -138, 2.273)), (61, 'opacity:1;' + move(-176, -138, 2.273)),
+                        (80, 'opacity:1;' + move(0, 0, 1)), ('88,100', 'opacity:0;' + move(0, 30, .8))])
+           + kf('fd', [('0,80', move(0)), (85, move(0, 8)), ('90,100', move(0))]))
+    return s, css
+
+
 @level('E1')
 def e1(bg, main, hi):
     def tab(x, fill):
