@@ -34,10 +34,10 @@ LESSONS = {
         ('繳交', ['share']),
     ],
     '第5課_第1站景點頁.html': [
-        ('找景點', []),
-        ('放邊框', ['new-page', 'frame']),
+        ('開新的一頁', ['new-page']),
+        ('放邊框', ['frame']),
+        ('貼資料', ['copy-paste', 'add-text']),
         ('放照片', ['paste-image', 'frame']),
-        ('標題和資訊', ['add-text']),
         ('貼介紹', ['copy-paste']),
         ('做第 2', ['copy-page', 'swap-photo', 'edit-text']),
         ('繳交', ['share']),

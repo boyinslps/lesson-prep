@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-# 四上 L08 第 5 課（景點介紹頁）：找景點 → 放邊框 → 放照片 → 標題和資訊 → 貼介紹 → 複製頁面做第 2 站（第 3 站有時間再做）→ 交作業。
+# 四上 L08 第 5 課（景點介紹頁）：開新的一頁（看要求）→ 放邊框 → 貼資料 → 放照片 → 貼介紹 → 複製頁面做第 2 站（第 3 站有時間再做）→ 交作業。
 # 以第 5 課頁面自己為底，只換掉七個步驟、LESSON 設定與本課樣式；可重複執行。改內容改這裡再重跑，不要直接改 HTML。
 # 步驟圖與「示範_L5_*」由 工作台/步驟影片工具/export_l08_lesson5_imgs.py 產生（示範_L5_景點1～3 從 Canva 匯出）。
-# 介紹從台南旅遊網複製；旅遊網沒有的才用 Google AI 模式（AIMODE）。
+# 景點資料從學生自己的「景點規劃」文件複製；照片重新找（旅遊網或 Google 圖片）；介紹從旅遊網或 Google AI 模式複製。範本只提醒先選，不教。
 # made by 資訊老師黃博胤
 import io, json, os, re, sys
 sys.stdout.reconfigure(encoding='utf8')
@@ -12,6 +12,8 @@ F5 = os.path.join(OUT, 'pages', '第5課_第1站景點頁.html')      # 檔名�
 TITLE = '景點介紹頁'
 TWTAINAN = 'https://www.twtainan.net/zh-tw/attractions/'       # 景點搜尋頁：比首頁少找一次搜尋框
 GOOGLE_AI = 'https://www.google.com/search?udm=50&hl=zh-TW'
+GOOGLE_IMG = 'https://www.google.com/imghp?hl=zh-TW'
+CANVA = 'https://www.canva.com/'
 IDX = json.load(io.open(os.path.join(OUT, 'assets', '步圖', 'index.json'), encoding='utf8'))
 
 
@@ -56,42 +58,44 @@ def section(n, color, title, wiki, body, tail=''):
             '    <div class="stepnav"></div>\n  </section>\n' % (color, ' hidden' if n > 1 else '', n, n, title, link, body, tail))
 
 
-# 旅遊網沒有時的備用：Google AI 模式（不用登入）
-AIMODE = ('<details class="more"><summary>%s</summary><p>打「<b>景點名字 介紹</b>」。</p>' + linkbtn('開 Google AI 模式', GOOGLE_AI) + '</details>')
+MUST = ['第幾站、景點名字', '在哪一區', '開放時間', '門票', '景點介紹', '照片']
 
-# ---------- 1 找景點 ----------
-b1 = ('<p class="sc-t">先完成<b>第 5、6 頁</b>，第 7 頁有時間再做</p>'
-      + linkbtn('找第 1 個景點', TWTAINAN)
-      + ss_html('找景點')
-      + AIMODE % '旅遊網找不到？'
-      + demo([P1, P2, P3], '位置都一樣。'))
+# ---------- 1 開新的一頁（提要＋要求） ----------
+b1 = ('<p class="sc-t">行程規劃、路線圖做好了，現在來<b>介紹景點</b></p>'
+      + '<div class="must"><p class="mt">每一頁都要有</p><ul>%s</ul><p class="mn">放哪裡都可以，要讓人<b>看得清楚</b></p></div>' % ''.join('<li>%s</li>' % i for i in MUST)
+      + linkbtn('開 Canva', CANVA)
+      + ss_html('開第5頁')
+      + '<p class="tip">想用範本？<b>現在先選好</b>，三頁用同一款。</p>'
+      + demo([P1, P2, P3], '三頁長得一樣。'))
 
 # ---------- 2 放邊框 ----------
 b2 = ('<p class="sc-t">先放<b>空的邊框</b></p>'
       + ss_html('放邊框')
+      + '<p class="tip">用範本的，跳過這一步。</p>'
       + demo([('示範_L5_邊框.jpg', '老師示範：第 5 頁只有一個空的邊框')], '還沒有照片，沒錯。'))
 
-# ---------- 3 放照片 ----------
-b3 = ('<p class="sc-t">複製照片，<b>拖進邊框</b></p>'
+# ---------- 3 貼資料 ----------
+b3 = ('<p class="sc-t">打開你的<b>景點規劃</b>文件，把資料複製過來</p>'
+      + ss_html('貼資料')
+      + demo([('示範_L5_資料.jpg', '老師示範：有標題和三行資料，邊框還是空的')], '標題要最大。'))
+
+# ---------- 4 放照片 ----------
+b4 = ('<p class="sc-t">找一張景點照片，<b>拖進邊框</b></p>'
+      + linkbtn('台南旅遊網', TWTAINAN) + linkbtn('Google 圖片', GOOGLE_IMG)
       + ss_html('照片進邊框')
       + '<details class="more"><summary>貼不上？</summary><p>右鍵「<b>另存圖片</b>」，再上傳：</p>'
       + ss_html('加照片') + '</details>'
       + demo([('示範_L5_照片.jpg', '老師示範：照片已經裝進邊框')], '不用自己裁。'))
 
-# ---------- 4 標題和資訊 ----------
-b4 = ('<p class="sc-t">打<b>標題</b>和<b>三行資訊</b></p>'
-      + ss_html('標題和資訊')
-      + demo([('示範_L5_標題資訊.jpg', '老師示範：有照片、標題和三行資訊，中間空著')], '中間先空著。'))
-
 # ---------- 5 貼介紹 ----------
 b5 = ('<p class="sc-t">選你要的介紹，<b>複製貼上</b></p>'
+      + linkbtn('台南旅遊網', TWTAINAN) + linkbtn('Google AI 模式', GOOGLE_AI)
+      + '<p class="tip">旅遊網沒有？用 AI 模式，打「<b>景點名字 介紹</b>」。</p>'
       + ss_html('貼介紹')
-      + AIMODE % '沒有介紹？'
       + demo([P1], '字不要疊在一起。'))
 
 # ---------- 6 做第 2 站（第 3 站有時間再做） ----------
 b6 = ('<p class="sc-t">複製第 5 頁，換成<b>第 2 站</b></p>'
-      + linkbtn('找第 2 個景點', TWTAINAN)
       + '<p class="subhead">換照片</p>'
       + ss_html('複製頁面換照片')
       + '<p class="subhead">換文字</p>'
@@ -106,13 +110,13 @@ b7 = ('<p class="sc-t">在 <b>Canva</b> 交給老師</p>'
 submit = re.search(r'    <div class="checkbox" style="background:#fff7ed[^>]*>\s*<p class="sub"[^>]*>還沒做完？.*?(?=    <div class="stepnav"></div>\n  </section>\n</main>)', base, re.S).group(0)
 assert 'id="submitBtn"' in submit and 'id="rewardBox"' in submit
 submit = re.sub(r'還沒做完？[^<]*', '還沒做完？先交，之後可以再交。', submit)
-tail7 = '    ' + checks(['第 5、6 頁做好了', '在 Canva 按了<b>「傳送」</b>'], '交之前檢查') + '\n' + submit
+tail7 = '    ' + checks(['第 5、6 頁做好了，六樣都有', '在 Canva 按了<b>「傳送」</b>'], '交之前檢查') + '\n' + submit
 
-sections = (section(1, 'sky', '找景點', '', b1)
+sections = (section(1, 'sky', '開新的一頁', 'new-page', b1)
             + section(2, 'teal', '放邊框', 'frame', b2)
-            + section(3, 'orange', '放照片', 'paste-image', b3)
-            + section(4, 'violet', '標題和資訊', 'add-text', b4)
-            + section(5, 'sky', '貼介紹', 'copy-paste', b5)
+            + section(3, 'violet', '貼資料', 'copy-paste', b3)
+            + section(4, 'orange', '放照片', 'paste-image', b4)
+            + section(5, 'sky', '貼介紹', '', b5)
             + section(6, 'teal', '做第 2 站', 'copy-page', b6)
             + section(7, 'rose', '繳交給老師', 'share', b7, tail7))
 
@@ -136,6 +140,11 @@ CSS = '''<style id="l5css">
   .subhead{font-size:1.45rem;font-weight:900;color:var(--s);margin:26px 0 8px}
   .golink{display:inline-block;background:#0369a1;color:#fff;font-weight:800;font-size:1.2rem;border-radius:14px;padding:8px 20px;text-decoration:none;margin:10px 10px 0 0}
   .golink:hover{filter:brightness(.92)}
+  .must{background:#FFF8EC;border-radius:18px;padding:14px 20px;margin-top:14px;font-weight:700;font-size:1.25rem}
+  .must p{margin:0}.must .mt{font-weight:900;color:var(--s)}
+  .must ul{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .must li{background:#E3F3FD;border-radius:12px;padding:8px 14px}
+  .tip{margin:14px 0 0;font-weight:700;font-size:1.2rem}
   .more{background:#FFF8EC;border-radius:14px;padding:8px 14px;margin-top:12px}
   .more p{margin:8px 0 0;font-weight:700;font-size:1.2rem}
   .more summary{cursor:pointer;font-weight:800;font-size:1.2rem;color:#334155}
@@ -148,8 +157,8 @@ CSS = '''<style id="l5css">
 '''
 
 lesson5 = dict(ws='g4-L08-5', path='g4/L08', wstitle='台南小導遊：Canva 導覽手冊 第 5 課（%s）' % TITLE, quiz=[],
-               names=['找景點', '放邊框', '放照片', '標題和資訊', '貼介紹', '做第 2 站', '交作業'],
-               qdefs=[dict(id='q1', steps=[7], label=TITLE, text='第 5、6 頁各介紹一個景點（第 7 頁有時間才做）：照片放在邊框裡，有標題、三行資訊（開放時間、門票、地址）和介紹，並已按「繳交給老師」送出（全部勾選）。')])
+               names=['開新的一頁', '放邊框', '貼資料', '放照片', '貼介紹', '做第 2 站', '交作業'],
+               qdefs=[dict(id='q1', steps=[7], label=TITLE, text='第 5、6 頁各介紹一個景點（第 7 頁有時間才做）：有第幾站和景點名字、在哪一區、開放時間、門票、介紹和照片，位置自由但看得清楚，兩頁版面一致，並已按「繳交給老師」送出（全部勾選）。')])
 
 
 def sub1(pat, new, s):
