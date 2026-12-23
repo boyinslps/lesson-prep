@@ -33,12 +33,21 @@ LESSONS = {
         ('景點順序', ['arrow-sign']),
         ('繳交', ['share']),
     ],
+    '第5課_第1站景點頁.html': [
+        ('找景點', []),
+        ('放邊框', ['new-page', 'frame']),
+        ('放照片', ['paste-image', 'frame']),
+        ('標題和資訊', ['add-text']),
+        ('貼介紹', ['copy-paste']),
+        ('做第 2', ['copy-page', 'swap-photo', 'edit-text']),
+        ('繳交', ['share']),
+    ],
 }
 # 以上每一組的第一個字串＝該步驟標題（h2）裡的關鍵字，不用步驟編號，學習單調整步驟順序也不會對錯
-LESSON_NO = {'第1課_開工與封面.html': 1, '第2課_路線圖與行程.html': 2, '第3課_路線圖時間表排版.html': 3, '第4課_排整齊與路線圖.html': 4}
+LESSON_NO = {'第1課_開工與封面.html': 1, '第2課_路線圖與行程.html': 2, '第3課_路線圖時間表排版.html': 3, '第4課_排整齊與路線圖.html': 4, '第5課_第1站景點頁.html': 5}
 
 # 沒有任何一課的步驟在教、但技能卡保留（灰色，仍可點進去看）
-LATER = {'upload-photo': ('之後的課', None), 'save-photo': ('第 5 課會用到', 5)}
+LATER = {'upload-photo': ('第 5 課會用到', 5), 'save-photo': ('第 5 課會用到', 5)}
 
 
 def taught_order():
@@ -91,6 +100,17 @@ NEW_CARDS = [
          media=['big', 'A > B > C'],
          points=['先把輸入法切成<b>英文</b>', '按住 <kbd>Shift</kbd>，再按<b>ㄡ</b>那一顆鍵（逗號、句號旁邊那顆）',
                  '用 <b>&gt;</b> 把一個一個連起來，例：A &gt; B &gt; C']),
+    dict(id='copy-page', cat='page', title='複製頁面（當成範本）',
+         kw=['複製頁面', '複製一頁', '一樣的頁面', '再一頁', '範本', '同樣排版', '多一頁'],
+         media=['op', '複製頁面換照片'],
+         points=['先把一頁<b>排好</b>', '在那一頁的上面，按「<b>複製頁面</b>」', '下面多出一模一樣的頁面，<b>位置都不用重排</b>，只要換內容'],
+         ssrefs=[('複製頁面換照片', 0, None)]),
+    dict(id='swap-photo', cat='image', title='換掉邊框裡的照片',
+         kw=['換照片', '換圖', '刪照片', '邊框', '框不見', 'Delete', '舊照片', '新照片', '框裡的照片'],
+         media=['op', '複製頁面換照片'],
+         points=['點一下框裡的照片，按 <b>1 次</b> <kbd>Delete</kbd>：照片不見，<b>框還在</b>',
+                 '按到 2 次，框也會不見；按 <kbd>Ctrl</kbd> + <kbd>Z</kbd> 救回來', '貼上新照片，<b>拖進框裡</b>放開'],
+         ssrefs=[('複製頁面換照片', i, None) for i in range(1, 5)]),
     # ---- 美化技巧（自己看的：沒有哪一課教，學生想讓作品更好看時來查；步驟圖由 工作台/步驟影片工具/build_l08_beautify_imgs.py 畫）----
     dict(id='recolor', cat='beauty', title='改形狀的顏色',
          kw=['顏色', '改色', '換色', '色塊', '色碼', '變色', '調色', '美化', '好看', '形狀顏色'],
@@ -225,6 +245,8 @@ COVERS = {
 }
 
 COVERS.update({
+    'copy-page': '<rect x="50" y="8" width="42" height="58" rx="3" %s/><rect x="28" y="22" width="42" height="58" rx="3" %s/><rect x="34" y="29" width="30" height="20" rx="2" %s/><path d="M35 58h26M35 68h18"/>' % (T, P, T),
+    'swap-photo': '<rect x="26" y="22" width="68" height="48" rx="4" %s/>%s<path d="M12 40a50 34 0 0 1 20-28M32 12l-11 0M32 12l-1 11M108 50a50 34 0 0 1-20 30M88 80l11 0M88 80l1-11"/>' % (P, mountain(28, 24, 64, 44)),
     'recolor': '<path d="M60 12C48 30 36 40 36 54a24 24 0 0 0 48 0C84 40 72 30 60 12z" %s/><path d="M48 56a12 12 0 0 0 10 12" stroke-width="3"/>'
                '<rect x="16" y="74" width="88" height="8" rx="4" %s/>' % (P, S),
     'gradient': '<defs><linearGradient id="sbgrad" x1="0" x2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".9"/>'
@@ -252,6 +274,7 @@ def svg_cover(inner):
 REMOVE = ['gmap-route']   # Google 地圖不是 Canva 的操作
 # 既有卡改名（id 不變）；只改這裡列的欄位，其餘內容不動。kw_add＝補搜尋字（保留舊名稱的字，舊名稱搜得到）
 OVERRIDES = {
+    'frame': dict(kw_add=['放照片', '拖進框', '固定位置', '雲朵', '藍天']),
     'align': dict(kw_add=['多選', 'Shift', '排頭', '整理', '平均分配', '水平'],
                   points=['<kbd>Ctrl</kbd> + <kbd>A</kbd> 全選；只選幾個：按住 <kbd>Shift</kbd> + <b>左鍵</b>多選，再按上面的「<b>位置</b>」',
                           '「<b>靠左／右／上／下</b>」以<b>最外面</b>的元素（排頭）為基準；「<b>置中</b>」以<b>版面中間</b>為基準',
