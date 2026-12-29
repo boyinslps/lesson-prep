@@ -75,8 +75,18 @@ ORIENT = """<svg viewBox="0 0 700 210" class="w-full max-w-[700px] mx-auto mt-3"
 <rect x="330" y="10" width="95" height="150" rx="6" fill="#FECDD3" stroke="#E11D48" stroke-width="3"/><text x="378" y="80" fill="#9F1239">直向</text><text x="378" y="102" fill="#9F1239">高比寬長</text><text x="378" y="190" fill="#BE123C">會蓋到標題和字幕</text>
 <rect x="540" y="5" width="100" height="168" fill="#FFF8EC" stroke="#475569" stroke-width="3"/><rect x="546" y="12" width="88" height="22" fill="#FDE68A"/><text x="590" y="29" font-size="14" fill="#78350F">標題</text><rect x="546" y="50" width="88" height="66" fill="#BAE6FD"/><text x="590" y="89" font-size="15" fill="#075985">圖片區</text><rect x="546" y="134" width="88" height="26" fill="#BBF7D0"/><text x="590" y="153" font-size="14" fill="#166534">字幕</text><text x="590" y="196" fill="#334155">你的影片</text>
 </g></svg>"""
+# 同一張照片真的存成兩種大小（不是後製模糊），放到一樣大來比
+def _pxc(img, tag, size, alt):
+    return ('<div><p class="cute text-xl font-extrabold text-slate-800 mt-0 mb-2">%s <span class="text-lg text-slate-600">%s</span></p>'
+            '<img src="assets/%s" alt="%s" class="rounded-2xl border-2 border-slate-300" style="width:100%%;aspect-ratio:3/2;display:block"></div>') % (tag, size, img, alt)
+
+
+PXCMP = ('<p class="text-lg text-slate-700 mt-6 mb-3">同一張照片，放到一樣大：</p><div class="grid grid-cols-2 gap-5">'
+         + _pxc('L14_畫質_高_1200.jpg', '像素多', '1200 × 800', '像素多的章魚照片，皮膚紋路很清楚')
+         + _pxc('L14_畫質_低_120.jpg', '像素少', '120 × 80', '像素少的同一張照片，放大後模糊')
+         + '</div><p class="text-sm text-slate-500 mt-2 mb-0">照片：LASZLO ILYES，CC BY 2.0，Wikimedia Commons，已縮小</p>')
 S2 = (head('sky', '先會挑：畫質和長寬', '找圖以前，先知道什麼樣的圖放進影片才清楚。')
-      + card('sky', '畫質：像素越多，越清楚', '<div class="mt-3">' + _px_svg() + '</div>')
+      + card('sky', '畫質：像素越多，越清楚', '<div class="mt-3">' + _px_svg() + '</div>' + PXCMP)
       + card('sky', '長寬：選橫向的圖', ORIENT)
       + demo('', ['挑<b>橫向</b>的圖，寬<b>盡量 1000 px 以上</b>。', '在 Google 圖片點開圖，右下角會寫尺寸，例如 <b>1600 × 900</b>，第一個數字是寬。'], '')
       + terms(('像素（px）', '圖片裡一個個小方格'), ('畫質', '圖清不清楚')))
@@ -326,6 +336,9 @@ def strip_emoji(html):
 
 raw = io.open(SKEL, encoding='utf8', newline='').read()
 t = raw.replace('\r\n', '\n')
+_ok = '<span id="idOk"'
+assert t.count(_ok) == 1
+t = t.replace(_ok, '<span class="text-indigo-700 font-bold text-sm">填完按 Enter</span>\n    ' + _ok)   # 按 Enter 才會去找這位學生的 Canva 連結
 
 
 def sub1(pat, repl, s, flags=re.S):
