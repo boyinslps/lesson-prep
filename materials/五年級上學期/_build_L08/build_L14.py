@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 產生五上 L14「找素材：一句台詞一個畫面」學習單（2026-12-29，老師要求；接在 L13 後面）。
-#   步驟：一句一畫面 → 畫質與長寬 → 用關鍵字找圖（Canva 元素／Google 下載／素材資源庫）→ 上傳放到那一句 → 檢查繳交
+#   步驟：一句一畫面 → 畫質與長寬 → 用關鍵字找圖（Canva 元素／Google 下載／素材資源庫）→ AI 生成（選做）→ 上傳放到那一句 → 檢查繳交
 #   繳交區：自動帶出之前貼過的 Canva 連結（本節 → L13 → L12 週五版 → L12 的 studentWork __progress），按「編輯」改、按「確定」才生效。
 #   步驟圖：make_stepimgs_L14.py；示範圖：assets/L14_示範_一句一畫面.jpg（Canva 示範稿匯出）
 # 生成後（build 寫出 CRLF，repo 存 LF，記得 sed -i 's/\r$//'）：
@@ -106,16 +106,57 @@ S3 = (head('sky', '用關鍵字，找每一句的圖', '看台詞表文件，<b>
               ('Google 圖片', '要下載再上傳', ss('google找')),
               ('素材資源庫', '要下載再上傳', '<p class="text-lg text-slate-700 m-0">點卡片開新視窗，下載後一樣存到 D 槽「班級座號」資料夾，檔名用 <b>01、02、03</b>。</p>' + SITES)])
       + card('rose', '這些圖不要用', ul('看得出是誰的<b>同學、老師</b>照片。', '有<b>浮水印</b>的圖。', '和那一句台詞<b>沒有關係</b>的圖。'))
-      + '<details class="bg-emerald-50 border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm"><summary class="cute text-xl font-extrabold text-emerald-700 cursor-pointer">選做：找不到圖，用 AI 生成</summary>'
-      + '<ol class="mt-3 space-y-2 text-lg text-slate-700 list-decimal pl-6">'
-      + '<li>打開 <a href="https://gemini.google.com/" target="_blank" rel="noopener" class="font-bold text-emerald-800 underline">Gemini ↗</a>，告訴它要畫什麼。例如：<b>畫一張橫向的圖，海底有一隻章魚，圖裡不要有文字。</b></li>'
-      + '<li>跟你<b>查過的資料</b>比一比，畫錯的不要用。</li>'
-      + '<li>下載，跟其他圖一樣上傳到 Canva。</li>'
-      + '<li>在圖片角落加上文字「<b>AI 生成</b>」。</li></ol></details>\n'
+      + '<p class="text-lg text-slate-700 mb-5 px-2">找不到合適的圖，下一步可以用 <b>AI 生成</b>。</p>\n'
       + demo('', ['第 2 句「而且牠的血是藍色的。」，老師分成兩張找：「<b>血</b>」和「<b>藍色　顏料</b>」。', '搜尋不到想要的，就<b>換一個字</b>再找。'], '')
       + terms(('素材', '放進影片的圖片、插圖、短影片'), ('素材資源庫', '專門放圖片和影片給人下載的網站')))
 
-# ---------- 4 上傳、放進影片 ----------
+# ---------- 4 AI 生成圖片（選做；提示詞、把圖片說清楚）----------
+# (欄位, 名稱, 問句, 老師的例子, 下拉選項)；沒有選項＝自己打字
+PARTS = [('pWho', '主角', '誰？長什麼樣子？', '一隻橘色的章魚', []),
+         ('pDo', '動作', '在做什麼？', '慢慢游泳，八隻腳張開', ['看著鏡頭', '靜靜待著', '正在移動', '正在吃東西', '指著重要的地方', '和同伴在一起']),
+         ('pWhere', '地點', '在哪裡？', '海底的珊瑚旁邊', ['海底', '森林裡', '草原上', '天空中', '教室裡', '家裡', '街道上', '乾淨的單色背景']),
+         ('pStyle', '畫風', '看起來像什麼？', '插畫', ['寫實照片', '卡通', '插畫', '3D 遊戲風', '科普圖解']),
+         ('pShot', '鏡頭', '可以不選', '沒有選', ['近看，只拍主角', '看得到全身', '遠看，看得到四周', '從上往下看']),
+         ('pMood', '氣氛', '可以不選', '沒有選', ['明亮', '溫暖', '神祕', '緊張'])]
+OWN = '自己寫'
+
+
+def _field(k, n, opts):
+    inp = '<input type="text" data-k="%s" autocomplete="off" aria-label="我的圖：%s" class="fld ans text-lg%s"%s>'
+    if not opts:
+        return inp % (k, n, '', '')
+    return ('<select data-k="%s" aria-label="我的圖：%s" class="fld ans text-lg"><option value="">請選</option>' % (k, n)
+            + ''.join('<option>%s</option>' % o for o in opts + [OWN]) + '</select>'
+            + inp % (k + 'Own', n + '（自己寫）', ' mt-2 hidden', ' data-own="%s"' % k))
+
+
+def _pic(img, alt, tag, prompt):
+    return ('<div><p class="cute text-xl font-extrabold text-slate-800 m-0">%s</p><p class="text-lg text-slate-700 bg-violet-50 border-2 border-violet-200 rounded-2xl px-4 py-2 mt-2 mb-3">%s</p>'
+            '<img src="assets/%s" alt="%s" class="w-full rounded-2xl border-2 border-slate-300"></div>') % (tag, prompt, img, alt)
+
+
+SAI = (head('violet', '選做：用 AI 生成圖片', '找不到合適的圖再用。圖都找齊了，直接到下一步。')
+       + card('violet', '說得越清楚，越接近你要的圖',
+              '<div class="grid sm:grid-cols-2 gap-5 mt-3 items-start">'
+              + _pic('L14_AI_說不清楚.jpg', 'AI 生成：很像照片的章魚，正方形', '只說主角', '畫一隻章魚。')
+              + _pic('L14_AI_說清楚.jpg', 'AI 生成：橘色章魚在珊瑚旁邊游泳的橫向插畫', '全部說清楚', '畫一張橫向的圖。一隻橘色的章魚，在海底的珊瑚旁邊慢慢游泳，八隻腳張開。畫風是可愛的插畫。圖裡不要有文字。')
+              + '</div><p class="text-lg text-slate-700 mt-4 mb-0">左邊沒說畫風和長寬，<b>AI 就自己決定</b>：變成照片、正方形。</p>')
+       + card('violet', '把你要的圖說清楚',
+              '<p class="text-lg text-slate-700 mt-2 mb-0">挑<b>一句</b>還沒有圖的台詞，用選的或自己寫。</p>'
+              '<table class="w-full text-lg text-left mt-3"><tr class="border-b-2 border-slate-300 text-slate-500"><th class="py-1 pr-3">要說的事</th><th class="py-1 pr-3">老師的例子</th><th class="py-1" style="width:46%">我的圖</th></tr>'
+              + ''.join('<tr class="border-b border-slate-200"><td class="py-2 pr-3"><b>%s</b><br><small class="text-slate-500">%s</small></td><td class="py-2 pr-3 text-amber-800 font-bold">%s</td><td class="py-2">%s</td></tr>' % (n, q, ex, _field(k, n, o)) for k, n, q, ex, o in PARTS)
+              + '</table><div class="bg-violet-50 border-2 border-violet-200 rounded-2xl p-4 mt-4"><p class="cute text-lg font-extrabold text-violet-800 m-0">我的提示詞</p><p id="aiOut" class="text-lg text-slate-800 mt-1 mb-0"></p></div>'
+              '<div class="flex gap-3 flex-wrap items-center mt-3"><button type="button" id="aiCopy" class="ans cute bg-violet-600 hover:bg-violet-700 text-white text-lg font-extrabold rounded-2xl px-6 py-2">複製提示詞</button>'
+              '<a href="https://gemini.google.com/" target="_blank" rel="noopener" class="cute text-lg font-extrabold text-violet-800 underline">打開 Gemini ↗</a><span id="aiMsg" class="text-base font-bold text-emerald-700"></span></div>')
+       + card('violet', '看一看，再放進影片',
+              '<ol class="mt-3 space-y-2 text-lg text-slate-700 list-decimal pl-6"><li>跟你<b>查過的資料</b>比一比。AI 會畫錯，例如章魚的腳不是八隻。</li>'
+              '<li>不對，就告訴 AI <b>哪裡要改</b>。例如：章魚要有八隻腳，其他不變。</li>'
+              '<li>下載，存到 D 槽「班級座號」資料夾，下一步一起上傳。</li>'
+              '<li>放進 Canva 以後，在圖片角落加上文字「<b>AI 生成</b>」。</li></ol>')
+       + demo('', ['第 3 句「章魚是一種住在海裡的軟體動物。」用 AI 生成，右下角標上「<b>AI 生成</b>」。'], '').replace('</ul></div>', '</ul><img src="assets/L14_AI_標註.jpg" alt="老師的示範：AI 生成的章魚插畫，右下角有 AI 生成四個字" class="rounded-2xl border-2 border-slate-300 mt-3 mx-auto" style="width:100%;max-width:340px"></div>')
+       + terms(('提示詞', '你打給 AI 的話，告訴它要做什麼'), ('AI 生成', '圖是 AI 做的，不是真的照片，要標出來')))
+
+# ---------- 5 上傳、放進影片 ----------
 def _align():
     def r(x, y, w, t, f, s, c):
         return '<rect x="%d" y="%d" width="%d" height="42" rx="8" fill="%s" stroke="%s" stroke-width="3"/><text x="%d" y="%d" font-size="18" font-weight="700" text-anchor="middle" fill="%s">%s</text>' % (x, y, w, f, s, x + w / 2, y + 27, c, t)
@@ -131,7 +172,7 @@ S4 = (head('emerald', '上傳，放到那一句', '一次做一句：放好第 1
       + card('emerald', '時間軸：圖和字幕一樣長', _align() + ul('圖太長或太短，拖圖片片段的<b>左右邊緣</b>，和那一句字幕對齊。', '上一句的圖結束，<b>下一句的圖</b>才出現。'))
       + demo(DEMO_IMG, ['每一張圖都放在<b>中間</b>，一樣寬。', '全部放好，從頭<b>播放一次</b>，每一句都有圖。'], '老師的示範影片：每一句的圖都在中間同樣的位置'))
 
-# ---------- 5 檢查、繳交 ----------
+# ---------- 6 檢查、繳交 ----------
 S5 = (head('indigo', '檢查，確認連結，繳交', '從頭播放一次，再確認下面的連結是不是這一個影片。')
       + '<div class="bg-white border-4 border-indigo-300 rounded-3xl p-6 mb-5 shadow-sm"><p class="cute text-xl font-extrabold text-indigo-700 m-0">我檢查過了</p><div class="flex items-center gap-2 flex-wrap mt-1"><span class="qtypeSlot" data-qid="chk"></span></div><div id="chkOpts" class="space-y-2 mt-3"></div></div>\n'
       + """<div class="bg-white border-4 border-sky-300 rounded-3xl p-6 mb-5 shadow-sm">
@@ -165,18 +206,18 @@ S5 = (head('indigo', '檢查，確認連結，繳交', '從頭播放一次，再
 """.replace('@@PORTAL@@', PORTAL)
       + '<div class="mt-6">' + demo(DEMO_IMG, ['數一數：<b>7 句台詞，每一句都有圖</b>，沒有少。', '圖片沒有蓋住標題和字幕。'], '老師完成的示範影片') + '</div>')
 
-NAMES = ['一句一畫面', '畫質與長寬', '用關鍵字找圖', '上傳放進影片', '檢查並繳交']
+NAMES = ['一句一畫面', '畫質與長寬', '用關鍵字找圖', 'AI 生成（選做）', '上傳放進影片', '檢查並繳交']
 BODY = NL + ''.join('  <section class="step%s" data-step="%d">\n%s    <div class="stepnav"></div>\n  </section>\n' % ('' if i == 0 else ' hidden', i + 1, s)
-                    for i, s in enumerate((S1, S2, S3, S4, S5))) + NL
+                    for i, s in enumerate((S1, S2, S3, SAI, S4, S5))) + NL
 BODY = BODY.replace('bg-white border-4', 'bg-[#FFF8EC] border-4')
 
-CHK = ['每一句台詞，都有一張圖', '每一張圖，都和那一句台詞有關', '圖片清楚，沒有變糊、沒有變形', '圖片沒有蓋住標題和字幕', '圖片和那一句字幕同時出現、同時結束']
+CHK = ['每一句台詞，都有一張圖', '每一張圖，都和那一句台詞有關', '圖片清楚，沒有變糊、沒有變形', '圖片沒有蓋住標題和字幕', '圖片和那一句字幕同時出現、同時結束', 'AI 做的圖，都標了「AI 生成」（沒有用 AI 也打勾）']
 CFG = {
     'ws': 'g5-L14', 'lessonPath': 'g5/L14', 'title': '找素材：一句台詞一個畫面', 'stateKey': 'g5L14flow',
     'steps': NAMES, 'reveals': [], 'revealOf': {}, 'autoFb': [], 'textSettings': [],
     'qtypes': {'chk': 'experience', 'canvaLink': 'open'},
     'choices': {'chk': {'opts': CHK, 'multi': True, 'block': True}},
-    'texts': ['canvaLink'],
+    'texts': ['canvaLink'] + [p[0] for p in PARTS] + [p[0] + 'Own' for p in PARTS if p[4]],
     'patterns': {'canvaLink': r'^https?://(www\.)?canva\.(com|link)/\S+'},
     'openQtexts': {'canvaLink': '我的 Canva 影片連結（任何人都可以編輯）。'},
 }
@@ -188,12 +229,27 @@ HOOKS = r"""
   function linkClean(v){var m=String(v||'').match(LINK_RE);return m?m[0]:'';}
   function whoKey(i){return i.grade+'-'+i.className+'-'+i.studentId;}
   function linkSay(msg,tone){var m=$('linkMsg');m.className='text-base font-bold mt-2 min-h-[24px] text-'+(tone||'emerald')+'-600';m.textContent=msg;}
+  // ===== AI 生成（選做）：選好的內容合成一段提示詞 =====
+  var AI_K=@@AIK@@,AI_N=@@AIN@@,AI_MUST=['pWho','pDo','pWhere','pStyle'];
+  function aiVal(k){return String((state[k]==='自己寫'?state[k+'Own']:state[k])||'').trim().replace(/[。．.]+$/,'');}
+  function aiText(){
+    var a=AI_K.filter(aiVal).map(function(k){return AI_N[k]+'：'+aiVal(k)+'。';});
+    return a.length?'畫一張橫向的圖。'+a.join('')+'圖裡不要有文字。':'';
+  }
+  $('aiCopy').onclick=function(){
+    var miss=AI_MUST.filter(function(k){return !aiVal(k);}).map(function(k){return AI_N[k];}),m=$('aiMsg');
+    if(miss.length){m.className='text-base font-bold text-amber-700';m.textContent='還沒寫：'+miss.join('、');return;}
+    navigator.clipboard.writeText(aiText()).then(function(){m.className='text-base font-bold text-emerald-700';m.textContent='✓ 複製好了，到 Gemini 貼上';},
+      function(){m.className='text-base font-bold text-amber-700';m.textContent='不能自動複製，請選取上面的字再複製';});
+  };
   H.stepDone=function(n){return null;};
   H.report=function(){return ['Canva 連結：'+(state.canvaLink?state.canvaLink:'還沒貼'),'自我檢查：已勾 '+((state.chk||[]).length)+' 項（共 @@NCHK@@ 項）'];};
   H.showAnswers=function(){};
   H.hasContent=function(){return filled(state.canvaLink)||(state.chk||[]).length>0;};
-  H.clear=function(){state.chk=[];state.canvaLink='';state.linkWho='';linkEditing=false;};
+  H.clear=function(){state.chk=[];AI_K.forEach(function(k){state[k]='';state[k+'Own']='';});state.canvaLink='';state.linkWho='';linkEditing=false;};
   H.render=function(){
+    $('aiOut').textContent=aiText();
+    document.querySelectorAll('[data-own]').forEach(function(e){e.classList.toggle('hidden',state[e.dataset.own]!=='自己寫');});
     if(!$('linkView'))return;
     var u=linkClean(state.canvaLink),form=!REVIEW_ID&&(linkEditing||(!u&&!linkLoading));
     $('linkView').classList.toggle('hidden',!u||form);
@@ -202,7 +258,7 @@ HOOKS = r"""
     $('linkEdit').classList.toggle('hidden',!!REVIEW_ID);
     if(u){$('linkA').href=u;$('linkA').textContent=u;}else $('linkA').removeAttribute('href');
   };
-  H.changed=function(){H.render();};
+  H.changed=function(){$('aiMsg').textContent='';H.render();};
   $('linkEdit').onclick=function(){linkEditing=true;$('linkInput').value=state.canvaLink||'';linkSay('');H.render();$('linkInput').focus();$('linkInput').select();};
   $('linkCancel').onclick=function(){linkEditing=false;$('linkInput').value='';linkSay('沒有更改，還是用原本的連結。','indigo');H.render();};
   $('linkOk').onclick=function(){
@@ -248,10 +304,10 @@ HOOKS = r"""
   document.addEventListener('change',function(e){if(e.target&&/^id(Grade|Class|Student)$/.test(e.target.id))autoLink();});
   fbReady.then(function(){return authResolved;}).then(autoLink).catch(function(){});
   H.render();
-""".replace('@@NCHK@@', str(len(CHK)))
+""".replace('@@NCHK@@', str(len(CHK))).replace('@@AIK@@', json.dumps([p[0] for p in PARTS])).replace('@@AIN@@', json.dumps({p[0]: p[1] for p in PARTS}, ensure_ascii=False))
 
 SPEC = {
-    'summary': '用台詞表的關鍵字找圖（Canva 元素、Google 圖片、素材資源庫），看懂像素與橫向，下載後上傳 Canva，做到一句台詞一個畫面；確認之前貼的 Canva 連結（可編輯重貼）並繳交。',
+    'summary': '用台詞表的關鍵字找圖（Canva 元素、Google 圖片、素材資源庫），選做用提示詞請 AI 生成圖片並標註，看懂像素與橫向，下載後上傳 Canva，做到一句台詞一個畫面；確認之前貼的 Canva 連結（可編輯重貼）並繳交。',
     'questions': [{'qid': 'canvaLink', 'prompt': '我的 Canva 影片連結（任何人都可以編輯）。', 'mode': 'checklist',
                    'checks': [{'desc': '連結點得開，每一句台詞都有一張相關的圖', 'pts': 13}]}],
     'scoring': {'base': 100, 'floor': 80, 'deduction': 1, 'itemPoints': {}},
