@@ -194,8 +194,10 @@ S5 = (head('indigo', '檢查，確認連結，繳交', '從頭播放一次，再
       <p class="cute text-xl font-extrabold text-sky-700 m-0">我的 Canva 影片連結</p>
       <div class="flex items-center gap-2 flex-wrap mt-1"><span class="qtypeSlot" data-qid="canvaLink"></span></div>
       <div id="linkView" class="hidden mt-3">
+        <p id="linkAsk" class="text-lg text-slate-700 mt-0 mb-2"><b>點開連結</b>，看看是不是<b>你自己的影片</b>。</p>
         <a id="linkA" target="_blank" rel="noopener" class="block break-all text-lg font-bold text-sky-800 underline bg-sky-50 border-2 border-sky-200 rounded-2xl px-4 py-3"></a>
         <div class="flex gap-2 flex-wrap mt-3">
+          <button type="button" id="linkMine" class="hidden ans cute bg-emerald-600 hover:bg-emerald-700 text-white text-lg font-extrabold rounded-2xl px-6 py-2">是我的影片</button>
           <button type="button" id="linkEdit" class="ans cute bg-amber-500 hover:bg-amber-600 text-white text-lg font-extrabold rounded-2xl px-6 py-2">編輯</button>
         </div>
       </div>
@@ -240,7 +242,7 @@ CFG = {
 HOOKS = r"""
   // ===== Canva 連結：帶出之前貼過的 → 編輯 → 確定才生效 =====
   var LINK_RE=/https?:\/\/(?:www\.)?canva\.(?:com|link)\/\S+/;
-  var linkEditing=false,linkLoading=false;
+  var linkEditing=false,linkLoading=false,linkSeen='';   // linkSeen＝這次點開過的連結；state.linkMine＝學生確認是自己的那個連結
   function linkClean(v){var m=String(v||'').match(LINK_RE);return m?m[0]:'';}
   function whoKey(i){return i.grade+'-'+i.className+'-'+i.studentId;}
   function linkSay(msg,tone){var m=$('linkMsg');m.className='text-base font-bold mt-2 min-h-[24px] text-'+(tone||'emerald')+'-600';m.textContent=msg;}
@@ -258,7 +260,7 @@ HOOKS = r"""
   H.report=function(){return ['Canva 連結：'+(state.canvaLink?state.canvaLink:'還沒貼'),'自我檢查：已勾 '+((state.chk||[]).length)+' 項（共 @@NCHK@@ 項）'];};
   H.showAnswers=function(){};
   H.hasContent=function(){return filled(state.canvaLink)||(state.chk||[]).length>0;};
-  H.clear=function(){state.chk=[];AI_K.forEach(function(k){state[k]='';state[k+'Own']='';});state.canvaLink='';state.linkWho='';linkEditing=false;};
+  H.clear=function(){state.chk=[];AI_K.forEach(function(k){state[k]='';state[k+'Own']='';});state.canvaLink='';state.linkWho='';state.linkMine='';linkSeen='';linkEditing=false;};
   H.render=function(){
     if(!REVIEW_ID&&(!state.pDir||!state.pStyle)){state.pDir=state.pDir||'橫向';state.pStyle=state.pStyle||'紀錄片';fillFields();}
     document.querySelectorAll('[data-own]').forEach(function(e){e.classList.toggle('hidden',state[e.dataset.own]!=='自己寫');});
@@ -268,9 +270,16 @@ HOOKS = r"""
     $('linkForm').classList.toggle('hidden',!form);
     $('linkCancel').classList.toggle('hidden',!u);
     $('linkEdit').classList.toggle('hidden',!!REVIEW_ID);
+    var mine=!!u&&state.linkMine===u;
+    $('linkAsk').classList.toggle('hidden',!!REVIEW_ID||mine);
+    $('linkMine').classList.toggle('hidden',!!REVIEW_ID||mine||linkSeen!==u);
     if(u){$('linkA').href=u;$('linkA').textContent=u;}else $('linkA').removeAttribute('href');
   };
   H.changed=function(){$('aiMsg').textContent='';H.render();};
+  function linkOpened(){linkSeen=linkClean(state.canvaLink);if(!REVIEW_ID&&state.linkMine!==linkSeen)linkSay('是你的影片，就按「是我的影片」。不是，就按「編輯」重貼。','indigo');H.render();}
+  $('linkA').addEventListener('click',linkOpened);
+  $('linkA').addEventListener('auxclick',function(e){if(e.button===1)linkOpened();});
+  $('linkMine').onclick=function(){state.linkMine=linkClean(state.canvaLink);save();H.render();linkSay('✓ 確認是你的影片了，可以繳交。');};
   $('linkEdit').onclick=function(){linkEditing=true;$('linkInput').value=state.canvaLink||'';linkSay('');H.render();$('linkInput').focus();$('linkInput').select();};
   $('linkCancel').onclick=function(){linkEditing=false;$('linkInput').value='';linkSay('沒有更改，還是用原本的連結。','indigo');H.render();};
   $('linkOk').onclick=function(){
@@ -278,15 +287,17 @@ HOOKS = r"""
     if(!u){linkSay('這不是 Canva 的連結。回 Canva 按「分享」→「複製連結」，再貼一次。','amber');return;}
     var i=getIdentity();
     state.canvaLink=u;state.linkWho=identityValid(i)?whoKey(i):'';linkEditing=false;$('linkInput').value='';
-    save();H.render();linkSay('✓ 連結確定了。記得按下面的「'+$('submitBtn').textContent+'」，老師才會收到。');
+    save();H.render();linkSay('✓ 連結換好了，再點開看一次。');
   };
   $('linkInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('linkOk').click();}});
   // 連結改到一半（還沒按確定）就按繳交：先擋下來，不要交出舊的
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('#submitBtn');
-    if(!b||!$('linkInput').value.trim()||$('linkForm').classList.contains('hidden'))return;
-    e.preventDefault();e.stopImmediatePropagation();
-    linkSay('連結還沒確定。先按「確定」，再繳交。','rose');$('linkInput').focus();
+    if(!b||REVIEW_ID)return;
+    var stop=function(msg,el){e.preventDefault();e.stopImmediatePropagation();linkSay(msg,'rose');el.focus();$('linkMsg').scrollIntoView({block:'center'});};
+    if($('linkInput').value.trim()&&!$('linkForm').classList.contains('hidden')){stop('連結還沒確定。先按「確定」，再繳交。',$('linkInput'));return;}
+    var u=linkClean(state.canvaLink);
+    if(u&&state.linkMine!==u){if(linkSeen===u)stop('是你的影片嗎？按「是我的影片」，再繳交。',$('linkMine'));else stop('還不能繳交。先點開連結，看看是不是你自己的影片。',$('linkA'));}
   },true);
   // 依序找：這節存過的 → L13 → L12 週五版 → L12
   function findLink(i,list){
@@ -308,7 +319,7 @@ HOOKS = r"""
       linkLoading=false;
       var n=getIdentity();
       if(!identityValid(n)||whoKey(n)!==k){linkSay('');H.render();autoLink();return;}
-      if(r&&!state.canvaLink){state.canvaLink=r.u;state.linkWho=k;save();linkSay('這是你之前貼的連結。點開看看，不對就按「編輯」重貼。');}
+      if(r&&!state.canvaLink){state.canvaLink=r.u;state.linkWho=k;save();linkSay('這是你之前貼的連結。');}
       else if(!r)linkSay('沒有找到之前的連結，請貼上來，再按「確定」。','amber');
       H.render();
     }).catch(function(e){console.warn('讀取連結失敗',e);linkLoading=false;linkSay('現在拿不到之前的連結，請自己貼上來。','amber');H.render();});
