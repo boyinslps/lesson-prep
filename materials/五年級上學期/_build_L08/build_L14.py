@@ -59,7 +59,13 @@ def _rows():
                    % (n, r[1], r[3]) for n, r in enumerate(rows, 1))
 
 
-S1 = (head('violet', '今天的目標：一句台詞，一個畫面', '打開你的<b>台詞表文件</b>和 <b>Canva 影片</b>，數一數：每一句台詞，至少要有一張圖。')
+S1 = (head('fuchsia', '先檢查：一句台詞，一個語音', '打開你的 <b>Canva 影片</b>。語音都放好了，再開始找圖。')
+      + card('fuchsia', '把語音都放上去',
+             '<ol class="mt-3 space-y-2 text-lg text-slate-700 list-decimal pl-6"><li>把<b>每一句的音檔</b>都上傳到 Canva，放進時間軸。</li>'
+             '<li>一句一句對：每一句<b>字幕</b>下面，都有<b>一個語音</b>。</li><li>從頭播放一次，少哪一句，就補哪一句。</li></ol>'
+             '<img src="assets/L14_語音檢查.jpg" alt="Canva 時間軸：前 4 句字幕下面都有語音，第 5 句沒有語音，要補" class="w-full rounded-2xl border-2 border-slate-300 mt-4">'
+             '<p class="text-lg text-slate-700 mt-4 mb-0">忘記怎麼做？看上一節：<a href="https://boyinslps.github.io/pcclass/g5/L13/" target="_blank" rel="noopener" class="cute inline-block no-underline bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-lg font-extrabold rounded-2xl px-5 py-2 ml-1">語音合成學習單 ↗</a></p>')
+      + head('violet', '今天的目標：一句台詞，一個畫面', '打開你的<b>台詞表文件</b>和 <b>Canva 影片</b>，數一數：每一句台詞，至少要有一張圖。')
       + card('violet', '每一句用自己的關鍵字找圖',
              '<div class="overflow-x-auto mt-3"><table class="w-full text-lg text-left"><tr class="border-b-2 border-slate-300 text-slate-500"><th class="py-1 pr-3">第幾句</th><th class="py-1 pr-3">台詞</th><th class="py-1">關鍵字</th></tr>' + _rows() + '</table></div>')
       + demo(DEMO_IMG, ['7 句台詞，就有 <b>7 個畫面</b>。', '一張圖說不清楚，<b>可以放兩張</b>：第 2 句放血和藍色顏料，第 4 句放章魚和鰓。', '標題、圖片、字幕，<b>每一句都在同樣的位置</b>。'], '老師的示範影片：七句台詞，每一句都有圖，第 2 句和第 4 句各有兩張，標題在上、圖片在中間、字幕在下'))
