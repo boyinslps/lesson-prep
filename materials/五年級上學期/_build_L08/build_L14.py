@@ -116,7 +116,7 @@ S3 = (head('sky', '用關鍵字，找每一句的圖', '看台詞表文件，<b>
       + KWCARD
       + tabs([('Canva 元素', '先從這裡找', ss('canva找')),
               ('Google 圖片', '要下載再上傳', ss('google找')),
-              ('素材資源庫', '要下載再上傳', '<p class="text-lg text-slate-700 m-0">點卡片開新視窗，下載後一樣存到 D 槽「班級座號」資料夾，檔名用 <b>01、02、03</b>。</p>' + SITES)])
+              ('素材資源庫', '要下載再上傳', '<p class="text-lg text-slate-700 m-0">點卡片開新視窗，下載圖片，檔名用 <b>01、02、03</b>。</p>' + SITES)])
       + card('rose', '這些圖不要用', ul('看得出是誰的<b>同學、老師</b>照片。', '有<b>浮水印</b>的圖。', '和那一句台詞<b>沒有關係</b>的圖。'))
       + '<p class="text-lg text-slate-700 mb-5 px-2">找不到合適的圖，下一步可以用 <b>AI 生成</b>。</p>\n'
       + demo('', ['第 2 句「而且牠的血是藍色的。」，老師分成兩張找：「<b>血</b>」和「<b>藍色　顏料</b>」。', '搜尋不到想要的，就<b>換一個字</b>再找。'], '')
@@ -157,7 +157,6 @@ SAI = (head('violet', '選做：用 AI 生成圖片', '找不到合適的圖再�
        + card('violet', '看一看，再放進影片',
               '<ol class="mt-3 space-y-2 text-lg text-slate-700 list-decimal pl-6"><li>跟你<b>查過的資料</b>比一比。AI 會畫錯，例如章魚的腳不是八隻。</li>'
               '<li>不對，就告訴 AI <b>哪裡要改</b>。例如：章魚要有八隻腳，其他不變。</li>'
-              '<li>下載，存到 D 槽「班級座號」資料夾，下一步一起上傳。</li>'
               '<li>放進 Canva 以後，在圖片角落加上文字「<b>AI 生成</b>」。</li></ol>')
        + demo('', ['第 4 句「兩顆心臟，把血送去鰓。」用 AI 生成，右下角標上「<b>AI 生成</b>」。'], '').replace('</ul></div>', '</ul><img src="assets/L14_AI_標註.jpg?v=4" alt="老師的示範：AI 生成的章魚圖，右下角有 AI 生成四個字" class="rounded-2xl border-2 border-slate-300 mt-3 mx-auto" style="width:100%;max-width:340px"></div>')
        + terms(('提示詞', '你打給 AI 的話，告訴它要做什麼'), ('AI 生成', '圖是 AI 做的，不是真的照片，要標出來')))
