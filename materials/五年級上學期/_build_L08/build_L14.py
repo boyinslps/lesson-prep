@@ -134,19 +134,12 @@ def _sel(k, label, opts, own=False):
             + ('<input type="text" data-k="%sOwn" data-own="%s" autocomplete="off" aria-label="%s（自己寫）" class="fld ans text-xl hidden" style="width:9em;margin:0 4px">' % (k, k, label) if own else ''))
 
 
-def _pic(img, alt, tag, prompt):
-    return ('<div><p class="cute text-xl font-extrabold text-slate-800 m-0">%s</p><p class="text-lg text-slate-700 bg-violet-50 border-2 border-violet-200 rounded-2xl px-4 py-2 mt-2 mb-3">%s</p>'
-            '<img src="assets/%s" alt="%s" class="w-full rounded-2xl border-2 border-slate-300"></div>') % (tag, prompt, img, alt)
+def _pic(img, alt, tag):
+    return ('<div><p class="cute text-xl font-extrabold text-slate-800 mt-0 mb-2">%s</p>'
+            '<img src="assets/%s" alt="%s" class="w-full rounded-2xl border-2 border-slate-300"></div>') % (tag, img, alt)
 
 
 SAI = (head('violet', '選做：用 AI 生成圖片', '找不到合適的圖再用。圖都找齊了，直接到下一步。')
-       + card('violet', '說得越清楚，越接近你要的圖',
-              '<p class="text-lg text-slate-700 mt-2 mb-0">台詞：<b>兩顆心臟，把血送去鰓。</b></p>'
-              '<div class="mt-4" style="max-width:420px">' + _pic('L14_AI_說不清楚.jpg?v=3', 'AI 生成：一隻章魚趴在珊瑚礁上', '只說章魚', '章魚')
-              + '</div><div class="grid sm:grid-cols-2 gap-5 mt-6 items-start">'
-              + _pic('L14_AI_紀錄片.jpg', 'AI 生成：像紀錄片的章魚，看得到身體裡的心臟和鰓', '交給 AI 台詞，選紀錄片', '我要做一支講解影片，希望是<b>紀錄片</b>的風格，圖片是<b>橫向</b>。請根據我的台詞，生成一張能展現台詞含意，或可以當作示範的圖片。圖裡不要有文字。<br>台詞：<b>兩顆心臟，把血送去鰓。</b>')
-              + _pic('L14_AI_卡通.jpg', 'AI 生成：卡通章魚，看得到身體裡的心臟和鰓', '交給 AI 台詞，選卡通', '我要做一支講解影片，希望是<b>卡通</b>的風格，圖片是<b>橫向</b>。請根據我的台詞，生成一張能展現台詞含意，或可以當作示範的圖片。圖裡不要有文字。<br>台詞：<b>兩顆心臟，把血送去鰓。</b>')
-              + '</div><p class="text-lg text-slate-700 mt-4 mb-0">只說章魚，就只有章魚。給了台詞，才<b>看得到心臟和鰓</b>。</p>')
        + card('violet', '把台詞交給 AI',
               '<p class="text-lg text-slate-700 mt-2 mb-0">貼上<b>一句</b>還沒有圖的台詞。風格和方向可以換。</p>'
               '<div class="bg-violet-50 border-2 border-violet-200 rounded-2xl p-5 mt-3 text-xl text-slate-800" style="line-height:2.4">我要做一支講解影片，希望是' + _sel('pStyle', '風格', STYLES, True)
@@ -156,6 +149,11 @@ SAI = (head('violet', '選做：用 AI 生成圖片', '找不到合適的圖再�
               '<p class="text-lg text-slate-700 mt-4 mb-0">在 Gemini 貼上提示詞，<b>先選「建立圖像」再送出</b>：</p>'
               '<ol class="mt-2 space-y-1 text-lg text-slate-700 list-decimal pl-6"><li>按左下角的「<b>＋</b>」。</li><li>選「<b>建立圖像</b>」。</li><li>按箭頭送出。</li></ol>'
               '<img src="assets/L14_Gemini_建立圖像.jpg" alt="Gemini 畫面：1 按左下角的加號，2 選建立圖像，3 按右下角的箭頭送出" class="w-full rounded-2xl border-2 border-slate-300 mt-3" style="max-width:760px">')
+       + card('violet', '成果：同一句台詞，兩種風格',
+              '<p class="text-lg text-slate-700 mt-2 mb-0">台詞：<b>兩顆心臟，把血送去鰓。</b></p>'
+              '<div class="grid sm:grid-cols-2 gap-5 mt-4 items-start">'
+              + _pic('L14_AI_紀錄片.jpg', 'AI 生成：像紀錄片的章魚，看得到身體裡的心臟和鰓', '紀錄片')
+              + _pic('L14_AI_卡通.jpg', 'AI 生成：卡通章魚，看得到身體裡的心臟和鰓', '卡通') + '</div>')
        + card('violet', '看一看，再放進影片',
               '<ol class="mt-3 space-y-2 text-lg text-slate-700 list-decimal pl-6"><li>跟你<b>查過的資料</b>比一比。AI 會畫錯，例如章魚的腳不是八隻。</li>'
               '<li>不對，就告訴 AI <b>哪裡要改</b>。例如：章魚要有八隻腳，其他不變。</li>'
