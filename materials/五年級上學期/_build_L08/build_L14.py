@@ -106,6 +106,12 @@ S3 = (head('sky', '用關鍵字，找每一句的圖', '看台詞表文件，<b>
               ('Google 圖片', '要下載再上傳', ss('google找')),
               ('素材資源庫', '要下載再上傳', '<p class="text-lg text-slate-700 m-0">點卡片開新視窗，下載後一樣存到 D 槽「班級座號」資料夾，檔名用 <b>01、02、03</b>。</p>' + SITES)])
       + card('rose', '這些圖不要用', ul('看得出是誰的<b>同學、老師</b>照片。', '有<b>浮水印</b>的圖。', '和那一句台詞<b>沒有關係</b>的圖。'))
+      + '<details class="bg-emerald-50 border-4 border-emerald-300 rounded-3xl p-6 mb-5 shadow-sm"><summary class="cute text-xl font-extrabold text-emerald-700 cursor-pointer">選做：找不到圖，用 AI 生成</summary>'
+      + '<ol class="mt-3 space-y-2 text-lg text-slate-700 list-decimal pl-6">'
+      + '<li>打開 <a href="https://gemini.google.com/" target="_blank" rel="noopener" class="font-bold text-emerald-800 underline">Gemini ↗</a>，告訴它要畫什麼。例如：<b>畫一張橫向的圖，海底有一隻章魚，圖裡不要有文字。</b></li>'
+      + '<li>跟你<b>查過的資料</b>比一比，畫錯的不要用。</li>'
+      + '<li>下載，跟其他圖一樣上傳到 Canva。</li>'
+      + '<li>在圖片角落加上文字「<b>AI 生成</b>」。</li></ol></details>\n'
       + demo('', ['第 2 句「而且牠的血是藍色的。」，老師分成兩張找：「<b>血</b>」和「<b>藍色　顏料</b>」。', '搜尋不到想要的，就<b>換一個字</b>再找。'], '')
       + terms(('素材', '放進影片的圖片、插圖、短影片'), ('素材資源庫', '專門放圖片和影片給人下載的網站')))
 
