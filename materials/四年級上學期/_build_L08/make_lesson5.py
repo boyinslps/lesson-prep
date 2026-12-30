@@ -88,9 +88,29 @@ b4 = ('<p class="sc-t">找一張景點照片，<b>拖進邊框</b></p>'
       + demo([('示範_L5_照片.jpg', '老師示範：照片已經裝進邊框')], '不用自己裁。'))
 
 # ---------- 5 貼介紹 ----------
+# 接著問的提示詞：景點名字已在第一句打過，這裡不用再填
+ASKS = [(k, '介紹這個景點%s，寫成一段，50 字以內' % k) for k in ('更多歷史', '更多好玩的', '更多美景')]
+ASK_JS = '''<script>
+(function(){
+  var s=document.getElementById('askSel'),b=document.getElementById('askCopy'),o=document.getElementById('askText'),t;
+  function show(){o.textContent=s.value;b.textContent='複製';clearTimeout(t);}
+  function ok(){b.textContent='✓ 已複製';clearTimeout(t);t=setTimeout(function(){b.textContent='複製';},2000);}
+  function old(){
+    var a=document.createElement('textarea');a.value=s.value;document.body.appendChild(a);a.select();
+    var done=false;try{done=document.execCommand('copy');}catch(e){}
+    a.remove();if(done)ok();else b.textContent='請選字按 Ctrl+C';
+  }
+  s.onchange=show;show();
+  b.onclick=function(){try{navigator.clipboard.writeText(s.value).then(ok,old);}catch(e){old();}};
+})();
+</script>'''
 b5 = ('<p class="sc-t">選你要的介紹，<b>複製貼上</b></p>'
       + linkbtn('台南旅遊網', TWTAINAN) + linkbtn('Google AI 模式', GOOGLE_AI)
       + '<p class="tip">旅遊網沒有？用 AI 模式，打「<b>景點名字 介紹</b>」。</p>'
+      + ('<div class="asks"><p>想知道更多？選一個，複製後貼到 AI 模式接著問：</p>'
+         '<div class="askrow"><select id="askSel" aria-label="想多知道什麼">%s</select>'
+         '<button type="button" id="askCopy">複製</button></div><p id="askText"></p></div>'
+         % ''.join('<option value="%s">%s</option>' % (v, k) for k, v in ASKS)) + ASK_JS
       + ss_html('貼介紹')
       + demo([P1], '字不要疊在一起。'))
 
@@ -145,6 +165,13 @@ CSS = '''<style id="l5css">
   .must ul{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .must li{background:#E3F3FD;border-radius:12px;padding:8px 14px}
   .tip{margin:14px 0 0;font-weight:700;font-size:1.2rem}
+  .asks{background:#FFF8EC;border-radius:18px;padding:14px 20px;margin-top:14px}
+  .asks p{margin:0 0 4px;font-weight:700;font-size:1.2rem}
+  .askrow{display:flex;gap:12px;margin:10px 0}
+  .askrow select,.askrow button{font:inherit;font-size:1.25rem;font-weight:800;border-radius:14px;padding:8px 18px;cursor:pointer}
+  .askrow select{background:#FBF1DE;color:#1e293b;border:2px solid var(--sbd)}
+  .askrow button{background:#0369a1;color:#fff;border:0;min-width:130px}
+  .askrow button:hover{filter:brightness(.92)}
   .more{background:#FFF8EC;border-radius:14px;padding:8px 14px;margin-top:12px}
   .more p{margin:8px 0 0;font-weight:700;font-size:1.2rem}
   .more summary{cursor:pointer;font-weight:800;font-size:1.2rem;color:#334155}

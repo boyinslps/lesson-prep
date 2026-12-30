@@ -212,6 +212,13 @@
   .must ul{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .must li{background:#E3F3FD;border-radius:12px;padding:8px 14px}
   .tip{margin:14px 0 0;font-weight:700;font-size:1.2rem}
+  .asks{background:#FFF8EC;border-radius:18px;padding:14px 20px;margin-top:14px}
+  .asks p{margin:0 0 4px;font-weight:700;font-size:1.2rem}
+  .askrow{display:flex;gap:12px;margin:10px 0}
+  .askrow select,.askrow button{font:inherit;font-size:1.25rem;font-weight:800;border-radius:14px;padding:8px 18px;cursor:pointer}
+  .askrow select{background:#FBF1DE;color:#1e293b;border:2px solid var(--sbd)}
+  .askrow button{background:#0369a1;color:#fff;border:0;min-width:130px}
+  .askrow button:hover{filter:brightness(.92)}
   .more{background:#FFF8EC;border-radius:14px;padding:8px 14px;margin-top:12px}
   .more p{margin:8px 0 0;font-weight:700;font-size:1.2rem}
   .more summary{cursor:pointer;font-weight:800;font-size:1.2rem;color:#334155}
@@ -257,7 +264,20 @@
   </section>
   <section class="step s-sky hidden" data-step="5">
     <div class="shead"><h2><span class="no">5</span>貼介紹</h2></div>
-    <div class="sc sc-flat sc-nonum" data-sc><div class="sc-slide"><p class="sc-t">選你要的介紹，<b>複製貼上</b></p><a class="golink " href="https://www.twtainan.net/zh-tw/attractions/" target="_blank" rel="noopener">台南旅遊網 ↗</a><a class="golink " href="https://www.google.com/search?udm=50&hl=zh-TW" target="_blank" rel="noopener">Google AI 模式 ↗</a><p class="tip">旅遊網沒有？用 AI 模式，打「<b>景點名字 介紹</b>」。</p><div class="ss" data-ss data-imgs='[{&quot;src&quot;: &quot;../assets/步圖/貼介紹_01.jpg&quot;, &quot;cap&quot;: &quot;選你要的介紹，按 Ctrl＋C&quot;, &quot;sub&quot;: &quot;&quot;}, {&quot;src&quot;: &quot;../assets/步圖/貼介紹_02.jpg&quot;, &quot;cap&quot;: &quot;回 Canva，按 Ctrl＋V&quot;, &quot;sub&quot;: &quot;蓋到標題沒關係&quot;}, {&quot;src&quot;: &quot;../assets/步圖/貼介紹_03.jpg&quot;, &quot;cap&quot;: &quot;拖到空的地方&quot;, &quot;sub&quot;: &quot;&quot;}]'></div><div class="demo"><div class="demoimgs"><img src="../assets/示範_L5_景點1.jpg" alt="老師示範：第 1 站赤崁樓" class="shot zoomable" loading="lazy"></div><div><p class="demot">老師示範</p><p>字不要疊在一起。</p></div></div></div></div>
+    <div class="sc sc-flat sc-nonum" data-sc><div class="sc-slide"><p class="sc-t">選你要的介紹，<b>複製貼上</b></p><a class="golink " href="https://www.twtainan.net/zh-tw/attractions/" target="_blank" rel="noopener">台南旅遊網 ↗</a><a class="golink " href="https://www.google.com/search?udm=50&hl=zh-TW" target="_blank" rel="noopener">Google AI 模式 ↗</a><p class="tip">旅遊網沒有？用 AI 模式，打「<b>景點名字 介紹</b>」。</p><div class="asks"><p>想知道更多？選一個，複製後貼到 AI 模式接著問：</p><div class="askrow"><select id="askSel" aria-label="想多知道什麼"><option value="介紹這個景點更多歷史，寫成一段，50 字以內">更多歷史</option><option value="介紹這個景點更多好玩的，寫成一段，50 字以內">更多好玩的</option><option value="介紹這個景點更多美景，寫成一段，50 字以內">更多美景</option></select><button type="button" id="askCopy">複製</button></div><p id="askText"></p></div><script>
+(function(){
+  var s=document.getElementById('askSel'),b=document.getElementById('askCopy'),o=document.getElementById('askText'),t;
+  function show(){o.textContent=s.value;b.textContent='複製';clearTimeout(t);}
+  function ok(){b.textContent='✓ 已複製';clearTimeout(t);t=setTimeout(function(){b.textContent='複製';},2000);}
+  function old(){
+    var a=document.createElement('textarea');a.value=s.value;document.body.appendChild(a);a.select();
+    var done=false;try{done=document.execCommand('copy');}catch(e){}
+    a.remove();if(done)ok();else b.textContent='請選字按 Ctrl+C';
+  }
+  s.onchange=show;show();
+  b.onclick=function(){try{navigator.clipboard.writeText(s.value).then(ok,old);}catch(e){old();}};
+})();
+</script><div class="ss" data-ss data-imgs='[{&quot;src&quot;: &quot;../assets/步圖/貼介紹_01.jpg&quot;, &quot;cap&quot;: &quot;選你要的介紹，按 Ctrl＋C&quot;, &quot;sub&quot;: &quot;&quot;}, {&quot;src&quot;: &quot;../assets/步圖/貼介紹_02.jpg&quot;, &quot;cap&quot;: &quot;回 Canva，按 Ctrl＋V&quot;, &quot;sub&quot;: &quot;蓋到標題沒關係&quot;}, {&quot;src&quot;: &quot;../assets/步圖/貼介紹_03.jpg&quot;, &quot;cap&quot;: &quot;拖到空的地方&quot;, &quot;sub&quot;: &quot;&quot;}]'></div><div class="demo"><div class="demoimgs"><img src="../assets/示範_L5_景點1.jpg" alt="老師示範：第 1 站赤崁樓" class="shot zoomable" loading="lazy"></div><div><p class="demot">老師示範</p><p>字不要疊在一起。</p></div></div></div></div>
     <div class="stepnav"></div>
   </section>
   <section class="step s-teal hidden" data-step="6">
